@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-27T17:33:51.766Z",
+  "generatedAt": "2026-11-28T16:17:53.061Z",
   "source": "https://pkmn.github.io/smogon/data/",
   "formats": [
     "Champions VGC",
@@ -48665,7 +48665,7 @@
     "876": {
       "name": "Indeedee",
       "gen": "Champions VGC",
-      "overview": "Welcome to Battle Stadium Singles Regulation F! This Pokemon has been updated to reflect the new Pokemon that The Indigo Disk has brought!\nIf you feel that this analysis is missing important information, feel free to leave feedback here.",
+      "overview": "Indeedee-F's ability Psychic Surge keeps partners safe from priority attacks such as Fake Out from Rillaboom and Incineroar, Sucker Punch from Kingambit, and Extreme Speed from Hisuian Arcanine. It also greatly enhances the power of Psychic-type partners and enables the powerful move Expanding Force. Redirection from…",
       "sets": [
         {
           "name": "Spread Sweeper",
@@ -48724,10 +48724,8 @@
         },
         {
           "name": "Redirection Support",
-          "item": "psychic-seed",
+          "item": "rocky-helmet",
           "itemAlts": [
-            "rocky-helmet",
-            "sitrus-berry",
             "colbur-berry"
           ],
           "ability": "psychic-surge",
@@ -48738,15 +48736,15 @@
               "follow-me"
             ],
             [
-              "trick-room"
+              "psychic"
             ],
             [
-              "helping-hand"
+              "helping-hand",
+              "protect"
             ],
             [
-              "psychic",
-              "terrain-pulse",
-              "imprison"
+              "trick-room",
+              "protect"
             ]
           ],
           "evs": {
@@ -48774,7 +48772,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Indeedee-F's most important qualities are its ability to effortlessly set Psychic Terrain with Psychic Surge and its capacity to redirect attacks with Follow Me. It also offers speed control for slower partners through Trick Room and damage amplification through Helping Hand. This enables allies to set up or attack…",
           "source": "Champions VGC"
         },
         {
