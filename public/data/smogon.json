@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T16:24:55.441Z",
+  "generatedAt": "2026-11-30T20:25:22.145Z",
   "source": "https://pkmn.github.io/smogon/data/",
   "formats": [
     "Champions VGC",
@@ -14450,9 +14450,12 @@
           "source": "Champions VGC"
         },
         {
-          "name": "Life Orb",
+          "name": "Swords Dance",
           "item": "life-orb",
-          "itemAlts": [],
+          "itemAlts": [
+            "leftovers",
+            "air-balloon"
+          ],
           "ability": "speed-boost",
           "nature": "adamant",
           "tera": [],
@@ -14467,8 +14470,10 @@
               "close-combat"
             ],
             [
-              "knock-off",
               "earthquake",
+              "thunder-punch",
+              "knock-off",
+              "stone-edge",
               "protect"
             ]
           ],
@@ -14497,56 +14502,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
-          "source": "Champions OU"
-        },
-        {
-          "name": "Focus Sash",
-          "item": "focus-sash",
-          "itemAlts": [],
-          "ability": "speed-boost",
-          "nature": "adamant",
-          "tera": [],
-          "moves": [
-            [
-              "swords-dance"
-            ],
-            [
-              "protect"
-            ],
-            [
-              "blaze-kick"
-            ],
-            [
-              "close-combat"
-            ]
-          ],
-          "evs": {
-            "hp": 6,
-            "attack": 252,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 252
-          },
-          "sp": {
-            "hp": 2,
-            "attack": 32,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 32
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
+          "description": "Blaziken is a strong wallbreaker thanks to its high-power STAB moves, numerous coverage options, and combination of Swords Dance and Speed Boost to quickly snowball into a sweep. Earthquake offers a super effective move into many Pokemon that resist its STAB combination, such as Toxapex, Skeledirge, and Ceruledge.…",
           "source": "Champions OU"
         },
         {
@@ -17714,8 +17670,57 @@
     "350": {
       "name": "Milotic",
       "gen": "Champions VGC",
-      "overview": "",
+      "overview": "Milotic is an exceptionally bulky Pokemon, capable of trading damage while disrupting foes with its various support options. Competitive allows Milotic to punish Intimidate from Incineroar, Staraptor, and Salamence, making it a great choice for teams requiring an Intimidate check.",
       "sets": [
+        {
+          "name": "Bulky Support",
+          "item": "sitrus-berry",
+          "itemAlts": [],
+          "ability": "competitive",
+          "nature": "calm",
+          "tera": [],
+          "moves": [
+            [
+              "scald"
+            ],
+            [
+              "ice-beam"
+            ],
+            [
+              "icy-wind"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 236,
+            "attack": 0,
+            "defense": 108,
+            "special-attack": 12,
+            "special-defense": 52,
+            "speed": 100
+          },
+          "sp": {
+            "hp": 30,
+            "attack": 0,
+            "defense": 14,
+            "special-attack": 2,
+            "special-defense": 7,
+            "speed": 13
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "This Milotic set aims to chip foes, trade damage, and deter Intimidate Pokemon from switching in while having access to speed control in Icy Wind.\nScald is Milotic's most consistent Water-type STAB move and has a decent chance to burn, and Ice Beam can threaten Garchomp, Rillaboom, and Sinistcha.\nCompetitive allows…",
+          "source": "Champions VGC"
+        },
         {
           "name": "Bulky Offense",
           "item": "leftovers",
@@ -22516,10 +22521,59 @@
     "445": {
       "name": "Garchomp",
       "gen": "Champions VGC",
-      "overview": "This Pokemon has been updated for the Regulation M-B metagame! Expect rapid changes as the metagame is still evolving.",
+      "overview": "Garchomp utilizes its great typing and strong STAB type combination to hit common staples such as Sneasler, Gholdengo, Incineroar, and opposing Garchomp. Garchomp's role as one of the few Ground-types in the format makes it a crucial Pokemon in countering Mega Raichu Y. Additionally, it serves as a great partner and…",
       "sets": [
         {
-          "name": "Fast Attacker",
+          "name": "Choice Scarf Attacker",
+          "item": "choice-scarf",
+          "itemAlts": [],
+          "ability": "rough-skin",
+          "nature": "adamant",
+          "tera": [],
+          "moves": [
+            [
+              "stomping-tantrum"
+            ],
+            [
+              "earthquake"
+            ],
+            [
+              "dragon-claw"
+            ],
+            [
+              "rock-slide"
+            ]
+          ],
+          "evs": {
+            "hp": 102,
+            "attack": 156,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 252
+          },
+          "sp": {
+            "hp": 14,
+            "attack": 20,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 32
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Choice Scarf Garchomp excels at outspeeding faster metagame threats it normally wouldn't such as Sneasler, both of Raichu's Mega Evolutions, and Mega Garchomp Z and threatening them with an OHKO. Additionally, it's able to outrun and hit key metagame Pokemon such as Mega Delphox and Mega Aerodactyl with its Rock-type…",
+          "source": "Champions VGC"
+        },
+        {
+          "name": "Mega Fast Attacker",
           "item": "garchompite-z",
           "itemAlts": [],
           "ability": "rough-skin",
@@ -22567,6 +22621,55 @@
           },
           "level": null,
           "description": "Mega Garchomp Z uses its great Speed and Special Attack to quickly threaten heavy damage against Pokemon like Mega Salamence and Garchomp and trade positively against general metagame staples like Incineroar and Mega Raichu Y.\nDragon Pulse can let Mega Garchomp Z 2HKO Rillaboom without suffering a massive Special…",
+          "source": "Champions VGC"
+        },
+        {
+          "name": "Fast Attacker",
+          "item": "life-orb",
+          "itemAlts": [],
+          "ability": "rough-skin",
+          "nature": "jolly",
+          "tera": [],
+          "moves": [
+            [
+              "earthquake"
+            ],
+            [
+              "dragon-claw"
+            ],
+            [
+              "rock-slide"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 6,
+            "attack": 252,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 252
+          },
+          "sp": {
+            "hp": 2,
+            "attack": 32,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 32
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Garchomp, thanks to its strong offense, good coverage against the current format's major threats, and nice Speed tier, cements itself as a top threat in Regulation M-B, offensively checking the likes of Mega Charizard Y, Sneasler, Incineroar, and Kingambit with ease.\nRock Slide: Rock Slide allows Garchomp to threaten…",
           "source": "Champions VGC"
         },
         {
@@ -22620,105 +22723,6 @@
           "level": null,
           "description": "Given its relatively high Attack and Speed stat, Garchomp can afford to use a bulky set. This allows it to stay on the field longer and deal damage consistently throughout a game, all the while still answering top Pokemon like Mega Charizard Y and Kingambit.\nEarthquake versus Stomping Tantrum: Earthquake deals…",
           "source": "Champions VGC"
-        },
-        {
-          "name": "Choice Scarf",
-          "item": "choice-scarf",
-          "itemAlts": [],
-          "ability": "rough-skin",
-          "nature": "adamant",
-          "tera": [],
-          "moves": [
-            [
-              "earthquake"
-            ],
-            [
-              "stomping-tantrum"
-            ],
-            [
-              "dragon-claw"
-            ],
-            [
-              "rock-slide"
-            ]
-          ],
-          "evs": {
-            "hp": 0,
-            "attack": 228,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 110,
-            "speed": 172
-          },
-          "sp": {
-            "hp": 0,
-            "attack": 29,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 15,
-            "speed": 22
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Choice Scarf Garchomp is able to leverage its high offensive stats, good typing, and coverage to become a versatile threat fit for many teams; thanks to its Choice Scarf, it can outspeed and deal heavy damage to otherwise faster Pokemon like Mega Gengar and Sneasler.\nEarthquake and Stomping Tantrum: Earthquake gives…",
-          "source": "Champions VGC"
-        },
-        {
-          "name": "Glass Cannon",
-          "item": "life-orb",
-          "itemAlts": [
-            "clear-amulet",
-            "choice-band"
-          ],
-          "ability": "rough-skin",
-          "nature": "jolly",
-          "tera": [
-            "steel",
-            "ground",
-            "fire"
-          ],
-          "moves": [
-            [
-              "stomping-tantrum"
-            ],
-            [
-              "earthquake",
-              "rock-slide"
-            ],
-            [
-              "dragon-claw"
-            ],
-            [
-              "protect",
-              "rock-slide"
-            ]
-          ],
-          "evs": {
-            "hp": 4,
-            "attack": 252,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 252
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Garchomp utilizes its high Attack and good Speed to outspeed and greatly weaken foes with powerful spread damage.\nUsing both Stomping Tantrum and Earthquake allows Garchomp to switch between dealing single-target and spread damage. Earthquake, however, is used most effectively when Garchomp's partner is able to use…",
-          "source": "VGC 2025"
         }
       ]
     },
@@ -55981,7 +55985,7 @@
           "source": "Battle Stadium"
         },
         {
-          "name": "Sun Sweeper",
+          "name": "Sun Abuser",
           "item": "choice-specs",
           "itemAlts": [],
           "ability": "",
@@ -55991,21 +55995,16 @@
           ],
           "moves": [
             [
-              "flamethrower",
-              "fire-blast"
+              "flamethrower"
             ],
             [
               "overheat"
             ],
             [
-              "giga-drain",
-              "flamethrower",
-              "leaf-storm"
+              "giga-drain"
             ],
             [
-              "solar-beam",
-              "giga-drain",
-              "leaf-storm"
+              "solar-beam"
             ]
           ],
           "evs": {
@@ -56025,7 +56024,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Scovillain is a hard hitting wallbreaker on sun teams. Overheat is the most heavy-hitting option, and it allows it to 2HKO Skeledirge in the sun. Solar Beam provides additional damage over Giga Drain, allowing Scovillain to OHKO specially defensive Rotom-Wash and Slowking. Choice Specs provides Scovillain with a major…",
           "source": "UU"
         }
       ]
