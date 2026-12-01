@@ -320,6 +320,7 @@ export const MobileTeamBuilderView = ({
     requestDeleteTeam,
     handleShareTeam,
     handleExportToShowdown,
+    onOpenShowdownImport,
     teamAnalysis,
     tacticalDecision = null,
     teamThreats = [],
@@ -731,6 +732,17 @@ export const MobileTeamBuilderView = ({
                                                     <Dices aria-hidden="true" />
                                                     <span>{t('markedUi.builder.coachRandom')}</span>
                                                 </button>
+                                                {onOpenShowdownImport && (
+                                                    <button
+                                                        type="button"
+                                                        className="tb-coach-strip__btn"
+                                                        onClick={onOpenShowdownImport}
+                                                        aria-label={t('builder.importShowdown')}
+                                                    >
+                                                        <ShowdownIcon className="h-3.5 w-3.5" />
+                                                        <span>{t('builder.importShort')}</span>
+                                                    </button>
+                                                )}
                                                 {onOpenOnboarding && (
                                                     <button
                                                         type="button"
@@ -1136,6 +1148,11 @@ export const MobileTeamBuilderView = ({
             {actionsOpen && (
                 <BottomSheet onClose={() => setActionsOpen(false)} title={t('builder.moreActions')}>
                     <div className="tb-actions-sheet">
+                        {onOpenShowdownImport && (
+                            <button type="button" className="menu-item" onClick={runAction(onOpenShowdownImport)}>
+                                <ShowdownIcon className="h-4 w-4" /> {t('builder.importShowdown')}
+                            </button>
+                        )}
                         <button
                             type="button"
                             className="menu-item"

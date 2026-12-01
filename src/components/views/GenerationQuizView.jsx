@@ -160,12 +160,15 @@ export function GenerationQuizView({ showDetails, showToast }) {
     const [consoleWidth, setConsoleWidth] = useState(0);
     const detailCacheRef = useRef({});
     const { t, language } = useTranslation();
-    const { checkBadgeCelebration } = useTrainerBadges();
+    const { checkBadgeCelebration, unlockedBadgeIds } = useTrainerBadges();
     // A badge earned by finishing waits for the celebration to close (it used
     // to open on top of it); by then the stats have moved on, so call the
     // latest check rather than the one captured at completion.
     const checkBadgeRef = useRef(checkBadgeCelebration);
     useEffect(() => { checkBadgeRef.current = checkBadgeCelebration; }, [checkBadgeCelebration]);
+    const unlockedBadgeIdsRef = useRef(unlockedBadgeIds);
+    useEffect(() => { unlockedBadgeIdsRef.current = unlockedBadgeIds; }, [unlockedBadgeIds]);
+    const preFinishUnlockedRef = useRef(null);
     useDocumentMeta({
         title: 'Generation Quiz',
         description: 'Guess which generation a Pokémon is from and test your Pokédex knowledge.',
@@ -774,7 +777,10 @@ export function GenerationQuizView({ showDetails, showToast }) {
     }, []);
     const closeCelebration = useCallback((options) => {
         setIsCelebrationOpen(false);
-        checkBadgeRef.current?.();
+        checkBadgeRef.current?.({
+            baselineUnlockedIds: preFinishUnlockedRef.current,
+            allowedCategories: ['quiz', 'milestone', 'master', 'streak', 'journey'],
+        });
         window.clearTimeout(nudgeTimerRef.current);
         if (options?.playAgain === true) return;
         nudgeTimerRef.current = window.setTimeout(() => nudgeSupport('quiz_generation'), 400);
@@ -786,6 +792,9 @@ export function GenerationQuizView({ showDetails, showToast }) {
 
         const nextFoundIdsArray = [...activeRun.foundIds, pokemonId];
         const nextFoundOrder = [...activeRun.foundOrder, pokemonId];
+        if (nextFoundIdsArray.length === activeRun.totalCount) {
+            preFinishUnlockedRef.current = new Set(unlockedBadgeIdsRef.current);
+        }
         setNewlyFoundId(pokemonId);
         setCombo((value) => value + 1);
         triggerInputPulse('hit');

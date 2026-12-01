@@ -74,14 +74,19 @@ was approved by Enzo on 2026-11-06 ("nossa eu amei").
 | Toasts / connection | the stage mascot hops on success, says oops on error; offline/online toasts |
 | Instagram reels (outside the app) | the host of every video: a mood, a pose and a short line per scene, drawn from this rig through `scripts/social/mascot-bundle.mjs` (`social_media.md`) |
 
-## Loader scenes (2026-11-06)
+## Loader scenes (2026-11-06 · fluid upgrade 2026-11-25)
 
 Enzo, after the first round: "pode aparecer em mais telas, carregamentos de
 champion challenge por exemplo e outros que atualmente eh só uma pokebola".
-Every wait that has a region to itself is now a small scene — the creative
-direction's rule that the scene answers the user, applied to waiting.
-`<Loader size="md|lg" scene>` draws it; `xs`/`sm` (buttons, rows, the end of
-a list) keep the Poké Ball alone, because they repeat and sit beside content.
+In 2026-11-25, inspired by `gymranks.app/carregando`, Enzo approved Proposal 1
+(**"Olhos na Sombra"**, `shadowPeek` in `utils/mascot/loadingLine.js` /
+`utils/mascot/bot/loading.js`, CSS in `styles/mascot.css` `.mascot--shadow-peek`)
+as the default fluid loader for every screen/region wait (`<Loader size="md|lg">`,
+giving hero focus to the mascot with the label, patience aside and optional
+`children` stacked below him). The `scene` prop still selects the long-wait
+patience line (`mascot.wait.<scene>`), and `xs`/`sm` or `scene="ball"` keep the
+rocking Poké Ball alone. The `/carregando` route (`LoadingPreviewView.jsx`)
+remains as a slow-motion preview lab.
 
 | `scene` | Mood + pose | What moves (CSS, at rest) | Where |
 |---|---|---|---|

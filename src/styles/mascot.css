@@ -559,3 +559,175 @@ button.mascot-note:hover .mascot-note__go {
     from { opacity: 0; transform: scale(0.6); }
     to { opacity: 1; transform: none; }
 }
+
+/* Fluid shadow-peek loader ("Olhos na Sombra", 2026-11-25): the default
+   screen/region mascot loader (`Loader.jsx`) and Proposal 1 of `/carregando`.
+   100% GPU-composited CSS transform/opacity driven by one master clock
+   (`--mascot-load-duration`). Under reduced motion all loops stop cleanly and
+   the mascot rests in its calm frame. */
+.mascot--shadow-peek {
+    --mascot-load-duration: 2.6s;
+}
+
+.mascot--shadow-peek .ml-shadow-core {
+    fill: color-mix(in srgb, var(--m-line) 24%, var(--m-shadow));
+}
+
+.mascot--shadow-peek .ml-shadow-glow {
+    fill: var(--m-line);
+    opacity: 0;
+}
+
+.mascot--shadow-peek .ml-dome-fill {
+    fill: color-mix(in srgb, var(--m-line) 36%, var(--mascot-tile));
+}
+
+.mascot--shadow-peek .ml-dome-rim {
+    fill: none;
+    stroke: var(--m-line);
+    stroke-width: 12;
+    stroke-linecap: round;
+    opacity: 0.85;
+}
+
+.mascot--shadow-peek .ml-peek-eye {
+    fill: var(--mascot-white);
+}
+
+.mascot--shadow-peek .ml-ripple {
+    fill: none;
+    stroke: var(--m-line);
+    stroke-width: 11;
+    opacity: 0;
+}
+
+.mascot--shadow-peek .ml-body,
+.mascot--shadow-peek .ml-shadow,
+.mascot--shadow-peek .ml-shadow-dome,
+.mascot--shadow-peek .ml-sparks,
+.mascot--shadow-peek .ml-ripple {
+    transform-origin: 0 0;
+}
+
+.mascot--shadow-peek .ml-peek-eyes {
+    transform-origin: 0 -22px;
+}
+
+.mascot--shadow-peek .ml-face--calm { opacity: 1; }
+.mascot--shadow-peek .ml-face--effort,
+.mascot--shadow-peek .ml-face--joy,
+.mascot--shadow-peek .ml-shadow-dome {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mascot--shadow-peek .ml-body { animation: ml-sp-body var(--mascot-load-duration) var(--ease-smooth) infinite; }
+    .mascot--shadow-peek .ml-shadow { animation: ml-sp-shadow var(--mascot-load-duration) var(--ease-smooth) infinite; }
+    .mascot--shadow-peek .ml-shadow-glow { animation: ml-sp-glow var(--mascot-load-duration) var(--ease-smooth) infinite; }
+    .mascot--shadow-peek .ml-shadow-dome { animation: ml-sp-dome var(--mascot-load-duration) var(--ease-smooth) infinite; }
+    .mascot--shadow-peek .ml-peek-eyes { animation: ml-sp-eyes var(--mascot-load-duration) var(--ease-smooth) infinite; }
+    .mascot--shadow-peek .ml-ripple--in { animation: ml-sp-ripple-in var(--mascot-load-duration) var(--ease-out) infinite; }
+    .mascot--shadow-peek .ml-ripple--out { animation: ml-sp-ripple-out var(--mascot-load-duration) var(--ease-out) infinite; }
+    .mascot--shadow-peek .ml-sparks { animation: ml-sp-sparks var(--mascot-load-duration) var(--ease-smooth) infinite; }
+    .mascot--shadow-peek .ml-face--calm { animation: ml-sp-calm var(--mascot-load-duration) step-end infinite; }
+    .mascot--shadow-peek .ml-face--effort { animation: ml-sp-sneak var(--mascot-load-duration) step-end infinite; }
+    .mascot--shadow-peek .ml-face--joy { animation: ml-sp-boo var(--mascot-load-duration) step-end infinite; }
+}
+
+@keyframes ml-sp-body {
+    0%, 5% { transform: translate(0, 0) scale(1, 1) rotate(0deg); opacity: 1; }
+    11% { transform: translate(0, -36px) scale(0.94, 1.07) rotate(-4.5deg); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0.05, 0.88, 0.32); }
+    19% { transform: translate(0, 28px) scale(0.89, 1.11) rotate(2deg); opacity: 1; }
+    25% { transform: translate(0, 52px) scale(1.18, 0.28) rotate(0deg); opacity: 0.45; }
+    29%, 52% { transform: translate(0, 58px) scale(0.86, 0.08) rotate(0deg); opacity: 0; }
+    55% { transform: translate(0, 32px) scale(0.82, 0.52) rotate(-4deg); opacity: 0.92; animation-timing-function: var(--ease-out); }
+    64% { transform: translate(0, -148px) scale(0.88, 1.15) rotate(6.5deg); opacity: 1; }
+    72% { transform: translate(0, -120px) scale(0.98, 1.03) rotate(2.5deg); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0.04, 0.86, 0.36); }
+    82% { transform: translate(0, 0) scale(1.12, 0.88) rotate(-2deg); opacity: 1; }
+    90% { transform: translate(0, -12px) scale(0.97, 1.03) rotate(0.6deg); opacity: 1; }
+    96%, 100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes ml-sp-shadow {
+    0%, 5% { transform: translateX(0) scale(1, 1); opacity: 1; }
+    11% { transform: translateX(0) scale(0.85, 0.88); opacity: 0.72; }
+    24% { transform: translateX(0) scale(1.20, 1.12); opacity: 1; }
+    35% { transform: translateX(-82px) scale(1.12, 1.08); opacity: 1; }
+    46% { transform: translateX(82px) scale(1.12, 1.08); opacity: 1; }
+    52% { transform: translateX(0) scale(0.76, 0.84); opacity: 1; animation-timing-function: var(--ease-out); }
+    64% { transform: translateX(0) scale(0.66, 0.74); opacity: 0.45; }
+    72% { transform: translateX(0) scale(0.72, 0.80); opacity: 0.52; animation-timing-function: cubic-bezier(0.5, 0.04, 0.86, 0.36); }
+    82% { transform: translateX(0) scale(1.14, 1.06); opacity: 1; }
+    90% { transform: translateX(0) scale(0.96, 0.97); opacity: 0.92; }
+    96%, 100% { transform: translateX(0) scale(1, 1); opacity: 1; }
+}
+
+@keyframes ml-sp-dome {
+    0%, 23% { opacity: 0; transform: scale(0.78, 0.12); }
+    29% { opacity: 1; transform: scale(1.06, 0.94); }
+    35% { opacity: 1; transform: scale(0.96, 1.06); }
+    41% { opacity: 1; transform: scale(1.03, 0.95); }
+    46% { opacity: 1; transform: scale(0.96, 1.06); }
+    51% { opacity: 1; transform: scale(1.10, 0.68); }
+    55%, 100% { opacity: 0; transform: scale(0.74, 0.16); }
+}
+
+@keyframes ml-sp-eyes {
+    0%, 26% { opacity: 0; transform: translate(0, 14px) scale(0.8, 0.15); }
+    30% { opacity: 1; transform: translate(-18px, 0) scale(1, 1); }
+    36% { opacity: 1; transform: translate(-24px, -2px) scale(1, 1); }
+    40% { opacity: 1; transform: translate(0, 0) scale(1, 1); }
+    41.5% { opacity: 1; transform: translate(4px, 0) scale(1, 0.14); }
+    43% { opacity: 1; transform: translate(12px, 0) scale(1, 1); }
+    47% { opacity: 1; transform: translate(24px, -2px) scale(1, 1); }
+    51% { opacity: 1; transform: translate(0, 6px) scale(1.04, 0.85); }
+    54%, 100% { opacity: 0; transform: translate(0, 16px) scale(0.85, 0.2); }
+}
+
+@keyframes ml-sp-glow {
+    0%, 22% { opacity: 0; }
+    30%, 50% { opacity: 0.36; }
+    57%, 100% { opacity: 0; }
+}
+
+@keyframes ml-sp-ripple-in {
+    0%, 23% { opacity: 0; transform: scale(0.78, 0.78); }
+    27% { opacity: 0.72; transform: scale(1.04, 1.04); }
+    37%, 100% { opacity: 0; transform: scale(1.58, 1.50); }
+}
+
+@keyframes ml-sp-ripple-out {
+    0%, 52% { opacity: 0; transform: scale(0.68, 0.68); }
+    56% { opacity: 0.78; transform: scale(1.02, 1.02); }
+    68%, 100% { opacity: 0; transform: scale(1.66, 1.58); }
+}
+
+@keyframes ml-sp-sparks {
+    0%, 6% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+    13% { transform: translate(6px, -16px) scale(1.08) rotate(-8deg); opacity: 1; }
+    24% { transform: translate(-10px, 46px) scale(0.55) rotate(16deg); opacity: 0.25; }
+    29%, 55% { transform: translate(0, 56px) scale(0.2) rotate(20deg); opacity: 0; }
+    67% { transform: translate(22px, -54px) scale(1.28) rotate(-15deg); opacity: 1; }
+    75% { transform: translate(8px, -20px) scale(1.05) rotate(-5deg); opacity: 1; }
+    85% { transform: translate(-6px, 14px) scale(0.90) rotate(8deg); opacity: 1; }
+    93% { transform: translate(3px, -6px) scale(1.03) rotate(-3deg); opacity: 1; }
+    97%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes ml-sp-calm {
+    0% { opacity: 1; }
+    9% { opacity: 0; }
+    92% { opacity: 1; }
+}
+
+@keyframes ml-sp-sneak {
+    0% { opacity: 0; }
+    9% { opacity: 1; }
+    53% { opacity: 0; }
+}
+
+@keyframes ml-sp-boo {
+    0% { opacity: 0; }
+    53% { opacity: 1; }
+    92% { opacity: 0; }
+}

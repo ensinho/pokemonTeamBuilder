@@ -15,6 +15,8 @@ export const USER_COLLECTIONS = [
     'pushSubscriptions',
     'inbox', // the Pokégear (2026-11-06)
     'tierLists', // the tier list boards (2026-11-17)
+    'dexTracker', // per-game Pokédex seen/caught progress (2026-12-01)
+    'pcBoxes', // PC boxes organizer (2026-12-01)
 ];
 
 // Firestore caps a batch at 500 writes.

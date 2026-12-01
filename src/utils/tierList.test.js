@@ -17,6 +17,7 @@ import {
     placeItem,
     placedCount,
     removeItem,
+    searchMons,
     setCell,
     setTitle,
     tierExportLayout,
@@ -117,6 +118,13 @@ describe('the rest of the board', () => {
         expect(meetsCellRule({ type: 'fire' }, { types: ['fire', 'flying'] })).toBe(true);
         expect(meetsCellRule({ type: 'water' }, { types: ['fire'] })).toBe(false);
         expect(meetsCellRule({ generation: 'generation-i' }, { generation: 'generation-i' })).toBe(true);
+        // Regional forms match their own types AND their region's generation (e.g. Alolan Raichu -> Psychic & Gen 7)
+        const alolanRaichu = { id: 10100, name: 'Alolan Raichu', apiName: 'raichu-alola', types: ['electric', 'psychic'], generation: 'generation-i', baseId: 26, isForm: true };
+        expect(meetsCellRule({ type: 'psychic' }, alolanRaichu)).toBe(true);
+        expect(meetsCellRule({ generation: 'generation-vii' }, alolanRaichu)).toBe(true);
+        expect(searchMons([alolanRaichu], 'alolan raichu').map((m) => m.id)).toEqual([10100]);
+        expect(searchMons([alolanRaichu], 'raichu-alola').map((m) => m.id)).toEqual([10100]);
+        expect(searchMons([alolanRaichu], '26').map((m) => m.id)).toEqual([10100]);
     });
 });
 
@@ -183,10 +191,12 @@ describe('the shared link', () => {
         expect(boardIds(mine)).toHaveLength(27);
 
         const chart = setCell(setCell(createBoard('types'), 'fire', 6), 'water', 9);
-        const chartShared = decodeTierList(encodeTierList(chart));
+        const chartWithForm = setCell(chart, 'psychic', 10100);
+        const chartShared = decodeTierList(encodeTierList(chartWithForm));
         expect(chartShared.cells.fire).toBe(6);
+        expect(chartShared.cells.psychic).toBe(10100);
         expect(chartShared.cells.normal).toBeNull();
-        expect(chartShared.count).toBe(2);
+        expect(chartShared.count).toBe(3);
         expect(chartShared.total).toBe(18);
     });
 

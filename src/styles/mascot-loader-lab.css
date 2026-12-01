@@ -1,0 +1,492 @@
+/* Fluid Mascot Loader Lab (/carregando, 2026-11-25)
+   Three clean, zero-prop shadow/ghost proposals built 100% on GPU-composited
+   CSS transforms & opacity driven by a single `--mascot-load-duration` clock:
+     1. shadowPeek ("Olhos na Sombra")  — dimensional shadow dome + glowing eyes
+     2. shadowLurk ("Espiada Fantasma") — waist-deep clipped shadow portal glide
+     3. ghostPhase ("Fase Espectral")   — translucent S-arc glide + spectral trail
+
+   Tokens only: --mascot-* / --m-*, --space-*, --radius-*, --color-*, --ease-*. */
+
+.fluid-loader {
+    --mascot-load-duration: 2.6s;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.fluid-loader--shadowLurk {
+    --mascot-load-duration: 2.5s;
+}
+
+.fluid-loader--ghostPhase {
+    --mascot-load-duration: 2.4s;
+}
+
+.fluid-loader.is-slow,
+.fluid-loader.is-slow .mascot--shadow-peek {
+    --mascot-load-duration: 7.8s;
+}
+
+.fluid-loader--shadowLurk.is-slow {
+    --mascot-load-duration: 7.5s;
+}
+
+.fluid-loader--ghostPhase.is-slow {
+    --mascot-load-duration: 7.2s;
+}
+
+.mascot.fluid-loader__figure {
+    display: inline-grid;
+    place-items: center;
+    width: 6.5rem;
+    height: 6.5rem;
+    line-height: 0;
+}
+
+.fluid-loader--inline .mascot.fluid-loader__figure {
+    width: 4.25rem;
+    height: 4.25rem;
+}
+
+.fluid-loader__label {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    text-align: center;
+}
+
+/* ---- SVG layer resting states (also the reduced-motion fallback) ---- */
+.fluid-loader .ml-shadow-core {
+    fill: color-mix(in srgb, var(--m-line) 24%, var(--m-shadow));
+}
+
+.fluid-loader .ml-portal-pool {
+    fill: color-mix(in srgb, var(--m-line) 30%, var(--mascot-tile));
+    opacity: 0.85;
+}
+
+.fluid-loader .ml-portal-lip {
+    fill: none;
+    stroke: var(--m-line);
+    stroke-width: 14;
+    stroke-linecap: round;
+    opacity: 0.65;
+}
+
+.fluid-loader .ml-shadow-glow {
+    fill: var(--m-line);
+    opacity: 0;
+}
+
+.fluid-loader .ml-dome-fill {
+    fill: color-mix(in srgb, var(--m-line) 36%, var(--mascot-tile));
+}
+
+.fluid-loader .ml-dome-rim {
+    fill: none;
+    stroke: var(--m-line);
+    stroke-width: 12;
+    stroke-linecap: round;
+    opacity: 0.85;
+}
+
+.fluid-loader .ml-peek-eye {
+    fill: var(--mascot-white);
+}
+
+.fluid-loader .ml-trail-shape {
+    fill: var(--m-line);
+}
+
+.fluid-loader .ml-ripple {
+    fill: none;
+    stroke: var(--m-line);
+    stroke-width: 11;
+    opacity: 0;
+}
+
+.fluid-loader .ml-body,
+.fluid-loader .ml-shadow,
+.fluid-loader .ml-shadow-dome,
+.fluid-loader .ml-peek-eyes,
+.fluid-loader .ml-sparks,
+.fluid-loader .ml-trail,
+.fluid-loader .ml-ripple {
+    transform-origin: 0 0;
+}
+
+.fluid-loader .ml-peek-eyes {
+    transform-origin: 0 -22px;
+}
+
+.fluid-loader .ml-face--calm { opacity: 1; }
+.fluid-loader .ml-face--effort,
+.fluid-loader .ml-face--joy,
+.fluid-loader .ml-shadow-dome,
+.fluid-loader .ml-trail {
+    opacity: 0;
+}
+
+/* ============================================================================
+   CHOREOGRAPHY (runs only when reduced motion is not requested)
+   ============================================================================ */
+@media (prefers-reduced-motion: no-preference) {
+    /* Proposal 1 (shadowPeek) rules & keyframes live in mascot.css (`.mascot--shadow-peek`). */
+
+    /* ---- Proposal 2: Espiada Fantasma (shadowLurk, 2.5s) ---- */
+    .fluid-loader--shadowLurk .ml-body {
+        animation: ml-sl-body var(--mascot-load-duration) var(--ease-smooth) infinite;
+    }
+
+    .fluid-loader--shadowLurk .ml-shadow {
+        animation: ml-sl-shadow var(--mascot-load-duration) var(--ease-smooth) infinite;
+    }
+
+    .fluid-loader--shadowLurk .ml-shadow-glow {
+        animation: ml-sl-glow var(--mascot-load-duration) var(--ease-smooth) infinite;
+    }
+
+    .fluid-loader--shadowLurk .ml-ripple--out {
+        animation: ml-sl-ripple var(--mascot-load-duration) var(--ease-out) infinite;
+    }
+
+    .fluid-loader--shadowLurk .ml-sparks {
+        animation: ml-sl-sparks var(--mascot-load-duration) var(--ease-smooth) infinite;
+    }
+
+    .fluid-loader--shadowLurk .ml-face--calm {
+        animation: ml-sl-calm var(--mascot-load-duration) step-end infinite;
+    }
+
+    .fluid-loader--shadowLurk .ml-face--effort {
+        animation: ml-sl-peek var(--mascot-load-duration) step-end infinite;
+    }
+
+    .fluid-loader--shadowLurk .ml-face--joy {
+        animation: ml-sl-joy var(--mascot-load-duration) step-end infinite;
+    }
+
+    /* ---- Proposal 3: Fase Espectral (ghostPhase, 2.4s) ---- */
+    .fluid-loader--ghostPhase .ml-body {
+        animation: ml-gp-body var(--mascot-load-duration) var(--ease-smooth) infinite;
+    }
+
+    .fluid-loader--ghostPhase .ml-trail {
+        animation: ml-gp-trail var(--mascot-load-duration) var(--ease-smooth) infinite;
+    }
+
+    .fluid-loader--ghostPhase .ml-shadow {
+        animation: ml-gp-shadow var(--mascot-load-duration) var(--ease-smooth) infinite;
+    }
+
+    .fluid-loader--ghostPhase .ml-shadow-glow {
+        animation: ml-gp-glow var(--mascot-load-duration) var(--ease-smooth) infinite;
+    }
+
+    .fluid-loader--ghostPhase .ml-ripple--out {
+        animation: ml-gp-ripple var(--mascot-load-duration) var(--ease-out) infinite;
+    }
+
+    .fluid-loader--ghostPhase .ml-sparks {
+        animation: ml-gp-sparks var(--mascot-load-duration) var(--ease-smooth) infinite;
+    }
+
+    .fluid-loader--ghostPhase .ml-face--calm {
+        animation: ml-gp-calm var(--mascot-load-duration) step-end infinite;
+    }
+
+    .fluid-loader--ghostPhase .ml-face--effort {
+        animation: ml-gp-phase var(--mascot-load-duration) step-end infinite;
+    }
+
+    .fluid-loader--ghostPhase .ml-face--joy {
+        animation: ml-gp-pop var(--mascot-load-duration) step-end infinite;
+    }
+}
+
+/* ============================================================================
+   KEYFRAMES — Proposal 2: Espiada Fantasma (shadowLurk)
+   Slips waist-deep into the clipped ground portal: ears & eyes ALWAYS stay visible!
+   ============================================================================ */
+@keyframes ml-sl-body {
+    0%, 5% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+    11% { transform: translate(0, -24px) scale(0.96, 1.05) rotate(-3deg); animation-timing-function: cubic-bezier(0.55, 0.05, 0.88, 0.32); }
+    23% { transform: translate(0, 232px) scale(1.04, 0.96) rotate(0deg); }
+    35% { transform: translate(-78px, 240px) scale(1, 1) rotate(-6.5deg); }
+    47% { transform: translate(78px, 236px) scale(1, 1) rotate(6.5deg); }
+    55% { transform: translate(0, 260px) scale(1.08, 0.90) rotate(0deg); animation-timing-function: var(--ease-out); }
+    65% { transform: translate(0, -134px) scale(0.89, 1.14) rotate(5.5deg); }
+    73% { transform: translate(0, -108px) scale(0.98, 1.03) rotate(2deg); animation-timing-function: cubic-bezier(0.5, 0.04, 0.86, 0.36); }
+    83% { transform: translate(0, 0) scale(1.10, 0.90) rotate(-1.5deg); }
+    90% { transform: translate(0, -10px) scale(0.98, 1.02) rotate(0.5deg); }
+    96%, 100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+}
+
+@keyframes ml-sl-shadow {
+    0%, 5% { transform: translateX(0) scale(1, 1); opacity: 0.92; }
+    11% { transform: translateX(0) scale(0.88, 0.90); opacity: 0.72; }
+    23% { transform: translateX(0) scale(1.16, 1.12); opacity: 1; }
+    35% { transform: translateX(-78px) scale(1.14, 1.10); opacity: 1; }
+    47% { transform: translateX(78px) scale(1.14, 1.10); opacity: 1; }
+    55% { transform: translateX(0) scale(1.04, 1.04); opacity: 1; animation-timing-function: var(--ease-out); }
+    65% { transform: translateX(0) scale(0.68, 0.76); opacity: 0.50; }
+    73% { transform: translateX(0) scale(0.74, 0.82); opacity: 0.56; animation-timing-function: cubic-bezier(0.5, 0.04, 0.86, 0.36); }
+    83% { transform: translateX(0) scale(1.12, 1.06); opacity: 1; }
+    90% { transform: translateX(0) scale(0.96, 0.98); opacity: 0.90; }
+    96%, 100% { transform: translateX(0) scale(1, 1); opacity: 0.92; }
+}
+
+@keyframes ml-sl-glow {
+    0%, 16% { opacity: 0; }
+    24%, 56% { opacity: 0.34; }
+    64%, 100% { opacity: 0; }
+}
+
+@keyframes ml-sl-ripple {
+    0%, 55% { opacity: 0; transform: scale(0.72, 0.72); }
+    59% { opacity: 0.75; transform: scale(1.04, 1.04); }
+    71%, 100% { opacity: 0; transform: scale(1.62, 1.54); }
+}
+
+@keyframes ml-sl-sparks {
+    0%, 6% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    13% { transform: translate(4px, -10px) scale(1.05) rotate(-6deg); }
+    26% { transform: translate(-4px, 16px) scale(0.88) rotate(8deg); }
+    37% { transform: translate(-8px, 6px) scale(0.94) rotate(-8deg); }
+    49% { transform: translate(8px, 6px) scale(0.94) rotate(8deg); }
+    57% { transform: translate(-4px, 18px) scale(0.86) rotate(10deg); animation-timing-function: var(--ease-out); }
+    68% { transform: translate(20px, -48px) scale(1.26) rotate(-14deg); }
+    85% { transform: translate(-4px, 12px) scale(0.92) rotate(6deg); }
+    93% { transform: translate(3px, -5px) scale(1.03) rotate(-2deg); }
+    97%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes ml-sl-calm {
+    0% { opacity: 1; }
+    11% { opacity: 0; }
+    92% { opacity: 1; }
+}
+
+@keyframes ml-sl-peek {
+    0% { opacity: 0; }
+    11% { opacity: 1; }
+    57% { opacity: 0; }
+}
+
+@keyframes ml-sl-joy {
+    0% { opacity: 0; }
+    57% { opacity: 1; }
+    92% { opacity: 0; }
+}
+
+/* ============================================================================
+   KEYFRAMES — Proposal 3: Fase Espectral (ghostPhase)
+   Translucent S-arc levitation with soft lagged spectral afterimage + pop back.
+   ============================================================================ */
+@keyframes ml-gp-body {
+    0%, 6% { transform: translate(0, 0) scale(1, 1) rotate(0deg); opacity: 1; }
+    14% { transform: translate(18px, -18px) scale(1.04, 0.96) rotate(4deg); opacity: 0.94; }
+    26% { transform: translate(-92px, -38px) scale(0.93, 1.07) rotate(-11deg); opacity: 0.38; }
+    38% { transform: translate(0, 26px) scale(1.05, 0.95) rotate(0deg); opacity: 0.34; }
+    50% { transform: translate(94px, -44px) scale(0.93, 1.07) rotate(11deg); opacity: 0.38; animation-timing-function: var(--ease-out); }
+    63% { transform: translate(0, -76px) scale(0.90, 1.12) rotate(-4deg); opacity: 1; }
+    72% { transform: translate(0, -56px) scale(0.99, 1.02) rotate(-1deg); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0.04, 0.86, 0.36); }
+    81% { transform: translate(0, 6px) scale(1.08, 0.92) rotate(1.5deg); opacity: 1; }
+    89% { transform: translate(0, -10px) scale(0.98, 1.02) rotate(-0.5deg); opacity: 1; }
+    95%, 100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); opacity: 1; }
+}
+
+/* Soft violet afterimage lagging ~4% behind the spectral S-curve. */
+@keyframes ml-gp-trail {
+    0%, 15% { transform: translate(12px, -14px) scale(0.98, 0.98) rotate(3deg); opacity: 0; }
+    22% { transform: translate(-38px, -28px) scale(0.94, 1.05) rotate(-7deg); opacity: 0.22; }
+    31% { transform: translate(-84px, -32px) scale(0.92, 1.06) rotate(-10deg); opacity: 0.24; }
+    43% { transform: translate(-6px, 22px) scale(1.03, 0.96) rotate(0deg); opacity: 0.22; }
+    55% { transform: translate(86px, -40px) scale(0.93, 1.06) rotate(10deg); opacity: 0.20; }
+    64%, 100% { transform: translate(0, -72px) scale(0.90, 1.10) rotate(-3deg); opacity: 0; }
+}
+
+@keyframes ml-gp-shadow {
+    0%, 6% { transform: translateX(0) scale(1, 1); opacity: 1; }
+    14% { transform: translateX(18px) scale(0.94, 0.95); opacity: 0.88; }
+    26% { transform: translateX(-92px) scale(0.84, 0.86); opacity: 0.56; }
+    38% { transform: translateX(0) scale(1.08, 1.04); opacity: 0.72; }
+    50% { transform: translateX(94px) scale(0.84, 0.86); opacity: 0.56; animation-timing-function: var(--ease-out); }
+    63% { transform: translateX(0) scale(0.76, 0.82); opacity: 0.58; }
+    81% { transform: translateX(0) scale(1.10, 1.05); opacity: 1; }
+    89% { transform: translateX(0) scale(0.96, 0.98); opacity: 0.92; }
+    95%, 100% { transform: translateX(0) scale(1, 1); opacity: 1; }
+}
+
+@keyframes ml-gp-glow {
+    0%, 16% { opacity: 0; }
+    28%, 54% { opacity: 0.34; }
+    66%, 100% { opacity: 0; }
+}
+
+@keyframes ml-gp-ripple {
+    0%, 56% { opacity: 0; transform: scale(0.70, 0.70); }
+    61% { opacity: 0.72; transform: scale(1.04, 1.04); }
+    73%, 100% { opacity: 0; transform: scale(1.62, 1.54); }
+}
+
+@keyframes ml-gp-sparks {
+    0%, 8% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    28% { transform: translate(12px, 6px) scale(0.86) rotate(12deg); }
+    52% { transform: translate(-12px, 6px) scale(0.86) rotate(-12deg); animation-timing-function: var(--ease-out); }
+    66% { transform: translate(20px, -44px) scale(1.26) rotate(-14deg); }
+    83% { transform: translate(-4px, 10px) scale(0.93) rotate(6deg); }
+    92%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes ml-gp-calm {
+    0% { opacity: 1; }
+    12% { opacity: 0; }
+    90% { opacity: 1; }
+}
+
+@keyframes ml-gp-phase {
+    0% { opacity: 0; }
+    12% { opacity: 1; }
+    57% { opacity: 0; }
+}
+
+@keyframes ml-gp-pop {
+    0% { opacity: 0; }
+    57% { opacity: 1; }
+    90% { opacity: 0; }
+}
+
+/* ============================================================================
+   PREVIEW PAGE (/carregando) — calm, minimal, gymranks-inspired showcase
+   ============================================================================ */
+.loader-lab {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-6);
+    min-height: calc(100dvh - 8rem);
+    padding: var(--space-8) var(--page-gutter, var(--space-4));
+}
+
+.loader-lab__header {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    text-align: center;
+    max-width: 36rem;
+}
+
+.loader-lab__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-primary-text);
+    letter-spacing: 0.04em;
+}
+
+.loader-lab__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-fg);
+}
+
+.loader-lab__sub {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    line-height: var(--leading-normal);
+}
+
+.loader-lab__stage {
+    width: min(100%, 62rem);
+    display: grid;
+    place-items: center;
+}
+
+.loader-lab__grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+.loader-lab__card {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-4);
+    min-height: 18rem;
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    text-align: center;
+}
+
+.loader-lab__card-meta {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
+}
+
+.loader-lab__tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-primary-text);
+}
+
+.loader-lab__card-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--color-fg);
+}
+
+.loader-lab__card-desc {
+    margin: 0;
+    max-width: 18rem;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    line-height: var(--leading-normal);
+}
+
+/* Focus mode (single proposal): floats directly on the clean page canvas like gymranks.app/carregando. */
+.loader-lab__solo {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    padding: var(--space-10) var(--space-4);
+}
+
+.loader-lab__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+}
+
+@media (max-width: 960px) {
+    .loader-lab__grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 28rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .loader-lab {
+        gap: var(--space-5);
+        padding: var(--space-6) var(--space-4);
+    }
+
+    .loader-lab__card {
+        min-height: 15rem;
+        padding: var(--space-6) var(--space-4);
+    }
+}

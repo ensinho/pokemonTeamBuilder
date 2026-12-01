@@ -160,12 +160,17 @@ export default function PokePuzzleView() {
         pokePuzzleMigrationTick: s.pokePuzzleMigrationTick,
         bumpPokePuzzleStreak: s.bumpPokePuzzleStreak,
     })));
-    const { checkBadgeCelebration } = useTrainerBadges();
+    const { checkBadgeCelebration, unlockedBadgeIds } = useTrainerBadges();
     // The badge check runs seconds after the win (see the effect near the
     // result card), by which time the stats it reads have moved on — call the
     // latest one, not the one captured when the timer was set.
     const checkBadgeRef = useRef(checkBadgeCelebration);
     useEffect(() => { checkBadgeRef.current = checkBadgeCelebration; }, [checkBadgeCelebration]);
+    // Snapshot of badges already owned before a win so completing a PokéPuzzle
+    // only celebrates badges newly unlocked by THIS win.
+    const unlockedBadgeIdsRef = useRef(unlockedBadgeIds);
+    useEffect(() => { unlockedBadgeIdsRef.current = unlockedBadgeIds; }, [unlockedBadgeIds]);
+    const preWinUnlockedRef = useRef(null);
 
     const [selectedDate, setSelectedDate] = useState(() => getTodayDateString());
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -638,6 +643,7 @@ export default function PokePuzzleView() {
         else emitBeat([...norm].some((c, i) => c === targetNormalized[i]) ? 'close' : 'miss');
 
         if (norm === targetNormalized) {
+            preWinUnlockedRef.current = new Set(unlockedBadgeIdsRef.current);
             setSolvedNow(true);
             setEndedNow(true);
             setStatus('WON');
@@ -826,7 +832,12 @@ export default function PokePuzzleView() {
         const card = resultRef.current;
         if (!card) return undefined;
         let timer = 0;
-        const fire = () => { timer = window.setTimeout(() => checkBadgeRef.current?.(), BADGE_AFTER_SEEN_MS); };
+        const fire = () => {
+            timer = window.setTimeout(() => checkBadgeRef.current?.({
+                baselineUnlockedIds: preWinUnlockedRef.current,
+                allowedCategories: ['pokepuzzle', 'milestone', 'master', 'streak', 'journey'],
+            }), BADGE_AFTER_SEEN_MS);
+        };
         if (typeof IntersectionObserver === 'undefined') { fire(); return () => clearTimeout(timer); }
         const io = new IntersectionObserver((entries) => {
             if (entries.some((entry) => entry.isIntersecting)) {

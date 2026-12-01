@@ -147,6 +147,7 @@ const ShareSnippetModal = lazy(() => loadShareSnippetModal().then((m) => ({ defa
 const AuthModal = lazy(() => loadAuthModal().then((m) => ({ default: m.AuthModal })));
 // Mounted only while a badge is waiting to be shown (newlyUnlockedBadge).
 const TeamCompareModal = lazy(() => import('./modals/TeamCompareModal').then((m) => ({ default: m.TeamCompareModal })));
+const ShowdownImportModal = lazy(() => import('./modals/ShowdownImportModal').then((m) => ({ default: m.ShowdownImportModal })));
 const BadgeUnlockModal = lazy(() => import('./modals/BadgeUnlockModal').then((m) => ({ default: m.BadgeUnlockModal })));
 const PatchNotesModal = lazy(() => import('./modals/PatchNotesModal').then((m) => ({ default: m.PatchNotesModal })));
 // The trainer-profile onboarding (2026-11-05): its own chunk, fetched only
@@ -199,7 +200,7 @@ const readLocalStorage = () => {
 // else the header title is the page's only H1. The first-visit landing is
 // added at the render site (it lives under 'home', whose dashboard has none).
 // Home's h1 is its greeting ("Boa noite, Enzo" — components/home/HomeGreeting.jsx).
-const VIEWS_WITH_OWN_H1 = new Set(['home', 'guides', 'sitePage', 'types', 'bestTeams', 'sharedTeam', 'notFound']);
+const VIEWS_WITH_OWN_H1 = new Set(['home', 'guides', 'sitePage', 'types', 'bestTeams', 'sharedTeam', 'loaderLab', 'notFound']);
 const DESKTOP_PREFETCH = [loadMascotEngine, warmMascotBot, loadTeamBuilderView, loadPokedexView, loadPokemonDetailView, loadCommandPalette, loadMetaUsageView, loadTeamPokemonEditorModal, loadShareSnippetModal, loadAuthModal];
 
 const IS_APPLE = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
@@ -245,6 +246,7 @@ const TeamDetailView = lazy(() => import('./views/TeamDetailView').then((m) => (
 const MetaUsageView = lazy(() => loadMetaUsageView().then((m) => ({ default: m.MetaUsageView })));
 const PokemonUsageView = lazy(() => import('./views/PokemonUsageView').then((m) => ({ default: m.PokemonUsageView })));
 const GymsView = lazy(() => import('./views/GymsView').then((m) => ({ default: m.GymsView })));
+const LoadingPreviewView = lazy(() => import('./views/LoadingPreviewView').then((m) => ({ default: m.LoadingPreviewView })));
 const NotFoundView = lazy(() => import('./views/NotFoundView').then((m) => ({ default: m.NotFoundView })));
 
 import '../styles/app-shell.css';
@@ -428,6 +430,7 @@ export default function AppLayout() {
         if (path.includes('/builder')) return 'builder';
         if (path.includes('/profile')) return 'profile';
         if (path.includes('/admin')) return 'admin';
+        if (path.includes('/carregando') || path.includes('/loading')) return 'loaderLab';
         return 'notFound';
     }, [location.pathname]);
     // On a hub's list page, the switcher between its pages (constants/navHubs.js).
@@ -508,6 +511,7 @@ export default function AppLayout() {
 
     // UI Local States
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [isShowdownImportOpen, setIsShowdownImportOpen] = useState(false);
 
     // The user's shortcut (⌘K / Ctrl+K unless changed on the profile) from
     // anywhere, or "/" when not typing — the palette toggles on the chord so the
@@ -967,6 +971,9 @@ export default function AppLayout() {
                     'trainerActiveDays',
                     'ptb:checkin',
                     'ptb:rewards',
+                    'ptb:tierList:v1',
+                    'ptb:dexTracker:v1',
+                    'ptb:pcBoxes:v1',
                     'generationQuizActiveRunId',
                     // "Don't show me this again" acknowledgements
                     'syncPromptDismissed',
@@ -1061,6 +1068,7 @@ export default function AppLayout() {
             },
             'guides': { title: t('nav.guides'), subtitle: '' },
             'sitePage': { title: t(`sitePages.links.${SITE_PAGE_PATHS[location.pathname]}`), subtitle: '' },
+            'loaderLab': { title: t('mascot.loaderLab.eyebrow'), subtitle: '' },
             'notFound': { title: t('layout.notFoundPageTitle'), subtitle: '' },
         };
         // Falling back to the Home entry made a missing key look like a working
@@ -1666,6 +1674,19 @@ export default function AppLayout() {
                 </Suspense>
             )}
 
+            {isShowdownImportOpen && (
+                <Suspense fallback={null}>
+                    <ShowdownImportModal
+                        onClose={() => setIsShowdownImportOpen(false)}
+                        onImport={async (team) => {
+                            const ok = await importTeam(team);
+                            if (ok) navigate('/builder');
+                            return ok;
+                        }}
+                    />
+                </Suspense>
+            )}
+
             {isSearchOpen && (
                 <Suspense fallback={null}>
                     <CommandPalette onClose={() => setIsSearchOpen(false)} destinations={searchDestinations} />
@@ -2122,6 +2143,7 @@ export default function AppLayout() {
                                             requestDeleteTeam={requestDeleteTeam}
                                             handleShareTeam={handleShareTeam}
                                             handleExportToShowdown={handleExportToShowdown}
+                                            onOpenShowdownImport={() => setIsShowdownImportOpen(true)}
                                             teamAnalysis={teamAnalysis}
                                             searchInput={pokedex.searchInput}
                                             setSearchInput={pokedex.setSearchInput}
@@ -2248,6 +2270,7 @@ export default function AppLayout() {
                                                 teams: savedTeams,
                                                 onEdit: handleEditTeam,
                                                 onExport: handleExportSavedTeamToShowdown,
+                                                onImportShowdown: () => setIsShowdownImportOpen(true),
                                                 onShare: handleShareSavedTeam,
                                                 requestDelete: requestDeleteTeam,
                                                 onToggleFavorite: handleToggleFavorite,
@@ -2350,6 +2373,8 @@ export default function AppLayout() {
                                             />
                                         } />
                                     )}
+                                    <Route path="/carregando" element={<LoadingPreviewView />} />
+                                    <Route path="/loading" element={<Navigate to="/carregando" replace />} />
                                     <Route path="*" element={<NotFoundView colors={colors} navigate={navigate} onOpenSearch={() => setIsSearchOpen(true)} />} />
                                 </Routes>
                             </Suspense>

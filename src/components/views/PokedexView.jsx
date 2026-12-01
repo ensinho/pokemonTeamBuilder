@@ -2,7 +2,7 @@ import React, { useCallback, useDeferredValue, useEffect, useState, useMemo, use
 import { MascotCompanion } from '../MascotCompanion';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../hooks/useTranslation';
-import { Search, Star, X, SlidersHorizontal } from 'lucide-react';
+import { Search, Star, X, SlidersHorizontal, Eye, Gamepad2 } from 'lucide-react';
 
 import '../../styles/team-builder-view.css';
 import '../../styles/pokemon-card.css';
@@ -11,7 +11,7 @@ import { typeColors, typeIcons } from '../../constants/types';
 import { EmptyState } from '../EmptyState';
 import { BottomSheet } from '../BottomSheet';
 import { Sprite } from '../Sprite';
-import { StarIcon } from '../icons';
+import { PokeballIcon, StarIcon } from '../icons';
 import { GameFilterChip, GamePickerModal } from '../GameCover';
 import { TypeMatchToggle } from '../TypeMatchToggle';
 import { PokedexFloatDock } from '../pokedex/PokedexFloatDock';
@@ -20,6 +20,9 @@ import { getPokemonDisplaySprite, getPokemonArtworkSpriteUrl } from '../../utils
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { useScrollRestoration } from '../../hooks/useScrollRestoration';
 import { usePokedexStore } from '../../store/usePokedexStore';
+import { useDexTrackerStore } from '../../store/useDexTrackerStore';
+import { useAuthStore } from '../../store/useAuthStore';
+import { countDexProgress, dexKeyForGame, getDexStatus, matchesDexFilter } from '../../utils/dexTracker';
 import { Loader } from '../Loader';
 import { navigateWithHero } from '../../utils/heroTransition';
 import { useReplaceSearchParams } from '../../hooks/useUrlParam';
@@ -83,16 +86,45 @@ function PokedexStar({ pokemon, isFavorite, onToggle, className, iconClassName, 
     );
 }
 
+function PokedexDexStatusBtn({ pokemon, status, onCycle, className, burst = false, t }) {
+    const shiny = useShinyBurst();
+    const label = status === 'caught'
+        ? t('dexTracker.caughtAria', { name: pokemon.name })
+        : status === 'seen'
+            ? t('dexTracker.seenAria', { name: pokemon.name })
+            : t('dexTracker.unseenAria', { name: pokemon.name });
+    return (
+        <button
+            type="button"
+            onClick={() => {
+                // Sparkle when cycling from seen -> caught (a real catch!).
+                if (burst && status === 'seen') shiny.fire();
+                onCycle(pokemon.id);
+            }}
+            className={`pokedex-card-cell__dex is-${status} ${className} ${shiny.isBursting ? 'is-bursting' : ''}`}
+            aria-label={label}
+            title={label}
+        >
+            {status === 'seen'
+                ? <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                : <PokeballIcon className="h-3.5 w-3.5" aria-hidden="true" />}
+            {burst && shiny.burst}
+        </button>
+    );
+}
+
 const MobilePokedexPokemonCard = React.memo(function MobilePokedexPokemonCard({
     pokemon,
     onOpen,
     isFavorite,
     onToggleFavorite,
+    dexStatus,
+    onCycleDexStatus,
     lastRef,
     t,
 }) {
     return (
-        <div ref={lastRef} className="pokedex-card-cell pokedex-card-cell--mobile">
+        <div ref={lastRef} className={`pokedex-card-cell pokedex-card-cell--mobile ${dexStatus !== 'none' ? `is-dex-${dexStatus}` : ''}`}>
             <Link
                 to={`/pokemon/${pokemon.id}`}
                 state={DETAIL_STATE}
@@ -136,6 +168,13 @@ const MobilePokedexPokemonCard = React.memo(function MobilePokedexPokemonCard({
                     </span>
                 </div>
             </Link>
+            <PokedexDexStatusBtn
+                pokemon={pokemon}
+                status={dexStatus}
+                onCycle={onCycleDexStatus}
+                className="pokedex-card-cell__dex--mobile"
+                t={t}
+            />
             <PokedexStar
                 pokemon={pokemon}
                 isFavorite={isFavorite}
@@ -155,11 +194,13 @@ const PokedexDesktopCard = React.memo(function PokedexDesktopCard({
     onOpen,
     isFavorite,
     onToggleFavorite,
+    dexStatus,
+    onCycleDexStatus,
     lastRef,
     t,
 }) {
     return (
-        <div ref={lastRef} className="pokedex-card-cell pokedex-card-cell--desktop">
+        <div ref={lastRef} className={`pokedex-card-cell pokedex-card-cell--desktop ${dexStatus !== 'none' ? `is-dex-${dexStatus}` : ''}`}>
             <Link
                 to={`/pokemon/${pokemon.id}`}
                 state={DETAIL_STATE}
@@ -194,6 +235,14 @@ const PokedexDesktopCard = React.memo(function PokedexDesktopCard({
                 </div>
                 <p className="pokemon-card__name">{pokemon.name}</p>
             </Link>
+            <PokedexDexStatusBtn
+                pokemon={pokemon}
+                status={dexStatus}
+                onCycle={onCycleDexStatus}
+                className="pokedex-card-cell__dex--desktop"
+                burst
+                t={t}
+            />
             <PokedexStar
                 pokemon={pokemon}
                 isFavorite={isFavorite}
@@ -210,7 +259,7 @@ const PokedexDesktopCard = React.memo(function PokedexDesktopCard({
 // The grid, memoised and fed a deferred list: typing in the search stays
 // instant (the input is urgent), and the grid catches up in an interruptible
 // render instead of blocking the next keystroke.
-const PokedexGrid = React.memo(function PokedexGrid({ pokemons, mobile, favoritePokemons, onOpen, onToggleFavorite, lastRef, t }) {
+const PokedexGrid = React.memo(function PokedexGrid({ pokemons, mobile, favoritePokemons, dexData, dexGameKey, onOpen, onToggleFavorite, onCycleDexStatus, lastRef, t }) {
     const Card = mobile ? MobilePokedexPokemonCard : PokedexDesktopCard;
     return pokemons.map((pokemon, index) => (
         <Card
@@ -219,6 +268,8 @@ const PokedexGrid = React.memo(function PokedexGrid({ pokemons, mobile, favorite
             onOpen={onOpen}
             isFavorite={favoritePokemons.has(pokemon.id)}
             onToggleFavorite={onToggleFavorite}
+            dexStatus={getDexStatus(dexData, dexGameKey, pokemon.id)}
+            onCycleDexStatus={onCycleDexStatus}
             lastRef={index === pokemons.length - 1 ? lastRef : null}
             t={t}
         />
@@ -309,12 +360,21 @@ export function PokedexView({
     const [searchParams] = useSearchParams();
     const pokemonQueryParam = searchParams.get('pokemon');
     const setBrowseSequence = usePokedexStore((s) => s.setBrowseSequence);
-    // The real result count, not the loaded page (it read "50" for 1025).
-    const filteredTotal = usePokedexStore((s) => s.filteredPokemons.length);
+    const allFilteredPokemons = usePokedexStore((s) => s.filteredPokemons);
+    const filteredTotal = allFilteredPokemons.length;
+    const userId = useAuthStore((s) => s.userId);
+    const dexData = useDexTrackerStore((s) => s.data);
+    const hydrateDexTracker = useDexTrackerStore((s) => s.hydrateForUser);
+    const cycleDexPokemon = useDexTrackerStore((s) => s.cyclePokemon);
+
+    useEffect(() => {
+        if (userId) hydrateDexTracker(userId);
+    }, [userId, hydrateDexTracker]);
 
     const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
     const [isGamePickerOpen, setIsGamePickerOpen] = useState(false);
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+    const [dexFilter, setDexFilter] = useState('all'); // 'all' | 'caught' | 'seen' | 'missing'
     const [desktopCols, setDesktopCols] = useState(readStoredCols);
     const [spotlightPokemon, setSpotlightPokemon] = useState(null);
 
@@ -326,11 +386,32 @@ export function PokedexView({
         });
     }, []);
 
+    const dexGameKey = dexKeyForGame(selectedGame);
+    const currentGameObj = useMemo(
+        () => (selectedGame && selectedGame !== 'all' ? games.find((g) => g.key === selectedGame) || null : null),
+        [games, selectedGame],
+    );
+    const dexRosterIds = useMemo(() => {
+        if (currentGameObj?.pokemonIds?.length) return new Set(currentGameObj.pokemonIds);
+        return new Set(allFilteredPokemons.filter((p) => !p.isForm).map((p) => p.id));
+    }, [currentGameObj, allFilteredPokemons]);
+    const dexProgress = useMemo(
+        () => countDexProgress(dexData, dexGameKey, dexRosterIds),
+        [dexData, dexGameKey, dexRosterIds],
+    );
+
+    const handleCycleDexStatus = useCallback((pokemonId) => {
+        cycleDexPokemon(dexGameKey, pokemonId, userId);
+    }, [cycleDexPokemon, dexGameKey, userId]);
+
     const displayedPokemons = useMemo(() => {
-        return showOnlyFavorites
-            ? pokemons.filter((pokemon) => favoritePokemons.has(Number(pokemon.id)))
-            : pokemons;
-    }, [pokemons, showOnlyFavorites, favoritePokemons]);
+        const base = dexFilter === 'all' ? pokemons : allFilteredPokemons;
+        return base.filter((pokemon) => {
+            if (showOnlyFavorites && !favoritePokemons.has(Number(pokemon.id))) return false;
+            if (dexFilter !== 'all' && !matchesDexFilter(getDexStatus(dexData, dexGameKey, pokemon.id), dexFilter)) return false;
+            return true;
+        });
+    }, [pokemons, allFilteredPokemons, showOnlyFavorites, favoritePokemons, dexFilter, dexData, dexGameKey]);
     // What the grid draws: one render behind while the user types (see PokedexGrid).
     const gridPokemons = useDeferredValue(displayedPokemons);
 
@@ -402,10 +483,69 @@ export function PokedexView({
     useEffect(() => { toggleFavoriteRef.current = onToggleFavoritePokemon; }, [onToggleFavoritePokemon]);
     const handleToggleFavorite = useCallback((id) => toggleFavoriteRef.current?.(id), []);
 
-    const hasActiveFilters = Boolean(searchInput) || showOnlyFavorites || activeFilterCount > 0;
+    const hasActiveFilters = Boolean(searchInput) || showOnlyFavorites || activeFilterCount > 0 || dexFilter !== 'all';
     const clearFilters = useCallback(() => {
         applyFiltersToStore(DEFAULT_POKEDEX_FILTERS);
+        setDexFilter('all');
     }, []);
+
+    const dexTrackerBar = (
+        <div className="dex-tracker-bar" role="region" aria-label={t('dexTracker.regionLabel')}>
+            <div className="dex-tracker-bar__top">
+                <button
+                    type="button"
+                    onClick={() => setIsGamePickerOpen(true)}
+                    className="dex-tracker-bar__game"
+                    title={t('dexTracker.switchGameHint')}
+                >
+                    <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate font-bold">{currentGameObj ? currentGameObj.label : t('dexTracker.nationalDex')}</span>
+                    <span className="dex-tracker-bar__switch">{t('dexTracker.switchGame')}</span>
+                </button>
+                <div className="dex-tracker-bar__stats">
+                    <span className="dex-tracker-bar__stat is-caught" title={t('dexTracker.caughtLabel')}>
+                        <PokeballIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t('dexTracker.caughtCount', { n: dexProgress.caught, total: dexProgress.total })}</span>
+                    </span>
+                    <span className="dex-tracker-bar__stat is-seen" title={t('dexTracker.seenLabel')}>
+                        <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t('dexTracker.seenCount', { n: dexProgress.seen, total: dexProgress.total })}</span>
+                    </span>
+                </div>
+            </div>
+            <div className="dex-tracker-bar__bottom">
+                <div
+                    className="dex-tracker-bar__meter"
+                    role="progressbar"
+                    aria-valuenow={dexProgress.caughtPct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={t('dexTracker.progressAria', { pct: dexProgress.caughtPct })}
+                >
+                    <span className="dex-tracker-bar__seen-fill" style={{ width: `${dexProgress.seenPct}%` }} />
+                    <span className="dex-tracker-bar__caught-fill" style={{ width: `${dexProgress.caughtPct}%` }} />
+                </div>
+                <div className="segmented segmented--quiet segmented--sm dex-tracker-bar__filter" role="group" aria-label={t('dexTracker.filterLabel')}>
+                    {[
+                        ['all', t('dexTracker.filterAll')],
+                        ['caught', t('dexTracker.filterCaught')],
+                        ['seen', t('dexTracker.filterSeen')],
+                        ['missing', t('dexTracker.filterMissing')],
+                    ].map(([key, label]) => (
+                        <button
+                            key={key}
+                            type="button"
+                            onClick={() => setDexFilter(key)}
+                            aria-pressed={dexFilter === key}
+                            className="segmented__item"
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
     // Says why the list is empty, and offers the one way out.
     const emptyState = (
         <EmptyState mascot="search"
@@ -482,6 +622,8 @@ export function PokedexView({
                         </button>
                     </div>
                 </section>
+
+                {dexTrackerBar}
 
                 {isFiltersOpen && (
                     <BottomSheet onClose={() => setIsFiltersOpen(false)} title={language === 'pt' ? 'Filtros' : 'Filters'}>
@@ -583,9 +725,12 @@ export function PokedexView({
                                     mobile
                                     pokemons={gridPokemons}
                                     favoritePokemons={favoritePokemons}
+                                    dexData={dexData}
+                                    dexGameKey={dexGameKey}
                                     onOpen={handleOpenCard}
                                     onToggleFavorite={handleToggleFavorite}
-                                    lastRef={lastPokemonElementRef}
+                                    onCycleDexStatus={handleCycleDexStatus}
+                                    lastRef={dexFilter === 'all' ? lastPokemonElementRef : null}
                                     t={t}
                                 />
                             </div>
@@ -702,6 +847,10 @@ export function PokedexView({
                 <span className="pokedex-header__hint">{t('markedUi.pokedex.quickPeekHint')}</span>
             </header>
 
+            <div className="mb-4">
+                {dexTrackerBar}
+            </div>
+
             <section className="pokedex-desktop-section">
                 {isInitialLoading ? (
                     <div className="pokedex-desktop-loading">
@@ -716,9 +865,12 @@ export function PokedexView({
                             <PokedexGrid
                                 pokemons={gridPokemons}
                                 favoritePokemons={favoritePokemons}
+                                dexData={dexData}
+                                dexGameKey={dexGameKey}
                                 onOpen={handleOpenCard}
                                 onToggleFavorite={handleToggleFavorite}
-                                lastRef={lastPokemonElementRef}
+                                onCycleDexStatus={handleCycleDexStatus}
+                                lastRef={dexFilter === 'all' ? lastPokemonElementRef : null}
                                 t={t}
                             />
                         </div>
