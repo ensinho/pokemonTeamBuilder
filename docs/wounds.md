@@ -14,6 +14,20 @@ and the **files** touched. Severity tags: `bug` · `dispattern` · `perf` · `se
 
 ## Resolved wounds
 
+### 2026-12-01 — PokéPuzzle re-awarded badges the trainer already owned `bug`
+- **Symptom:** completing a PokéPuzzle sometimes popped `BadgeUnlockModal` for a badge the trainer already had (including already-equipped badges or badges earned from other features/devices).
+- **Root cause:** `ptb:celebratedBadges` lived only in `localStorage` (not synced to Firestore, cleared on sign-out / absent on a second browser), and `checkBadgeCelebration()` scanned every badge in `BADGES_LIST` without diffing against pre-win unlocked badges or filtering by category, breaking after showing one uncelebrated badge — so any already-owned badge missing from local storage drip-fed one per PokéPuzzle completion.
+- **Fix:** `celebratedBadges` now syncs as a union to the account's preferences doc (`useAuthStore.celebratedBadges`, `src/utils/celebratedBadges.js`), `useTrainerBadges` waits for the Firestore puzzle snapshot before checking, and `PokePuzzleView`/`GenerationQuizView` snapshot `unlockedBadgeIds` right before completion and pass `{ baselineUnlockedIds, allowedCategories }` to `checkBadgeCelebration`, which marks all currently unlocked badges as celebrated so no backlog can linger.
+- **Correct pattern:** never celebrate an achievement by scanning all unlocked badges against a device-only list. Sync celebrated ids to the account and diff against a pre-action baseline scoped to the action's categories.
+- **Files:** `src/utils/celebratedBadges.js`, `src/utils/celebratedBadges.test.js`, `src/store/useAuthStore.js`, `src/hooks/useTrainerBadges.js`, `src/components/views/PokePuzzleView.jsx`, `src/components/views/GenerationQuizView.jsx`
+
+### 2026-12-01 — Tier List excluded regional forms and Megas (e.g. Alolan Raichu for Psychic) `bug`
+- **Symptom:** trainers could not pick Alolan Raichu as their favorite Psychic type in the Tier List's Types chart (nor any regional form or Mega Evolution in charts/free lists).
+- **Root cause:** `TierListView.jsx` stripped every entry with `mon.isForm` from `loadPokemonIndex()`, `searchMons()` assumed lowercase hyphenated names (missing `"Alolan Raichu"` and `apiName`), and `decodeTierList()` capped base-36 ids at 2 chars / `1025`, rejecting form ids (`10001..19999`).
+- **Fix:** `TierListView` keeps the full index (1224 entries including all 199 forms); `searchMons()` matches both `name` and `apiName` plus `baseId`; `meetsCellRule()` also recognises regional forms' region generation (`alola` → Gen 7, `galar`/`hisui` → Gen 8, `paldea` → Gen 9); `decodeTierList()` accepts 1–3 char base-36 ids in `1..1025` or `10001..19999`.
+- **Correct pattern:** keep regional forms and alternate forms selectable anywhere the Pokédex index is queried by type, and ensure share-link codecs accept form id ranges (`10001..19999`) alongside base dex ids.
+- **Files:** `src/components/views/TierListView.jsx`, `src/utils/tierList.js`, `src/utils/tierList.test.js`
+
 ### 2026-11-17 — The quiz and the tier list played in one browser read "Aberto hoje" in another `bug`
 - **Symptom:** Enzo played the quiz and the tier list of the day, signed in to another browser, and the Jogos page said 2 of 4 — the Champion and the PokéPuzzle "Feito hoje", the other two open (and the tier list's board empty).
 - **Root cause:** "played today" is `ptb:gamesToday`, a device-only record. The Champion and the PokéPuzzle were re-marked from server data wherever the Home reads them (`useChallengeSummary`, `useDailyPuzzle`); the quiz was only re-marked with its page open, and the tier list's boards (`ptb:tierList:v1`) never left the device at all.

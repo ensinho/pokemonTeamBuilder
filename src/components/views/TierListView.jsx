@@ -101,7 +101,6 @@ let indexPromise = null;
 const loadMons = () => {
     if (!indexPromise) {
         indexPromise = loadPokemonIndex()
-            .then((list) => list.filter((mon) => !mon.isForm))
             .catch((error) => { indexPromise = null; throw error; });
     }
     return indexPromise;

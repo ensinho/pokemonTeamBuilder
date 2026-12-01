@@ -121,7 +121,7 @@ function findPokemon(param) {
  * redirects. Served with `noindex`; any other path the table does not know
  * is a 404.
  */
-const NOINDEX_ROUTES = ['/favorites', '/teams', '/friends', '/battles', '/profile', '/admin', '/guesser', '/pokeroom'];
+const NOINDEX_ROUTES = ['/favorites', '/teams', '/friends', '/battles', '/profile', '/admin', '/guesser', '/pokeroom', '/carregando', '/loading'];
 const isNoindexRoute = (appPath) => NOINDEX_ROUTES.some((r) => appPath === r || appPath.startsWith(`${r}/`));
 
 const RESULT_DECODERS = {

@@ -174,6 +174,7 @@ export function TeamBuilderView({
     handleShareTeam,
     requestDeleteTeam,
     handleExportToShowdown,
+    onOpenShowdownImport,
     teamAnalysis,
     searchInput,
     setSearchInput,
@@ -651,6 +652,7 @@ export function TeamBuilderView({
                     requestDeleteTeam={requestDeleteTeam}
                     handleShareTeam={handleShareTeam}
                     handleExportToShowdown={handleExportToShowdown}
+                    onOpenShowdownImport={onOpenShowdownImport}
                     teamAnalysis={teamAnalysis}
                     teamThreats={teamThreats}
                     searchInput={searchInput}
@@ -869,6 +871,18 @@ export function TeamBuilderView({
                                     <Dices aria-hidden="true" />
                                     {t('builder.randomizeTeam')}
                                 </button>
+                                {onOpenShowdownImport && (
+                                    <button
+                                        type="button"
+                                        onClick={onOpenShowdownImport}
+                                        className="btn btn-secondary"
+                                        aria-label={t('builder.importShowdown')}
+                                        title={t('builder.importShowdown')}
+                                    >
+                                        <ShowdownIcon />
+                                        {t('builder.importShort')}
+                                    </button>
+                                )}
                             </div>
                         ) : (
                         <>
@@ -898,6 +912,7 @@ export function TeamBuilderView({
                             </button>
                             <ComposerMoreMenu
                                 items={[
+                                    ...(onOpenShowdownImport ? [{ id: 'importShowdown', label: t('builder.importShowdown'), icon: <ShowdownIcon className="h-4 w-4" />, onClick: onOpenShowdownImport }] : []),
                                     { id: 'random', label: t('builder.randomizeTeam'), icon: <Dices aria-hidden="true" />, onClick: () => handleRandomizeTeam?.(displayedPokemons), disabled: isRandomizing || displayedPokemons.length === 0 },
                                     ...(editingTeamId ? [{ id: 'compare', label: t('teamCompare.openWith'), icon: <ArrowLeftRight aria-hidden="true" />, onClick: () => openTeamCompare(editingTeamId, 'builder_menu') }] : []),
                                     { id: 'sep', separator: true },

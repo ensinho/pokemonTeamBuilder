@@ -62,3 +62,181 @@
 .pokedex-card-cell--desktop:hover > .pokemon-card .pokemon-card__media {
     transform: scale(1.04);
 }
+
+/* ── Per-game Pokédex Seen / Caught tracker bar ────────────────────────── */
+.dex-tracker-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-raised);
+}
+
+.dex-tracker-bar__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.dex-tracker-bar__game {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-1) var(--space-2);
+    margin-left: calc(var(--space-2) * -1);
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-fg);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-smooth);
+}
+
+.dex-tracker-bar__game:hover {
+    background: var(--color-surface-hover);
+}
+
+.dex-tracker-bar__game svg {
+    color: var(--color-primary-text);
+}
+
+.dex-tracker-bar__switch {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-primary-text);
+    white-space: nowrap;
+}
+
+.dex-tracker-bar__stats {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.dex-tracker-bar__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: 600;
+    color: var(--color-muted);
+}
+
+.dex-tracker-bar__stat.is-caught {
+    color: var(--color-fg);
+}
+
+.dex-tracker-bar__stat.is-caught svg {
+    color: var(--color-accent);
+}
+
+.dex-tracker-bar__stat.is-seen svg {
+    color: var(--color-info);
+}
+
+.dex-tracker-bar__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.dex-tracker-bar__meter {
+    position: relative;
+    flex: 1 1 10rem;
+    height: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    overflow: hidden;
+}
+
+.dex-tracker-bar__seen-fill,
+.dex-tracker-bar__caught-fill {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    border-radius: var(--radius-full);
+    transition: width var(--duration-slow) var(--ease-smooth);
+}
+
+.dex-tracker-bar__seen-fill {
+    background: color-mix(in srgb, var(--color-info) 45%, transparent);
+}
+
+.dex-tracker-bar__caught-fill {
+    background: var(--color-primary);
+}
+
+.dex-tracker-bar__filter {
+    flex-shrink: 0;
+}
+
+/* ── Per-card Seen / Caught quick toggle ──────────────────────────────── */
+.pokedex-card-cell__dex {
+    position: absolute;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: none;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    color: var(--color-muted);
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity var(--duration-fast) var(--ease-smooth),
+        background-color var(--duration-fast) var(--ease-smooth),
+        color var(--duration-fast) var(--ease-smooth),
+        scale var(--duration-press) var(--ease-out);
+}
+
+.pokedex-card-cell__dex:active {
+    scale: var(--press-scale);
+}
+
+.pokedex-card-cell:hover .pokedex-card-cell__dex,
+.pokedex-card-cell__dex:focus-visible,
+.pokedex-card-cell__dex.is-seen,
+.pokedex-card-cell__dex.is-caught {
+    opacity: 1;
+}
+
+.pokedex-card-cell__dex.is-seen {
+    background: color-mix(in srgb, var(--color-info) 18%, var(--color-surface));
+    color: var(--color-info);
+}
+
+.pokedex-card-cell__dex.is-caught {
+    background: var(--brand-gold);
+    color: var(--brand-on-gold);
+}
+
+.pokedex-card-cell__dex--desktop {
+    bottom: var(--space-2);
+    right: var(--space-2);
+}
+
+.pokedex-card-cell__dex--mobile {
+    top: calc(var(--space-1_5) + var(--space-4) + var(--space-0_5) + var(--space-1));
+    left: calc(var(--space-1_5) + var(--space-1));
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+@media (max-width: 639px) {
+    .dex-tracker-bar__filter {
+        width: 100%;
+    }
+    .dex-tracker-bar__filter > .segmented__item {
+        flex: 1;
+    }
+}

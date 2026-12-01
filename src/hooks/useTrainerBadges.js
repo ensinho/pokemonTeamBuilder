@@ -14,24 +14,35 @@ import { evaluateJourneys, evaluatePersonaJourneys } from '../utils/journeys';
 import { computeTrainerXp } from '../utils/trainerLevel';
 import { useRewardsStore } from '../store/useRewardsStore';
 import { useChallengeRecord } from '../services/challengeRecord';
+import {
+    CELEBRATED_BADGES_KEY,
+    mergeCelebratedBadges,
+    normalizeCelebratedBadges,
+    pickBadgeToCelebrate,
+} from '../utils/celebratedBadges';
 
-const CELEBRATED_BADGES_KEY = 'ptb:celebratedBadges';
 const JOURNEY_BADGE_IDS = BADGES_LIST.filter((badge) => badge.category === 'journey').map((badge) => badge.id);
 
 const getCelebratedBadges = () => {
-    if (typeof window === 'undefined') return new Set();
+    const fromStore = useAuthStore.getState().celebratedBadges || [];
+    if (typeof window === 'undefined') return new Set(normalizeCelebratedBadges(fromStore));
     try {
         const raw = localStorage.getItem(CELEBRATED_BADGES_KEY);
-        if (raw) return new Set(JSON.parse(raw));
-    } catch (_) { /* ignore */ }
-    return new Set();
+        const fromLocal = raw ? JSON.parse(raw) : [];
+        return new Set(mergeCelebratedBadges(fromLocal, fromStore));
+    } catch (_) {
+        return new Set(normalizeCelebratedBadges(fromStore));
+    }
 };
 
-const markBadgeCelebrated = (badgeId) => {
+const markBadgeCelebrated = (badgeIds) => {
+    const ids = Array.isArray(badgeIds) ? badgeIds : [badgeIds];
+    if (ids.length === 0) return;
+    useAuthStore.getState().markCelebratedBadges?.(ids);
     if (typeof window === 'undefined') return;
     try {
         const set = getCelebratedBadges();
-        set.add(badgeId);
+        ids.forEach((id) => { if (id) set.add(id); });
         localStorage.setItem(CELEBRATED_BADGES_KEY, JSON.stringify(Array.from(set)));
     } catch (_) { /* ignore */ }
 };
@@ -161,6 +172,7 @@ export function useTrainerBadges(extraStats = {}) {
 
     // State for Firestore PokéPuzzle won records
     const [firestoreWonPuzzles, setFirestoreWonPuzzles] = useState(() => new Set());
+    const [hasLoadedPuzzles, setHasLoadedPuzzles] = useState(() => !db || !userId);
 
     // Ensure Firestore listeners are active for quiz stores if not already initiated
     useEffect(() => {
@@ -174,9 +186,11 @@ export function useTrainerBadges(extraStats = {}) {
     useEffect(() => {
         if (!db || !userId) {
             setFirestoreWonPuzzles(new Set());
+            setHasLoadedPuzzles(true);
             return;
         }
 
+        setHasLoadedPuzzles(false);
         const colRef = collection(db, `artifacts/${appId}/users/${userId}/pokepuzzle`);
         const unsub = onSnapshot(
             colRef,
@@ -190,8 +204,12 @@ export function useTrainerBadges(extraStats = {}) {
                     }
                 });
                 setFirestoreWonPuzzles(wonSet);
+                setHasLoadedPuzzles(true);
             },
-            (err) => console.error('Error fetching past PokéPuzzle wins from Firestore:', err)
+            (err) => {
+                console.error('Error fetching past PokéPuzzle wins from Firestore:', err);
+                setHasLoadedPuzzles(true);
+            }
         );
 
         return () => unsub();
@@ -337,22 +355,47 @@ export function useTrainerBadges(extraStats = {}) {
         }
     }, [selectedBadgeId, equipBadge, unequipBadge]);
 
+    const unlockedBadgeIds = useMemo(() => new Set(badges.filter((b) => b.isUnlocked).map((b) => b.id)), [badges]);
+
     /**
      * Check if a newly completed action unlocked a badge that was never celebrated,
      * and triggers the celebration modal.
+     *
+     * Accepts either a custom stats object (legacy) or `{ customStats,
+     * baselineUnlockedIds, allowedCategories }`. When `baselineUnlockedIds` is
+     * given (snapshot taken before the action completed), badges the trainer
+     * already owned before the action are silently recorded as celebrated so
+     * they never re-trigger on a new device or future completion.
      */
-    const checkBadgeCelebration = useCallback((customStats = null) => {
-        const currentStats = customStats || stats;
-        const celebrated = getCelebratedBadges();
+    const checkBadgeCelebration = useCallback((arg = null) => {
+        if (db && userId && !hasLoadedPuzzles) return;
+        const isOptions = arg && typeof arg === 'object' && (
+            'baselineUnlockedIds' in arg || 'allowedCategories' in arg || 'customStats' in arg
+        );
+        const currentStats = isOptions ? (arg.customStats || stats) : (arg || stats);
+        const baselineUnlocked = isOptions ? arg.baselineUnlockedIds : null;
+        const allowedCategories = isOptions ? arg.allowedCategories : null;
 
-        for (const badge of BADGES_LIST) {
-            if (badge.checkUnlocked(currentStats) && !celebrated.has(badge.id)) {
-                markBadgeCelebrated(badge.id);
-                setNewlyUnlockedBadge(badge);
-                break; // Show one celebration modal at a time
-            }
+        const evaluated = BADGES_LIST.map((badge) => ({
+            ...badge,
+            isUnlocked: badge.checkUnlocked(currentStats),
+        }));
+        const celebrated = getCelebratedBadges();
+        const { badge, unlockedIds } = pickBadgeToCelebrate(evaluated, {
+            celebrated,
+            baselineUnlocked,
+            allowedCategories,
+        });
+
+        // Mark all currently unlocked badges as celebrated so already-owned
+        // badges from other devices or prior activity never drip-feed later.
+        if (unlockedIds.length > 0) {
+            markBadgeCelebrated(unlockedIds);
         }
-    }, [stats, setNewlyUnlockedBadge]);
+        if (badge) {
+            setNewlyUnlockedBadge(badge);
+        }
+    }, [stats, setNewlyUnlockedBadge, userId, hasLoadedPuzzles]);
 
     /** Celebrate one badge now (a journey just finished), once ever. */
     const celebrateBadge = useCallback((badgeId) => { celebrateBadgeOnce(badgeId); }, []);
@@ -362,6 +405,8 @@ export function useTrainerBadges(extraStats = {}) {
         journeys,
         personaJourneys,
         badges,
+        unlockedBadgeIds,
+        hasLoadedPuzzles,
         equippedBadge,
         selectedBadgeId,
         unlockedCount,

@@ -37,4 +37,17 @@ describe('Loader', () => {
         const out = html(<Loader size="lg" scene="pokedex" label="Abrindo a Pokédex…" />);
         expect(out).not.toContain('loader__aside');
     });
+
+    it('uses the fluid shadow-peek mascot for screen loaders and stacks extra content below him', () => {
+        const out = html(
+            <Loader size="lg" label="Preparando…">
+                <span>Detalhe extra</span>
+            </Loader>,
+        );
+        expect(out).toContain('mascot--shadow-peek');
+        expect(out).toContain('loader__extra');
+        expect(out).toContain('Detalhe extra');
+        expect(out.indexOf('loader__mascot')).toBeLessThan(out.indexOf('Preparando…'));
+        expect(out.indexOf('Preparando…')).toBeLessThan(out.indexOf('Detalhe extra'));
+    });
 });

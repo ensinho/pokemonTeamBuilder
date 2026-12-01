@@ -269,11 +269,30 @@ export function mergeTierStores(local, remote) {
 /** Whether two stores hold the same boards (the open template aside). */
 export const sameTierBoards = (a, b) => sameBoard(a?.boards, b?.boards) && sameBoard(a?.stamps, b?.stamps);
 
+const REGIONAL_GEN = {
+    alola: 'generation-vii',
+    galar: 'generation-viii',
+    hisui: 'generation-viii',
+    paldea: 'generation-ix',
+};
+
+const regionalGenerationOf = (pokemon) => {
+    const slug = String(pokemon?.apiName || pokemon?.name || '').toLowerCase();
+    for (const [region, gen] of Object.entries(REGIONAL_GEN)) {
+        if (slug.includes(`-${region}`) || slug.startsWith(`${region}n `) || slug.startsWith(`${region}ian `)) {
+            return gen;
+        }
+    }
+    return null;
+};
+
 /** Whether a Pokémon (an index entry) may fill a chart cell. */
 export function meetsCellRule(rule, pokemon) {
     if (!rule || !pokemon) return false;
     if (rule.type) return Array.isArray(pokemon.types) && pokemon.types.includes(rule.type);
-    if (rule.generation) return pokemon.generation === rule.generation;
+    if (rule.generation) {
+        return pokemon.generation === rule.generation || regionalGenerationOf(pokemon) === rule.generation;
+    }
     return true;
 }
 
@@ -335,17 +354,30 @@ export const monLabel = (name = '') => String(name).replace(/-/g, ' ').replace(/
 
 /**
  * The search's matches for `query` among `mons` (index entries): by name
- * (start of the name first) or by dex number, at most `max`.
+ * (display name or PokéAPI form slug, start of the name first) or by dex
+ * number (including a form's `baseId`), at most `max`.
  */
 export function searchMons(mons = [], query = '', max = 12) {
-    const q = String(query).trim().toLowerCase().replace(/\s+/g, '-');
-    if (!q) return [];
-    if (/^\d+$/.test(q)) return mons.filter((mon) => String(mon.id).startsWith(q)).slice(0, max);
+    const raw = String(query).trim().toLowerCase();
+    if (!raw) return [];
+    const qDash = raw.replace(/\s+/g, '-');
+    const qSpace = raw.replace(/-+/g, ' ');
+    if (/^\d+$/.test(raw)) {
+        return mons
+            .filter((mon) => String(mon.id).startsWith(raw) || (mon.baseId && String(mon.baseId).startsWith(raw)))
+            .slice(0, max);
+    }
     const starts = [];
     const contains = [];
     for (const mon of mons) {
-        if (mon.name.startsWith(q)) starts.push(mon);
-        else if (mon.name.includes(q)) contains.push(mon);
+        const nameLower = String(mon.name || '').toLowerCase();
+        const nameDash = nameLower.replace(/\s+/g, '-');
+        const apiLower = String(mon.apiName || '').toLowerCase();
+        if (nameLower.startsWith(qSpace) || nameDash.startsWith(qDash) || (apiLower && apiLower.startsWith(qDash))) {
+            starts.push(mon);
+        } else if (nameLower.includes(qSpace) || nameDash.includes(qDash) || (apiLower && apiLower.includes(qDash))) {
+            contains.push(mon);
+        }
         if (starts.length >= max) break;
     }
     return [...starts, ...contains].slice(0, max);
@@ -363,11 +395,16 @@ export function searchMons(mons = [], query = '', max = 12) {
 //
 // `t.starters.7-4.1-9c..c.4` — Squirtle and Charmander in S.
 
-/** The highest dex id a list can hold: the base Pokémon the page offers. */
+/** The highest base dex id and the PokéAPI form id range (`10001..19999`). */
 export const MAX_DEX_ID = 1025;
+export const MIN_FORM_ID = 10001;
+export const MAX_FORM_ID = 19999;
+
+const isValidShareId = (id) => Number.isInteger(id)
+    && ((id >= 1 && id <= MAX_DEX_ID) || (id >= MIN_FORM_ID && id <= MAX_FORM_ID));
 
 const toCode = (id) => id.toString(36);
-const fromCode = (text) => (/^[0-9a-z]{1,2}$/.test(text) ? Number.parseInt(text, 36) : NaN);
+const fromCode = (text) => (/^[0-9a-z]{1,3}$/.test(text) ? Number.parseInt(text, 36) : NaN);
 
 /** The board as a link code, or '' when nothing is ranked or chosen yet. */
 export function encodeTierList(board) {
@@ -395,7 +432,7 @@ export function decodeTierList(code) {
     const seen = new Set();
     const readId = (text) => {
         const id = fromCode(text);
-        if (!Number.isInteger(id) || id < 1 || id > MAX_DEX_ID || seen.has(id)) return null;
+        if (!isValidShareId(id) || seen.has(id)) return null;
         if (template.kind === 'tier' && template.id !== 'free' && !template.ids.includes(id)) return null;
         seen.add(id);
         return id;

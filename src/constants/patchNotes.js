@@ -32,6 +32,44 @@ import { SUPPORT_URL } from './support';
 export const RELEASES = [
     {
         version: PATCH_NOTES_VERSION,
+        month: '2026-12',
+        // Heartfelt apology from Enzo (work + university schedule) with an
+        // interactive worried-yet-happy mascot greeting the community back.
+        thanks: 'patchNotes.v129Thanks',
+        mascotApology: true,
+        notes: [
+            {
+                key: 'boxes-dex-tracker',
+                featured: true,
+                icon: 'archive',
+                visual: 'boxesDex',
+                title: 'patchNotes.v129BoxesDexTitle',
+                description: 'patchNotes.v129BoxesDexDesc',
+                cta: 'patchNotes.v129BoxesDexCta',
+                path: '/favorites?tab=boxes',
+            },
+            {
+                key: 'showdown-import',
+                icon: 'upload',
+                title: 'patchNotes.v129ShowdownTitle',
+                description: 'patchNotes.v129ShowdownDesc',
+                cta: 'patchNotes.v129ShowdownCta',
+                path: '/builder',
+            },
+            {
+                key: 'community-fixes',
+                icon: 'sparkles',
+                title: 'patchNotes.v129FixesTitle',
+                description: 'patchNotes.v129FixesDesc',
+                cta: 'patchNotes.v129FixesCta',
+                path: '/tier-list',
+            },
+            // Fixed rule (Enzo, 2026-11-11): every release asks for support.
+            { key: 'buy-me-a-coffee', icon: 'coffee', title: 'patchNotes.supportTitle', description: 'patchNotes.supportShort', cta: 'patchNotes.supportCta', href: SUPPORT_URL, prominent: true },
+        ],
+    },
+    {
+        version: '1.28.0',
         month: '2026-11',
         thanks: false,
         // "Fantasminha de plantão" (2026-11-17): the mascot gets a job (the
@@ -49,8 +87,6 @@ export const RELEASES = [
                 path: '/games',
             },
             { key: 'meadow', icon: 'heart', title: 'patchNotes.meadowTitle', description: 'patchNotes.meadowDesc', cta: 'patchNotes.meadowCta', path: '/friends?tab=activity' },
-            // Fixed rule (Enzo, 2026-11-11): every release asks for support. Here the
-            // side's focus (Enzo, 2026-11-17): the cup and the purple button.
             { key: 'buy-me-a-coffee', icon: 'coffee', title: 'patchNotes.supportTitle', description: 'patchNotes.supportShort', cta: 'patchNotes.supportCta', href: SUPPORT_URL, prominent: true },
         ],
     },

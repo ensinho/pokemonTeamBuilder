@@ -85,6 +85,7 @@ const customizationFromSet = (set, detail, scale) => {
         ability: ability ? (matchByName(detail?.abilities, ability) || ability) : base.ability,
         nature: toSlug(set.nature) || base.nature,
         teraType: toSlug(set.tera || set.teraType) || base.teraType,
+        isShiny: Boolean(set.isShiny),
         moves,
         evs: normalizeSpread(set.evs, 0),
         ivs: normalizeSpread(set.ivs, 31),

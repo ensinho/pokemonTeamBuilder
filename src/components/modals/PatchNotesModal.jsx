@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Coffee, Crown, KeyRound, Megaphone, Puzzle, Scale, Search, Star, Trophy, X } from 'lucide-react';
+import { Archive, Coffee, Crown, KeyRound, Megaphone, Puzzle, Scale, Search, Star, Trophy, Upload, X } from 'lucide-react';
 
 import { PATCH_NOTES_VERSION } from '../../constants/theme';
 import { RELEASES, CURRENT_RELEASE, PAST_RELEASES, formatReleaseMonth } from '../../constants/patchNotes';
@@ -838,9 +838,96 @@ const MascotBotVisual = () => (
     </div>
 );
 
+// 1.29.0 — PC Boxes Organizer + Per-Game Pokédex Tracker (Emerald vs FireRed).
+const BOX_PREVIEW_IDS = [252, 10100, 94, 4, 282, 25];
+const BoxesDexVisual = ({ language }) => {
+    const pt = language === 'pt';
+    const games = [
+        { name: 'Emerald', caught: 142, total: 202, pct: 70 },
+        { name: 'FireRed', caught: 96, total: 151, pct: 64 },
+    ];
+    return (
+        <div className="flex h-[10.5rem] flex-col items-center justify-center gap-2 bg-bg p-3" aria-hidden="true">
+            <div className="grid w-full max-w-[18rem] grid-cols-6 gap-1.5 rounded-lg bg-surface-raised p-1.5">
+                {BOX_PREVIEW_IDS.map((id) => (
+                    <span key={id} className="flex aspect-square items-center justify-center rounded-md bg-surface">
+                        <img
+                            src={`${SPRITE_BASE}/${id}.png`}
+                            alt=""
+                            className="h-8 w-8 object-contain"
+                            style={{ imageRendering: 'pixelated' }}
+                        />
+                    </span>
+                ))}
+            </div>
+            <div className="flex w-full max-w-[18rem] flex-col gap-1">
+                {games.map((g) => (
+                    <div key={g.name} className="flex items-center gap-2 rounded-md bg-surface-raised px-2 py-1">
+                        <span className="w-14 shrink-0 text-2xs font-bold text-fg">{g.name}</span>
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface">
+                            <span className="block h-full rounded-full bg-primary" style={{ width: `${g.pct}%` }} />
+                        </span>
+                        <span className="font-mono text-2xs font-semibold tabular-nums text-muted">{g.caught}/{g.total}</span>
+                    </div>
+                ))}
+            </div>
+            <span className="font-mono text-2xs font-semibold text-muted">
+                {pt ? 'Caixas de 30 espaços · Pokédex por jogo' : '30-slot PC boxes · per-game Pokédex'}
+            </span>
+        </div>
+    );
+};
+
+// 1.29.0 — Interactive apology banner: worried-yet-happy mascot (work + uni
+// schedule), responds when tapped or clicked with a grateful wave & smile.
+const MascotApologyBanner = ({ message, t }) => {
+    const [cheered, setCheered] = useState(false);
+    const [waveTick, setWaveTick] = useState(0);
+
+    const handleInteract = () => {
+        setCheered((prev) => !prev);
+        setWaveTick((n) => n + 1);
+    };
+
+    return (
+        <div className="flex items-center gap-3 rounded-xl bg-surface-raised px-3 py-2.5 text-left">
+            <button
+                type="button"
+                onClick={handleInteract}
+                aria-pressed={cheered}
+                aria-label={t('patchNotes.v129MascotInteractAria')}
+                title={t('patchNotes.v129MascotInteractAria')}
+                className="relative shrink-0 rounded-xl bg-surface p-1 transition-colors duration-150 hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+                <Mascot
+                    size="sm"
+                    framing="body"
+                    mood={cheered ? 'aliviado' : 'preocupado'}
+                    pose={cheered ? 'comemorando' : 'acenando'}
+                    play={waveTick > 0 ? 'wave' : undefined}
+                    playKey={waveTick}
+                    interactive
+                    seasonal={false}
+                />
+            </button>
+            <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="text-xs text-fg leading-snug sm:text-sm">{message}</p>
+                <button
+                    type="button"
+                    onClick={handleInteract}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                >
+                    <span>{cheered ? t('patchNotes.v129MascotHappyReply') : t('patchNotes.v129MascotTapHint')}</span>
+                </button>
+            </div>
+        </div>
+    );
+};
+
 // Ledger `icon` / `visual` names → components. Keeps constants/patchNotes.js
 // free of JSX so it can be imported anywhere (and unit-tested).
 const NOTE_ICONS = {
+    archive: Archive,
     pokeball: PokeballIcon,
     sparkles: SparklesIcon,
     heart: HeartIcon,
@@ -855,9 +942,11 @@ const NOTE_ICONS = {
     scale: Scale,
     coffee: Coffee,
     megaphone: Megaphone,
+    upload: Upload,
 };
 
 const NOTE_VISUALS = {
+    boxesDex: BoxesDexVisual,
     gamesDay: GamesDayVisual,
     mascotShift: MascotShiftVisual,
     tierList: TierListVisual,
@@ -938,28 +1027,29 @@ function NoteCard({ note, featured = false, alone = false, onActivate, expanded,
     const cardProps = note.href
         ? { href: note.href, target: '_blank', rel: 'noopener noreferrer' }
         : { type: 'button', onClick: onActivate, 'aria-expanded': expanded };
+    const compactProminent = Boolean(note.href) && !featured && !alone && Boolean(note.prominent);
     return (
         <Card
             {...cardProps}
-            className={`flex h-full w-full flex-col rounded-xl bg-surface-raised p-4 transition-colors duration-150 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${centred ? 'items-center justify-center text-center' : 'text-left'}`}
+            className={`flex h-full w-full flex-col rounded-xl bg-surface-raised ${compactProminent ? 'p-3' : 'p-4'} transition-colors duration-150 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${centred ? 'items-center justify-center text-center' : 'text-left'}`}
             aria-label={`${title} – ${cta}`}
         >
-            {/* An illustration grows with the column beside it; a link card's cover
-                (a fixed 4:1 image) keeps its height and the card centres instead. */}
+            {/* Keep the featured visual bounded so the card's title, copy and CTA
+                fit on screen instead of stretching into dead space. */}
             {featured && NoteVisual && (
-                <div className={`mb-3 flex min-h-0 w-full flex-col overflow-hidden rounded-lg bg-surface ${centred ? '' : 'flex-1'}`}>
+                <div className="mb-3 flex min-h-0 max-h-[12.5rem] w-full shrink-0 flex-col overflow-hidden rounded-lg bg-surface">
                     <NoteVisual colors={colors} t={t} language={language} />
                 </div>
             )}
             {centred ? (
                 <>
                     {/* The cup sits on the cover's bottom edge, a little tilted; below it on a phone, where it would hide the cover's line of text. */}
-                    <span className={`relative mb-2 inline-flex ${featured && NoteVisual ? "sm:-mt-10 " : ""}h-14 w-14 -rotate-6 items-center justify-center rounded-full bg-primary text-on-primary ring-4 ring-surface-raised`} aria-hidden="true">
-                        <NoteIcon className="h-7 w-7" />
+                    <span className={`relative ${compactProminent ? 'mb-1.5 h-10 w-10' : 'mb-2 h-14 w-14'} inline-flex ${featured && NoteVisual ? 'sm:-mt-10 ' : ''}-rotate-6 items-center justify-center rounded-full bg-primary text-on-primary ring-4 ring-surface-raised`} aria-hidden="true">
+                        <NoteIcon className={compactProminent ? 'h-5 w-5' : 'h-7 w-7'} />
                     </span>
-                    <h3 className="mb-1 text-xl font-bold text-fg">{title}</h3>
-                    <p className="max-w-xl text-sm text-muted">{description}</p>
-                    <span className="btn btn-primary mt-4">
+                    <h3 className={`mb-1 font-bold text-fg ${compactProminent ? 'text-base' : 'text-xl'}`}>{title}</h3>
+                    <p className={`max-w-xl text-muted ${compactProminent ? 'text-xs' : 'text-sm'}`}>{description}</p>
+                    <span className={`btn btn-primary ${compactProminent ? 'btn-sm mt-2.5' : 'mt-4'}`}>
                         <HeartIcon className="h-4 w-4" />
                         {cta}
                     </span>
@@ -1052,12 +1142,16 @@ export function PatchNotesModal({ onClose, colors, isInstallable, isIOS, onInsta
 
                 {CURRENT_RELEASE.thanks !== false && (
                     <div className="shrink-0 px-5 pt-4">
-                        <div className="flex items-start gap-3 rounded-xl bg-surface-raised p-3">
-                            <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary" aria-hidden="true">
-                                <HeartIcon className="w-4 h-4" />
-                            </span>
-                            <p className="text-sm text-fg">{t(CURRENT_RELEASE.thanks || 'patchNotes.thanksBody')}</p>
-                        </div>
+                        {CURRENT_RELEASE.mascotApology ? (
+                            <MascotApologyBanner message={t(CURRENT_RELEASE.thanks || 'patchNotes.thanksBody')} t={t} />
+                        ) : (
+                            <div className="flex items-start gap-3 rounded-xl bg-surface-raised p-3">
+                                <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary" aria-hidden="true">
+                                    <HeartIcon className="w-4 h-4" />
+                                </span>
+                                <p className="text-sm text-fg">{t(CURRENT_RELEASE.thanks || 'patchNotes.thanksBody')}</p>
+                            </div>
+                        )}
                     </div>
                 )}
 
@@ -1065,10 +1159,10 @@ export function PatchNotesModal({ onClose, colors, isInstallable, isIOS, onInsta
                     {/* Side by side from md up: the featured note on the left, the
                         others stacked at equal height on the right, both columns
                         the same height. One column on a phone, featured first. */}
-                    <div className={`grid grid-cols-1 gap-4${sideNotes.length > 0 ? ' md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : ''}`}>
+                    <div className={`grid grid-cols-1 gap-3${sideNotes.length > 0 ? ' md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : ''}`}>
                         <NoteCard {...cardProps(featuredNote)} featured />
                         {sideNotes.length > 0 && (
-                            <div className="grid grid-cols-1 gap-4 md:auto-rows-fr">
+                            <div className="flex flex-col gap-3">
                                 {sideNotes.map((note) => <NoteCard key={note.key} {...cardProps(note)} alone={sideNotes.length === 1} />)}
                             </div>
                         )}

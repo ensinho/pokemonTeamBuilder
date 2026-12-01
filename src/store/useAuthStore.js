@@ -32,6 +32,7 @@ import { useRewardsStore } from './useRewardsStore';
 import { isCrawler } from '../utils/crawler';
 import { derivePersona, mergeTrainerProfiles, normalizeTrainerProfile } from '../utils/trainerProfile';
 import { mergeBadgeCases, normalizeBadgeCase } from '../utils/badgeCase';
+import { CELEBRATED_BADGES_KEY, mergeCelebratedBadges, normalizeCelebratedBadges } from '../utils/celebratedBadges';
 import { wipeBrowserUserStorage, LEFT_SESSION_KEY } from '../utils/sessionWipe';
 import { useMascotStore } from './useMascotStore';
 import { accountGamesRecord, applyAccountGames, setGamesToAccount } from '../hooks/useGamesToday';
@@ -280,6 +281,22 @@ const writeBadgeCase = (badgeCase) => {
     try { localStorage.setItem(BADGE_CASE_KEY, JSON.stringify(badgeCase)); } catch (_) { /* ignore */ }
 };
 
+// Celebrated Trainer Badges (utils/celebratedBadges.js): union across devices
+// so a badge already shown or owned never pops up again on another browser or
+// after signing back in.
+const getInitialCelebratedBadges = () => {
+    if (typeof window === 'undefined') return [];
+    try {
+        return normalizeCelebratedBadges(JSON.parse(localStorage.getItem(CELEBRATED_BADGES_KEY) || '[]'));
+    } catch (_) {
+        return [];
+    }
+};
+
+const writeCelebratedBadges = (ids) => {
+    try { localStorage.setItem(CELEBRATED_BADGES_KEY, JSON.stringify(ids)); } catch (_) { /* ignore */ }
+};
+
 // The trainer profile (utils/trainerProfile.js): what the onboarding learned
 // the trainer came for. Same shape of storage as the marks — localStorage for
 // the first paint, the preferences doc to follow the account — but merged as
@@ -470,6 +487,12 @@ export const useAuthStore = create((set, get) => {
         // today in any browser of the account is played here.
         applyAccountGames(data.gamesToday);
 
+        // 5.28 Celebrated badges: union across devices so already-owned badges
+        // never re-trigger BadgeUnlockModal after a PokéPuzzle or Quiz.
+        const mergedCelebrated = mergeCelebratedBadges(get().celebratedBadges, data.celebratedBadges);
+        writeCelebratedBadges(mergedCelebrated);
+        set({ celebratedBadges: mergedCelebrated });
+
         // 5.3 Rewards (useRewardsStore): XP never drops,
         // unlocks are a union, the account's equip wins.
         useRewardsStore.getState().hydrate(data.rewards);
@@ -551,6 +574,7 @@ export const useAuthStore = create((set, get) => {
         journeyMarks: getInitialJourneyMarks(),
         trainerProfile: getInitialTrainerProfile(),
         badgeCase: getInitialBadgeCase(),
+        celebratedBadges: getInitialCelebratedBadges(),
         selectedBadgeId: typeof window !== 'undefined' ? localStorage.getItem('selectedBadgeId') || null : null,
         newlyUnlockedBadge: null,
         showSyncPrompt: false,
@@ -701,7 +725,7 @@ export const useAuthStore = create((set, get) => {
         },
 
         syncPreferencesToFirestore: async () => {
-            const { userId, displayName, trainerSprite, avatarPreference, greetingPokemonId, greetingPokemonIsShiny, streak, activeDays, checkin, journeyMarks, trainerProfile, badgeCase, selectedBadgeId, userEmail, isAnonymous } = get();
+            const { userId, displayName, trainerSprite, avatarPreference, greetingPokemonId, greetingPokemonIsShiny, streak, activeDays, checkin, journeyMarks, trainerProfile, badgeCase, celebratedBadges, selectedBadgeId, userEmail, isAnonymous } = get();
             if (!userId) return;
 
             const homeWallpaperId = useThemeStore.getState().homeWallpaperId;
@@ -730,6 +754,7 @@ export const useAuthStore = create((set, get) => {
                 journeyMarks,
                 trainerProfile,
                 badgeCase,
+                celebratedBadges,
                 rewards: useRewardsStore.getState().snapshot(),
                 gamesToday: accountGamesRecord(),
                 selectedBadgeId: selectedBadgeId || null,
@@ -769,6 +794,16 @@ export const useAuthStore = create((set, get) => {
             writeBadgeCase(clean);
             set({ badgeCase: clean });
             get().savePreferences({ badgeCase: clean });
+        },
+
+        /** Record badge ids that have already been celebrated (or owned prior) across devices. */
+        markCelebratedBadges: (ids) => {
+            const current = get().celebratedBadges || [];
+            const next = mergeCelebratedBadges(current, ids);
+            if (next.length === current.length) return;
+            writeCelebratedBadges(next);
+            set({ celebratedBadges: next });
+            get().savePreferences({ celebratedBadges: next });
         },
 
         // Count today as a day active. Idempotent per local day.

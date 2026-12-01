@@ -5,3 +5,4 @@
  */
 export { BotStage } from './botStage.js';
 export { botMotion, botVolume, botStill } from '../../utils/mascot/bot/frame.js';
+export { loadingBotMarkup } from '../../utils/mascot/bot/loading.js';

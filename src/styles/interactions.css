@@ -258,26 +258,49 @@
     66%, 100% { rotate: 0deg; }
 }
 
-/* A region's wait (md, lg) is a scene of the mascot (Loader.jsx `scene`,
-   2026-11-06): the mascot peeks over the same rocking ball, charges a Shadow
-   Ball, reads the Pokédex… Its motion is the scene's own CSS loop (mascot.css).
+/* A region's wait (md, lg) puts the mascot in focus ("Olhos na Sombra",
+   Loader.jsx, 2026-11-25) with copy and any extra elements stacked cleanly
+   below him. Its motion is GPU-composited CSS (`mascot.css` `.mascot--shadow-peek`).
    It fades in after a beat, so a wait shorter than that shows nothing; a scene
    taking over from one already on screen (`is-handoff`) appears at once. */
 .loader--scene {
-    gap: var(--space-3);
+    gap: var(--space-4);
+    text-align: center;
     animation: loader-in var(--duration-slow) var(--ease-smooth) 200ms both;
 }
 
 .loader--scene.is-handoff { animation: none; }
 
 .loader--scene .loader__mascot {
-    width: 5.5rem;
-    height: 5.5rem;
+    width: 6.75rem;
+    height: 6.75rem;
 }
 
 .loader--scene.loader--lg .loader__mascot {
-    width: 7.5rem;
-    height: 7.5rem;
+    width: 8.5rem;
+    height: 8.5rem;
+}
+
+.loader--scene.is-patient .loader__mascot {
+    --mascot-load-duration: 3.4s;
+}
+
+.loader__copy {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+}
+
+.loader--scene .loader__label {
+    font-size: var(--text-sm);
+    color: var(--color-fg-secondary);
+}
+
+.loader__extra {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
 }
 
 /* A wait that runs on gets a second line (Loader.jsx, PATIENCE_STEPS): what

@@ -148,7 +148,7 @@ const readLayout = () => {
     try { return localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'grid'; } catch (_) { return 'grid'; }
 };
 
-export function AllTeamsView({ teams, onEdit, onExport, onShare, onDuplicate, requestDelete, onToggleFavorite, activeTeamId, setActiveTeamId }) {
+export function AllTeamsView({ teams, onEdit, onExport, onImportShowdown, onShare, onDuplicate, requestDelete, onToggleFavorite, activeTeamId, setActiveTeamId }) {
     const [layoutMode, setLayoutModeState] = React.useState(readLayout); // 'grid' | 'list'
     const setLayoutMode = (mode) => {
         setLayoutModeState(mode);
@@ -200,11 +200,18 @@ export function AllTeamsView({ teams, onEdit, onExport, onShare, onDuplicate, re
                         <h2 className="team-builder-panel__title all-teams-view__title">{t('savedTeams.title')}</h2>
                         {teams.length > 0 && <span className="count-badge">{searchTerm ? `${filteredTeams.length}/${teams.length}` : teams.length}</span>}
                     </div>
-                    {teams.length > 0 && (
-                        <button type="button" onClick={startNewTeam} className="btn btn-primary">
-                            <Plus aria-hidden="true" /> {t('savedTeams.newTeam')}
-                        </button>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                        {onImportShowdown && (
+                            <button type="button" onClick={onImportShowdown} className="btn btn-secondary">
+                                <ShowdownIcon className="h-4 w-4" /> {t('builder.importShort')}
+                            </button>
+                        )}
+                        {teams.length > 0 && (
+                            <button type="button" onClick={startNewTeam} className="btn btn-primary">
+                                <Plus aria-hidden="true" /> {t('savedTeams.newTeam')}
+                            </button>
+                        )}
+                    </div>
                 </div>
 
                 {teams.length > 1 && <div className="all-teams-view__toolbar">

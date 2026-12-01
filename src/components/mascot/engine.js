@@ -10,6 +10,7 @@ import { resolvePose, sizeTraits } from '../../utils/mascot/catalog.js';
 import { addJob, prefersReducedMotion } from './ticker.js';
 
 export { mascotInner, toneColor, VIEWS } from '../../utils/mascot/rig.js';
+export { loadingLineMarkup, LOADER_VIEW } from '../../utils/mascot/loadingLine.js';
 export { SEQ, keyFrame } from '../../utils/mascot/motion.js';
 export { seasonalHat, isNight, personaTone } from '../../utils/mascot/catalog.js';
 export { MascotStage } from './stage.js';

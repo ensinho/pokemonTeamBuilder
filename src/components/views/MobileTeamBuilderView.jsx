@@ -320,6 +320,7 @@ export const MobileTeamBuilderView = ({
     requestDeleteTeam,
     handleShareTeam,
     handleExportToShowdown,
+    onOpenShowdownImport,
     teamAnalysis,
     teamThreats = [],
     searchInput,
@@ -672,15 +673,28 @@ export const MobileTeamBuilderView = ({
                                 member (audit 2026-11-09): a random start is the
                                 one useful act on an empty team. */}
                             {teamSize === 0 ? (
-                                <button
-                                    type="button"
-                                    onClick={() => handleRandomizeTeam?.(displayedPokemons)}
-                                    className="btn btn-secondary"
-                                    disabled={isRandomizing || displayedPokemons.length === 0}
-                                >
-                                    <Dices aria-hidden="true" />
-                                    <span>{t('builder.randomizeTeam')}</span>
-                                </button>
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRandomizeTeam?.(displayedPokemons)}
+                                        className="btn btn-secondary"
+                                        disabled={isRandomizing || displayedPokemons.length === 0}
+                                    >
+                                        <Dices aria-hidden="true" />
+                                        <span>{t('builder.randomizeTeam')}</span>
+                                    </button>
+                                    {onOpenShowdownImport && (
+                                        <button
+                                            type="button"
+                                            onClick={onOpenShowdownImport}
+                                            className="btn btn-secondary touch-target"
+                                            aria-label={t('builder.importShowdown')}
+                                        >
+                                            <ShowdownIcon className="h-4 w-4" />
+                                            <span>{t('builder.importShort')}</span>
+                                        </button>
+                                    )}
+                                </>
                             ) : (
                             <>
                             <button
@@ -1019,6 +1033,11 @@ export const MobileTeamBuilderView = ({
             {actionsOpen && (
                 <BottomSheet onClose={() => setActionsOpen(false)} title={t('builder.moreActions')}>
                     <div className="tb-actions-sheet">
+                        {onOpenShowdownImport && (
+                            <button type="button" className="menu-item" onClick={runAction(onOpenShowdownImport)}>
+                                <ShowdownIcon className="h-4 w-4" /> {t('builder.importShowdown')}
+                            </button>
+                        )}
                         <button
                             type="button"
                             className="menu-item"
