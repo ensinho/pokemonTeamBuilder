@@ -1,5 +1,5 @@
 import { useTranslation } from '../../../hooks/useTranslation';
-import { getBattleIcon } from '../../../utils/battleSprites';
+import { getBattleIcon, handleBattleSpriteError } from '../../../utils/battleSprites';
 import { hpTone } from '../../../utils/battleState';
 
 /*
@@ -18,8 +18,8 @@ function HpBar({ pct }) {
 
 /**
  * Both teams: yours with its HP (`mine`: `{species, hpPct, fainted}`), hers as
- * the dossier (`championRoster` + `hpPct`) — a "?" and "???" until each one is
- * sent out. `active` marks who is on the field.
+ * the dossier (`championRoster` + `hpPct`) — a silhouette (a "?" for the
+ * wildcard) and "???" until each one is sent out, as on the phone's Pokétch. `active` marks who is on the field.
  */
 export function ChallengeTeamsRail({ title, mine = [], foe = [], championName, active = {}, foeTitle = null }) {
     const { t } = useTranslation();
@@ -35,7 +35,7 @@ export function ChallengeTeamsRail({ title, mine = [], foe = [], championName, a
                             key={`${mon.species}-${index}`}
                             className={`challenge-team__mon rounded-lg bg-surface-raised ${mon.fainted ? 'is-fainted' : ''} ${active.mine === mon.species ? 'is-active' : ''}`}
                         >
-                            {icon.url ? <img src={icon.url} alt="" width={40} height={30} loading="lazy" decoding="async" draggable="false" /> : <span />}
+                            {icon.url ? <img src={icon.url} alt="" width={40} height={30} loading="lazy" decoding="async" draggable="false" onError={(e) => handleBattleSpriteError(e, mon.species)} /> : <span />}
                             <span className="truncate text-xs font-medium">{mon.species}</span>
                             <HpBar pct={mon.fainted ? 0 : mon.hpPct ?? 100} />
                         </li>
@@ -51,10 +51,10 @@ export function ChallengeTeamsRail({ title, mine = [], foe = [], championName, a
                         // Her sending order is fixed for the day.
                         <li
                             key={index}
-                            className={`challenge-team__mon rounded-lg bg-surface-raised ${mon.revealed ? 'is-revealed' : ''} ${mon.fainted ? 'is-fainted' : ''} ${mon.revealed && active.foe === mon.species ? 'is-active' : ''}`}
+                            className={`challenge-team__mon rounded-lg bg-surface-raised ${mon.revealed ? 'is-revealed' : 'is-mystery'} ${mon.fainted ? 'is-fainted' : ''} ${mon.revealed && active.foe === mon.species ? 'is-active' : ''}`}
                         >
                             {icon?.url
-                                ? <img src={icon.url} alt={name} width={40} height={30} loading="lazy" decoding="async" draggable="false" />
+                                ? <img src={icon.url} alt={name} width={40} height={30} loading="lazy" decoding="async" draggable="false" onError={(e) => handleBattleSpriteError(e, mon.species)} />
                                 : <span className="font-display text-sm text-muted" aria-label={name}>?</span>}
                             <span className={`truncate text-xs font-medium ${mon.revealed ? '' : 'text-muted'}`}>{name}</span>
                             {mon.revealed && <HpBar pct={mon.fainted ? 0 : mon.hpPct ?? 100} />}

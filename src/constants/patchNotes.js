@@ -86,6 +86,9 @@ export const RELEASES = [
                 cta: 'patchNotes.mascotShiftCta',
                 path: '/games',
             },
+            // A community request (2026-11-23): egg moves an evolved Pokémon keeps
+            // from its line, and IVs with a "is a 6×31 worth breeding" verdict.
+            { key: 'egg-moves-ivs', icon: 'pokeball', title: 'patchNotes.eggIvsTitle', description: 'patchNotes.eggIvsDesc', cta: 'patchNotes.eggIvsCta', path: '/builder' },
             { key: 'meadow', icon: 'heart', title: 'patchNotes.meadowTitle', description: 'patchNotes.meadowDesc', cta: 'patchNotes.meadowCta', path: '/friends?tab=activity' },
             { key: 'buy-me-a-coffee', icon: 'coffee', title: 'patchNotes.supportTitle', description: 'patchNotes.supportShort', cta: 'patchNotes.supportCta', href: SUPPORT_URL, prominent: true },
         ],

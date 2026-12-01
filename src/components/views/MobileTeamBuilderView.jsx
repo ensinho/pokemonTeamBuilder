@@ -6,7 +6,7 @@ import { POKEBALL_PLACEHOLDER_URL } from '../../constants/theme';
 import { typeIcons, typeColors } from '../../constants/types';
 import {
     Dices, Trophy, ShieldCheck, Sparkles, SlidersHorizontal, Search, HelpCircle, Info,
-    Atom, ChevronRight, ChevronDown, MoreHorizontal, Save, BoxIcon, Check, Share2, Trash2, ArrowLeftRight,
+    Atom, ChevronRight, ChevronDown, MoreHorizontal, Save, BoxIcon, Check, Share2, Trash2, ArrowLeftRight, Plus,
 } from 'lucide-react';
 import { GameFilterChip, GamePickerModal } from '../GameCover';
 import { EmptyState } from '../EmptyState';
@@ -17,6 +17,7 @@ import { MetaCoresModal } from '../modals/MetaCoresModal';
 import { coreIconFor } from '../coreIcons';
 import { TeamRatingBadge } from '../TeamIdentitySummary';
 import { MascotVerdict } from '../builder/MascotVerdict';
+import { TacticalDecisionCard } from '../builder/TacticalDecisionCard';
 import { MascotFace } from '../Mascot';
 import { teamVerdict } from '../../utils/mascot/assistant';
 import { detectTeamCores } from '../../utils/metaCores';
@@ -32,7 +33,7 @@ import { getPokemonDisplaySprite, getTeamPokemonDisplaySprite, getPokemonArtwork
 import { useMegaStones, megaFormFor, megaDisplayName } from '../../hooks/useMegaStones';
 import { useTranslation } from '../../hooks/useTranslation';
 import { usePickerGridWindow } from '../../hooks/usePickerGridWindow';
-import { ShowdownIcon, StarIcon } from '../icons';
+import { ClearIcon, ShowdownIcon, StarIcon } from '../icons';
 import { Loader } from '../Loader';
 import { TeamShareRow } from '../TeamShareRow';
 import { openTeamCompare } from '../../store/useTeamCompareStore';
@@ -267,7 +268,7 @@ function TeamAnalysisSheet({ teamAnalysis, teamSize, teamThreats, isPlaythrough,
     );
 }
 
-const MobileTeamSlot = ({ pokemon, index, onEdit, peeling = false, onSettle }) => {
+const MobileTeamSlot = ({ pokemon, index, onEdit, onFocusSearch, peeling = false, onSettle }) => {
     const { t } = useTranslation();
     const megaStones = useMegaStones();
     const mega = pokemon ? megaFormFor(pokemon, megaStones) : null;
@@ -278,12 +279,11 @@ const MobileTeamSlot = ({ pokemon, index, onEdit, peeling = false, onSettle }) =
     return (
         <button
             type="button"
-            onClick={() => pokemon && onEdit?.(pokemon)}
+            onClick={() => (pokemon ? onEdit?.(pokemon) : onFocusSearch?.())}
             className={`team-builder-mobile-slot ${pokemon ? 'is-filled tb-type-ring' : 'is-empty'} ${peeling ? 'is-peeling' : ''}`}
             onAnimationEnd={(e) => { if (pokemon && e.animationName === 'sticker-peel') onSettle?.(pokemon.instanceId); }}
             style={pokemon ? typeVars(mega ? { types: mega.types } : pokemon) : undefined}
             aria-label={pokemon ? t('builder.editAria', { name: displayName }) : t('builder.emptySlotAria', { slot: index + 1 })}
-            disabled={!pokemon}
         >
             {pokemon ? (
                 <Sprite src={mega ? getPokemonFrontSpriteUrl(mega.spriteId) : getTeamPokemonDisplaySprite(pokemon, { animated: true })} artworkSrc={getPokemonArtworkSpriteUrl(mega ? mega.spriteId : pokemon.id)} alt={displayName} className="h-9 w-9" />
@@ -322,6 +322,7 @@ export const MobileTeamBuilderView = ({
     handleExportToShowdown,
     onOpenShowdownImport,
     teamAnalysis,
+    tacticalDecision = null,
     teamThreats = [],
     searchInput,
     setSearchInput,
@@ -350,6 +351,10 @@ export const MobileTeamBuilderView = ({
     gamePokemonIds,
     gameDexes,
     synergySuggestions = [],
+    visibleSuggestionsLimit = 30,
+    maxSuggestionsLimit = 60,
+    suggestionsStep = 5,
+    onLoadMoreSuggestions,
     handleAddPokemonToTeam,
     handleRandomizeTeam,
     isRandomizing,
@@ -366,8 +371,9 @@ export const MobileTeamBuilderView = ({
     setShowOnlyFavorites,
     onOpenOnboarding,
 }) => {
-    const { t } = useTranslation();
-    const [isGamePickerOpen, setIsGamePickerOpen] = React.useState(false);
+    const { t, language } = useTranslation();
+    const megaStones = useMegaStones();
+    const [pickerModalMode, setPickerModalMode] = React.useState(null); // null | 'games' | 'meta'
     const [isCoresOpen, setIsCoresOpen] = React.useState(false);
     const [filtersExpanded, setFiltersExpanded] = React.useState(false);
     const [savedTeamsOpen, setSavedTeamsOpen] = React.useState(false);
@@ -415,7 +421,7 @@ export const MobileTeamBuilderView = ({
         const observer = new ResizeObserver(sync);
         Array.from(fold.children).forEach((row) => observer.observe(row));
         return () => observer.disconnect();
-    }, []);
+    }, [currentTeam.length]);
     React.useEffect(() => {
         const scroller = document.querySelector('.app-shell__content') || window;
         const readY = () => (scroller === window ? window.scrollY : scroller.scrollTop);
@@ -462,19 +468,26 @@ export const MobileTeamBuilderView = ({
     }, [synergySuggestions, displayedPokemons, selectedTypes, typeMatchMode, selectedGeneration, showOnlyFavorites, favoritePokemons, searchInput]);
 
     const synergyReasonById = React.useMemo(
-        () => new Map(activeFilteredSuggestions.map((s) => [s.id, quietReason(s.primary)])),
-        [activeFilteredSuggestions]
+        () => new Map(activeFilteredSuggestions.slice(0, visibleSuggestionsLimit).map((s) => [s.id, quietReason(s.primary)])),
+        [activeFilteredSuggestions, visibleSuggestionsLimit]
     );
 
     // Synergy-only picks not in the displayed list, prepended to grid.
     const displayedIdSet = React.useMemo(() => new Set(displayedPokemons.map((p) => p.id)), [displayedPokemons]);
-    const synergyOnlyCards = React.useMemo(() => {
+    const allSynergyOnlyCards = React.useMemo(() => {
         // While searching, show the matching Pokémon first (no synergy prepend).
         if (searchInput.trim() || !activeFilteredSuggestions.length) return [];
         return activeFilteredSuggestions
             .filter((s) => !displayedIdSet.has(s.id))
+            .slice(0, maxSuggestionsLimit)
             .map((s) => ({ ...s, primary: quietReason(s.primary), _synergyOnly: true }));
-    }, [activeFilteredSuggestions, displayedIdSet, searchInput]);
+    }, [activeFilteredSuggestions, displayedIdSet, maxSuggestionsLimit, searchInput]);
+    const synergyOnlyCards = React.useMemo(
+        () => allSynergyOnlyCards.slice(0, visibleSuggestionsLimit),
+        [allSynergyOnlyCards, visibleSuggestionsLimit],
+    );
+    const remainingSuggestionsCount = Math.max(0, allSynergyOnlyCards.length - synergyOnlyCards.length);
+    const nextSuggestionsBatch = Math.min(suggestionsStep, remainingSuggestionsCount);
     const suggestionHeading = synergyOnlyCards.length > 0
         ? (synergyOnlyCards.every((c) => c.primary?.kind === 'meta') ? t('builder.metaPicksHeading') : t('builder.suggestionsHeading'))
         : null;
@@ -570,6 +583,13 @@ export const MobileTeamBuilderView = ({
     // A taken name is said under the field, which takes focus on every failed
     // save (`at` changes each time).
     const nameInputRef = useRef(null);
+    const mobileSearchInputRef = useRef(null);
+    const handleFocusMobileSearch = React.useCallback(() => {
+        const input = mobileSearchInputRef.current;
+        if (!input) return;
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        input.focus({ preventScroll: true });
+    }, []);
     React.useEffect(() => {
         if (nameError) nameInputRef.current?.focus();
     }, [nameError]);
@@ -580,10 +600,10 @@ export const MobileTeamBuilderView = ({
     const runAction = (fn) => () => { setActionsOpen(false); fn?.(); };
 
     return (
-        <div className="team-builder-mobile space-y-3">
+        <div className="team-builder-mobile space-y-2.5">
             <div ref={stickyRef} className={`team-builder-mobile__sticky ${isComposerCondensed ? 'is-condensed' : ''}`}>
-                <section className={`team-builder-panel team-builder-mobile__composer p-3.5 ${isComposerCondensed ? 'is-condensed' : ''}`}>
-                    {/* Row 1: team name (+ active state) and, condensed, a compact Save */}
+                <section className={`team-builder-panel team-builder-mobile__composer p-3 ${isComposerCondensed ? 'is-condensed' : ''}`}>
+                    {/* Row 1: team name (+ count + active state) and, condensed, a compact Save */}
                     <div className="team-builder-mobile__composer-top">
                         {/* A team name is a title, so it capitalises; "done"
                             dismisses the keyboard rather than offering a
@@ -609,6 +629,9 @@ export const MobileTeamBuilderView = ({
                             aria-invalid={nameError ? true : undefined}
                             aria-describedby={nameError ? 'team-builder-mobile-name-error' : undefined}
                         />
+                        <span className="tb-team__count" aria-hidden="true">
+                            {t('markedUi.builder.progressLabel', { count: teamSize, max: 6 })}
+                        </span>
                         {editingTeamId && (
                             editingTeamId === activeTeamId ? (
                                 <span className="badge badge--primary shrink-0">★ {t('common.active')}</span>
@@ -643,14 +666,39 @@ export const MobileTeamBuilderView = ({
                         </p>
                     )}
 
+                    {/* 6-segment canon-type progress track */}
+                    <div
+                        className="tb-progress-track tb-progress-track--mobile mt-2"
+                        role="progressbar"
+                        aria-valuenow={teamSize}
+                        aria-valuemin={0}
+                        aria-valuemax={6}
+                        aria-label={t('markedUi.builder.progressLabel', { count: teamSize, max: 6 })}
+                    >
+                        {Array.from({ length: 6 }, (_, idx) => {
+                            const member = currentTeam[idx];
+                            const mega = member ? megaFormFor(member, megaStones) : null;
+                            const firstType = mega?.types?.[0] || member?.types?.[0];
+                            const tone = firstType ? typeColors[firstType] : null;
+                            return (
+                                <span
+                                    key={member?.instanceId ?? `mobile-prog-${idx}`}
+                                    className={`tb-progress-seg ${member ? 'is-filled' : ''}`}
+                                    style={member ? { '--seg-tone': tone || 'var(--color-primary)' } : undefined}
+                                />
+                            );
+                        })}
+                    </div>
+
                     {/* Row 2: team slots */}
-                    <div className="team-builder-mobile__slots mt-2.5">
+                    <div className="team-builder-mobile__slots mt-2">
                         {Array.from({ length: 6 }).map((_, index) => (
                             <MobileTeamSlot
                                 key={currentTeam[index]?.instanceId ?? `mobile-slot-${index}`}
                                 pokemon={currentTeam[index]}
                                 index={index}
                                 onEdit={onEditTeamPokemon}
+                                onFocusSearch={handleFocusMobileSearch}
                                 peeling={Boolean(currentTeam[index]) && !settledSlotIds.has(currentTeam[index].instanceId)}
                                 onSettle={settleSlot}
                             />
@@ -660,118 +708,128 @@ export const MobileTeamBuilderView = ({
                     {/* The fold: everything that tucks away when the band
                         condenses. One element, so its height is one number —
                         see the --composer-collapse comment above. `inert`
-                        while folded: invisible controls must not take focus.
-                        Its two rows are always rendered (the ResizeObserver
-                        watches them); what is inside them changes. */}
+                        while folded: invisible controls must not take focus. */}
                     <div ref={foldRef} className="team-builder-mobile__composer-fold" inert={isComposerCondensed}>
-                        {/* Row 3: Save · Export · more. Five icon-only buttons
-                            (one a Showdown glyph nobody could read) became the
-                            two things people came to do, labelled, and a sheet
-                            for the rest. */}
-                        <div className="team-builder-mobile__composer-actions mt-2.5">
-                            {/* Nothing to save, export or share before the first
-                                member (audit 2026-11-09): a random start is the
-                                one useful act on an empty team. */}
-                            {teamSize === 0 ? (
-                                <>
+                        {teamSize === 0 ? (
+                            <div className="mt-2">
+                                <BuilderCoach
+                                    teamSize={teamSize}
+                                    onOpenGuide={onOpenOnboarding}
+                                    onRandomize={() => handleRandomizeTeam?.(displayedPokemons)}
+                                    isRandomizing={isRandomizing}
+                                    canRandomize={displayedPokemons.length > 0}
+                                    compact
+                                    fallback={(
+                                        <div className="tb-empty-strip">
+                                            <p className="tb-empty-strip__text">{t('builder.emptyHint')}</p>
+                                            <div className="tb-coach-strip__actions">
+                                                <button
+                                                    type="button"
+                                                    className="tb-coach-strip__btn"
+                                                    onClick={() => handleRandomizeTeam?.(displayedPokemons)}
+                                                    disabled={isRandomizing || displayedPokemons.length === 0}
+                                                >
+                                                    <Dices aria-hidden="true" />
+                                                    <span>{t('markedUi.builder.coachRandom')}</span>
+                                                </button>
+                                                {onOpenShowdownImport && (
+                                                    <button
+                                                        type="button"
+                                                        className="tb-coach-strip__btn"
+                                                        onClick={onOpenShowdownImport}
+                                                        aria-label={t('builder.importShowdown')}
+                                                    >
+                                                        <ShowdownIcon className="h-3.5 w-3.5" />
+                                                        <span>{t('builder.importShort')}</span>
+                                                    </button>
+                                                )}
+                                                {onOpenOnboarding && (
+                                                    <button
+                                                        type="button"
+                                                        className="tb-coach-strip__icon-btn"
+                                                        onClick={onOpenOnboarding}
+                                                        aria-label={t('builder.howItWorks')}
+                                                        title={t('builder.howItWorks')}
+                                                    >
+                                                        <HelpCircle aria-hidden="true" />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                                />
+                            </div>
+                        ) : (
+                            <>
+                                <div className="team-builder-mobile__composer-actions mt-2.5">
                                     <button
                                         type="button"
-                                        onClick={() => handleRandomizeTeam?.(displayedPokemons)}
-                                        className="btn btn-secondary"
-                                        disabled={isRandomizing || displayedPokemons.length === 0}
+                                        onClick={handleSaveTeam}
+                                        className={`btn ${isSavedClean ? 'btn-secondary' : 'btn-primary'} team-builder-mobile__save touch-target`}
+                                        aria-label={hasUnsaved ? `${saveLabel} — ${t('builder.unsavedChanges')}` : saveLabel}
+                                        aria-busy={isSaving || undefined}
                                     >
-                                        <Dices aria-hidden="true" />
-                                        <span>{t('builder.randomizeTeam')}</span>
+                                        {saveGlyph}
+                                        <span>{saveLabel}</span>
+                                        {hasUnsaved && <span className="tb-unsaved-dot" aria-hidden="true" />}
                                     </button>
-                                    {onOpenShowdownImport && (
-                                        <button
-                                            type="button"
-                                            onClick={onOpenShowdownImport}
-                                            className="btn btn-secondary touch-target"
-                                            aria-label={t('builder.importShowdown')}
-                                        >
-                                            <ShowdownIcon className="h-4 w-4" />
-                                            <span>{t('builder.importShort')}</span>
-                                        </button>
-                                    )}
-                                </>
-                            ) : (
-                            <>
-                            <button
-                                type="button"
-                                onClick={handleSaveTeam}
-                                className={`btn ${isSavedClean ? 'btn-secondary' : 'btn-primary'} team-builder-mobile__save touch-target`}
-                                aria-label={hasUnsaved ? `${saveLabel} — ${t('builder.unsavedChanges')}` : saveLabel}
-                                aria-busy={isSaving || undefined}
-                            >
-                                {saveGlyph}
-                                <span>{saveLabel}</span>
-                                {hasUnsaved && <span className="tb-unsaved-dot" aria-hidden="true" />}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleExportToShowdown}
-                                className="btn btn-secondary team-builder-mobile__export touch-target"
-                                aria-label={t('builder.exportShowdown')}
-                            >
-                                <ShowdownIcon className="h-4 w-4" />
-                                <span>{t('builder.exportShort')}</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setActionsOpen(true)}
-                                className="btn btn-secondary btn-icon shrink-0 touch-target"
-                                aria-haspopup="dialog"
-                                aria-label={t('builder.moreActions')}
-                            >
-                                <MoreHorizontal aria-hidden="true" />
-                            </button>
-                            </>
-                            )}
-                        </div>
-                        {teamSize > 0 && <TeamShareRow onImage={handleShareTeam} className="mt-2" />}
-                        <BuilderCoach teamSize={teamSize} className="mt-2" />
+                                    <button
+                                        type="button"
+                                        onClick={handleExportToShowdown}
+                                        className="btn btn-secondary team-builder-mobile__export touch-target"
+                                        aria-label={t('builder.exportShowdown')}
+                                    >
+                                        <ShowdownIcon className="h-4 w-4" />
+                                        <span>{t('builder.exportShort')}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setActionsOpen(true)}
+                                        className="btn btn-secondary btn-icon shrink-0 touch-target"
+                                        aria-haspopup="dialog"
+                                        aria-label={t('builder.moreActions')}
+                                    >
+                                        <MoreHorizontal aria-hidden="true" />
+                                    </button>
+                                </div>
+                                <TeamShareRow onImage={handleShareTeam} className="mt-2" />
+                                <BuilderCoach teamSize={teamSize} onOpenGuide={onOpenOnboarding} compact className="mt-2" />
 
-                        <div className="team-builder-mobile__composer-analysis">
-                            {teamSize === 0 ? (
-                                // The onboarding, inline: what to do here, said once
-                                // where the team will be — instead of a modal that
-                                // opened itself on the first visit.
-                                <p className="tb-empty-hint">
-                                    {t('builder.emptyHint')}{' '}
-                                    <button type="button" className="btn-link tb-empty-hint__link" onClick={onOpenOnboarding}>
-                                        {t('builder.howItWorks')}
+                                <div className="team-builder-mobile__composer-analysis">
+                                    <TacticalDecisionCard
+                                        decision={tacticalDecision}
+                                        currentTeam={currentTeam}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setAnalysisOpen(true)}
+                                        aria-haspopup="dialog"
+                                        className="team-builder-mobile__analysis-chip"
+                                        aria-label={`${t('builder.analysisTitle')}: ${t(`builder.grade.${rating.grade}`)} ${rating.score}, ${t('builder.analysisChipCounts', { weak: weaknessCount, covered: coveredCount })}`}
+                                    >
+                                        {/* The mascot's face is the verdict at a glance (utils/mascot/assistant.js). */}
+                                        <MascotFace mood={teamVerdict(teamAnalysis, teamSize)?.mood} className="team-builder-mobile__analysis-face" />
+                                        <TeamRatingBadge score={rating.score} grade={rating.grade} compact />
+                                        <span className="team-builder-mobile__analysis-chip-counts">
+                                            {t('builder.analysisChipCounts', { weak: weaknessCount, covered: coveredCount })}
+                                        </span>
+                                        <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                                     </button>
-                                </p>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={() => setAnalysisOpen(true)}
-                                    aria-haspopup="dialog"
-                                    className="team-builder-mobile__analysis-chip"
-                                    aria-label={`${t('builder.analysisTitle')}: ${t(`builder.grade.${rating.grade}`)} ${rating.score}, ${t('builder.analysisChipCounts', { weak: weaknessCount, covered: coveredCount })}`}
-                                >
-                                    {/* The mascot's face is the verdict at a glance (utils/mascot/assistant.js). */}
-                                    <MascotFace mood={teamVerdict(teamAnalysis, teamSize)?.mood} className="team-builder-mobile__analysis-face" />
-                                    <TeamRatingBadge score={rating.score} grade={rating.grade} compact />
-                                    <span className="team-builder-mobile__analysis-chip-counts">
-                                        {t('builder.analysisChipCounts', { weak: weaknessCount, covered: coveredCount })}
-                                    </span>
-                                    <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                                </button>
-                            )}
-                        </div>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </section>
             </div>
 
-            <section className="team-builder-panel p-3.5">
+            <section className="team-builder-panel p-3">
                 <div className="team-builder-mobile__filter-bar">
                     <div className="team-builder-mobile__search">
                         <Search className="team-builder-mobile__search-icon" aria-hidden="true" />
                         {/* Search keyboard, search return key, and no
                             autocorrect mangling Pokémon names. */}
                         <input
+                            ref={mobileSearchInputRef}
                             type="text"
                             inputMode="search"
                             enterKeyHint="search"
@@ -781,9 +839,28 @@ export const MobileTeamBuilderView = ({
                             placeholder={t('pokedex.searchPlaceholderShort')}
                             value={searchInput}
                             onChange={(event) => setSearchInput(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Escape' && searchInput) {
+                                    event.preventDefault();
+                                    setSearchInput('');
+                                }
+                            }}
                             className="team-builder-field team-builder-mobile__search-field"
                             aria-label={t('common.search')}
                         />
+                        {searchInput && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearchInput('');
+                                    mobileSearchInputRef.current?.focus();
+                                }}
+                                className="team-builder-search-clear"
+                                aria-label={t('common.clear')}
+                            >
+                                <ClearIcon className="w-4 h-4" />
+                            </button>
+                        )}
                     </div>
                     <button
                         type="button"
@@ -808,9 +885,23 @@ export const MobileTeamBuilderView = ({
                                     <GameFilterChip
                                         games={games}
                                         selectedGame={selectedGame}
-                                        onOpen={() => { setFiltersExpanded(false); setIsGamePickerOpen(true); }}
+                                        onOpen={() => { setFiltersExpanded(false); setPickerModalMode('games'); }}
                                         className="w-full"
                                     />
+                                </div>
+                            )}
+                            {(regulations.length > 0 || tiers.length > 0) && onSelectRegulation && (
+                                <div className="team-builder-mobile__filter-block">
+                                    <span className="team-builder-control__label">{t('builder.metaFilterLabel')}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => { setFiltersExpanded(false); setPickerModalMode('meta'); }}
+                                        className="game-filter-chip w-full"
+                                        aria-haspopup="dialog"
+                                    >
+                                        <Trophy className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                                        <span className="game-filter-chip__label">{formatLabel || t('builder.pickerTabMeta')}</span>
+                                    </button>
                                 </div>
                             )}
 
@@ -902,7 +993,7 @@ export const MobileTeamBuilderView = ({
                 <div className="team-builder-mobile__result-head mb-2.5">
                     <button
                         type="button"
-                        onClick={() => setIsGamePickerOpen(true)}
+                        onClick={() => setPickerModalMode('games')}
                         className="team-builder-mobile__format-chip"
                         aria-haspopup="dialog"
                         aria-label={t('builder.formatAria', { label: formatChipLabel })}
@@ -976,6 +1067,30 @@ export const MobileTeamBuilderView = ({
                                                     usage={metaUsageById?.[pokemon.id]?.usage}
                                                 />
                                             ))}
+                                            {suggestionHeading && remainingSuggestionsCount > 0 && onLoadMoreSuggestions && (
+                                                <div className="tb-suggestions-more tb-suggestions-more--mobile">
+                                                    <button
+                                                        type="button"
+                                                        onClick={onLoadMoreSuggestions}
+                                                        className="btn btn-secondary btn-sm tb-suggestions-more__btn"
+                                                        aria-label={language === 'pt'
+                                                            ? `Mostrar mais ${nextSuggestionsBatch} sugestões competitivas (${remainingSuggestionsCount} restantes)`
+                                                            : `Show ${nextSuggestionsBatch} more competitive suggestions (${remainingSuggestionsCount} left)`}
+                                                    >
+                                                        <Plus aria-hidden="true" />
+                                                        <span>
+                                                            {language === 'pt'
+                                                                ? `+${nextSuggestionsBatch} sugestões competitivas`
+                                                                : `+${nextSuggestionsBatch} competitive suggestions`}
+                                                        </span>
+                                                        <span className="count-badge tb-suggestions-more__count">
+                                                            {language === 'pt'
+                                                                ? `${remainingSuggestionsCount} restantes`
+                                                                : `${remainingSuggestionsCount} left`}
+                                                        </span>
+                                                    </button>
+                                                </div>
+                                            )}
                                             {suggestionHeading && (
                                                 <h4 className="pokedex-section-title pokedex-section-title--mobile pokedex-section-title--national">{t('builder.allPokemonHeading')}</h4>
                                             )}
@@ -1152,8 +1267,9 @@ export const MobileTeamBuilderView = ({
             )}
 
             <GamePickerModal
-                isOpen={isGamePickerOpen}
-                onClose={() => setIsGamePickerOpen(false)}
+                isOpen={Boolean(pickerModalMode)}
+                mode={pickerModalMode || 'games'}
+                onClose={() => setPickerModalMode(null)}
                 games={games}
                 selectedGame={selectedGame}
                 onSelectGame={setSelectedGame}

@@ -1,5 +1,8 @@
 import React from 'react';
-import { ChevronDown, ChevronRight, MoreHorizontal, Check, Save, Trash2, Dices, HelpCircle, Atom, ArrowLeftRight } from 'lucide-react';
+import {
+    ChevronDown, ChevronRight, MoreHorizontal, Check, Save, Trash2, Dices, HelpCircle,
+    Atom, ArrowLeftRight, Plus, Trophy, Map as MapIcon, Gamepad2, SlidersHorizontal, Clock, X,
+} from 'lucide-react';
 import '../../styles/team-builder-view.css';
 import { POKEBALL_PLACEHOLDER_URL } from '../../constants/theme';
 import { typeColors, typeIcons } from '../../constants/types';
@@ -7,22 +10,25 @@ import { getTeamPokemonDisplaySprite, getPokemonArtworkSpriteUrl, getPokemonFron
 import { EmptyState } from '../EmptyState';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { MobileTeamBuilderView } from './MobileTeamBuilderView';
-import { GameCoverBanner, GameFilterChip, GamePickerModal } from '../GameCover';
+import { GamePickerModal } from '../GameCover';
 import { PokemonDetailModal } from '../modals/PokemonDetailModal';
 import { TeamBuilderOnboardingModal } from '../modals/TeamBuilderOnboardingModal';
 import { PokemonCard } from '../PokemonCard';
 import { BuilderCoach } from '../builder/BuilderCoach';
+import { CoverageInsightBar } from '../builder/CoverageInsightBar';
 import { useAuthStore } from '../../store/useAuthStore';
 import { isRankedTrainer } from '../../utils/trainerProfile';
 import { usePickerGridWindow } from '../../hooks/usePickerGridWindow';
 import { Sprite } from '../Sprite';
 import { TeamIdentitySummary } from '../TeamIdentitySummary';
 import { MascotVerdict } from '../builder/MascotVerdict';
+import { TacticalDecisionCard } from '../builder/TacticalDecisionCard';
 import { MetaCoresModal } from '../modals/MetaCoresModal';
-import { RecentTeamsCard, RecentTeamsDialog } from '../builder/RecentTeams';
+import { RecentTeamsDialog } from '../builder/RecentTeams';
 import { coreIconFor } from '../coreIcons';
 import { detectTeamCores } from '../../utils/metaCores';
 import { buildSynergySuggestions } from '../../utils/synergySuggestions';
+import { buildTacticalDecision } from '../../utils/tacticalDecision';
 import { buildTeamThreats } from '../../utils/teamThreats';
 import { TeamThreats } from '../TeamThreats';
 import { buildGameSections } from '../../utils/gameDex';
@@ -56,13 +62,12 @@ import { useActiveTeamStore, selectIsTeamDirty, defaultTeamName } from '../../st
 import { useFirestoreTeamsStore } from '../../store/useFirestoreTeamsStore';
 import { usePokedexStore } from '../../store/usePokedexStore';
 import { TeamShareRow } from '../TeamShareRow';
-import { PartyPips } from '../PartyPips';
 
 // Inline CSS custom properties driving the per-type disc/ring behind a team
 // member's sprite. Falls back to a single colour for mono-type Pokémon.
 function typeDiscStyle(pokemon) {
     const types = pokemon?.types || [];
-    const a = typeColors[types[0]] || '#6390F0';
+    const a = typeColors[types[0]] || 'var(--color-primary)';
     const b = typeColors[types[1]] || a;
     return { '--type-a': a, '--type-b': b };
 }
@@ -86,6 +91,10 @@ function AnalysisTypeBadge({ type }) {
 // pick" ×30 with an empty team), so the group carries one heading instead.
 const META_REASON = { kind: 'meta' };
 const quietReason = (reason) => (reason?.kind === 'meta' ? META_REASON : reason);
+const BASE_SUGGESTIONS_LIMIT = 30;
+const SUGGESTIONS_STEP = 5;
+const MAX_SUGGESTIONS_LIMIT = 60;
+const SUGGESTIONS_POOL_LIMIT = MAX_SUGGESTIONS_LIMIT + 15;
 
 // The composer's secondary actions (desktop). Save and Export are the two
 // things people come to do, so they are labelled buttons; the rest — randomise,
@@ -219,6 +228,11 @@ export function TeamBuilderView({
         setSearchInput('');
     }, [handleAddPokemonToTeam, setSearchInput]);
     const [dragIndex, setDragIndex] = React.useState(null);
+    const [dragOverIndex, setDragOverIndex] = React.useState(null);
+    const searchInputRef = React.useRef(null);
+    const handleFocusPickerSearch = React.useCallback(() => {
+        searchInputRef.current?.focus();
+    }, []);
     // The peel (Neon Sticker): a member that arrives while the builder is open
     // is laid down like a sticker, once. Members present when the view mounted
     // start settled, so nothing peels on load; a slot settles when its
@@ -229,7 +243,7 @@ export function TeamBuilderView({
     }, []);
     // The member open in the editor wears the logo ring on its slot.
     const editingInstanceId = useActiveTeamStore((s) => s.editingTeamMember?.instanceId ?? null);
-    const [isGamePickerOpen, setIsGamePickerOpen] = React.useState(false);
+    const [pickerModalMode, setPickerModalMode] = React.useState(null); // null | 'games' | 'meta'
     const [isRecentOpen, setIsRecentOpen] = React.useState(false);
     const [isCoresOpen, setIsCoresOpen] = React.useState(false);
     // The guide opens on request only. It used to open itself on the first
@@ -272,24 +286,60 @@ export function TeamBuilderView({
         };
     }, []);
 
-    // Collapsible picker header — keep type filter + search always visible, tuck
-    // the rest (generation, game, favorites, tournament partners) behind a chevron.
-    const [filtersExpanded, setFiltersExpanded] = React.useState(() => {
-        try { return window.localStorage.getItem('tb-filters-expanded') === '1'; } catch (_) { return false; }
-    });
+    // Types & extra filters popover in the unified desktop picker ribbon.
+    const [isTypesPopoverOpen, setIsTypesPopoverOpen] = React.useState(false);
+    const typesTriggerRef = React.useRef(null);
+    const typesPopoverRef = React.useRef(null);
+
     React.useEffect(() => {
-        // Best-effort: a full or blocked storage must never crash the builder.
-        try { window.localStorage.setItem('tb-filters-expanded', filtersExpanded ? '1' : '0'); } catch (_) { /* this visit only */ }
-    }, [filtersExpanded]);
+        if (!isTypesPopoverOpen) return undefined;
+        const onDown = (event) => {
+            if (typesTriggerRef.current?.contains(event.target) || typesPopoverRef.current?.contains(event.target)) return;
+            setIsTypesPopoverOpen(false);
+        };
+        const onKey = (event) => {
+            if (event.key === 'Escape') {
+                setIsTypesPopoverOpen(false);
+                typesTriggerRef.current?.focus();
+            }
+        };
+        document.addEventListener('mousedown', onDown);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('mousedown', onDown);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [isTypesPopoverOpen]);
+
+    // Replaces current type selection with a single suggested counter type
+    // (invoked by CoverageInsightBar's "Filtrar →" CTA).
+    const handleSelectOnlyType = React.useCallback((targetType) => {
+        if (!targetType) return;
+        const current = Array.from(selectedTypes);
+        current.forEach((type) => {
+            if (type !== targetType) handleTypeSelection(type);
+        });
+        if (!selectedTypes.has(targetType)) {
+            handleTypeSelection(targetType);
+        }
+        if (searchInput) setSearchInput('');
+    }, [selectedTypes, handleTypeSelection, searchInput, setSearchInput]);
+
+    const handleClearAllPickerFilters = React.useCallback(() => {
+        Array.from(selectedTypes).forEach((type) => handleTypeSelection(type));
+        if (showOnlyFavorites) setShowOnlyFavorites(false);
+        if (selectedGeneration && selectedGeneration !== 'all') setSelectedGeneration('all');
+        if (selectedGame && selectedGame !== 'all') setSelectedGame?.('all');
+    }, [selectedTypes, handleTypeSelection, showOnlyFavorites, setShowOnlyFavorites, selectedGeneration, setSelectedGeneration, selectedGame, setSelectedGame]);
 
     // Favorites filtering already happened upstream (usePokedexStore, over the
     // full index before pagination) — availablePokemons only trims teamed mons.
     // This is the default list; a Smogon tier replaces it with `tierRoster` below.
     const displayedPokemonsSource = availablePokemons;
     const selectedTypeCount = selectedTypes.size;
-    const hasActiveFilters = (selectedGeneration && selectedGeneration !== 'all')
-        || (selectedGame && selectedGame !== 'all')
-        || showOnlyFavorites;
+    const popoverActiveCount = selectedTypeCount
+        + (showOnlyFavorites ? 1 : 0)
+        + (selectedGeneration && selectedGeneration !== 'all' ? 1 : 0);
 
     // Tournament partner suggestions: Pokémon most often built alongside the
     // current team (weighted toward the last-added one), drawn from the FULL
@@ -426,6 +476,21 @@ export function TeamBuilderView({
         [currentTeam, smogonById, usageById, isPlaythrough]
     );
 
+    // Progressive reveal for the competitive/meta suggestions shelf: starts at
+    // BASE_SUGGESTIONS_LIMIT and appends +5 ranked picks per click, resetting
+    // whenever the format, game, or search query changes.
+    const [extraSuggestionsCount, setExtraSuggestionsCount] = React.useState(0);
+    React.useEffect(() => {
+        setExtraSuggestionsCount(0);
+    }, [activeRegulationId, selectedGame, searchInput]);
+    const visibleSuggestionsLimit = Math.min(
+        MAX_SUGGESTIONS_LIMIT,
+        BASE_SUGGESTIONS_LIMIT + extraSuggestionsCount,
+    );
+    const handleLoadMoreSuggestions = React.useCallback(() => {
+        setExtraSuggestionsCount((count) => Math.min(MAX_SUGGESTIONS_LIMIT - BASE_SUGGESTIONS_LIMIT, count + SUGGESTIONS_STEP));
+    }, []);
+
     // Team-aware synergy suggestions: by ability/core, tournament partner, and
     // type coverage — ranked across the whole relevant dex, reactive to the team.
     const synergySuggestions = React.useMemo(() => {
@@ -452,7 +517,7 @@ export function TeamBuilderView({
             usageById,
             popular: metaRanked.length ? metaRanked : popular,
             metaUsage: metaUsageMap,
-            limit: 30,
+            limit: SUGGESTIONS_POOL_LIMIT,
             allowedIds,
         });
     }, [currentTeam, pokemonIndex, synergy, smogonById, usageById, popular, metaRanked, metaUsageMap, selectedGame, gamePokemonIds, tierLegalIds, isPlaythrough]);
@@ -489,21 +554,28 @@ export function TeamBuilderView({
 
     // Map synergy id → primary reason for in-grid border/icon rendering.
     const synergyReasonById = React.useMemo(
-        () => new Map(activeFilteredSuggestions.map((s) => [s.id, quietReason(s.primary)])),
-        [activeFilteredSuggestions]
+        () => new Map(activeFilteredSuggestions.slice(0, visibleSuggestionsLimit).map((s) => [s.id, quietReason(s.primary)])),
+        [activeFilteredSuggestions, visibleSuggestionsLimit]
     );
 
     // Synergy-only picks that aren't already in the displayed list, prepended as
     // enriched cards at the top of the grid so the user sees them immediately.
     const displayedIdSet = React.useMemo(() => new Set(displayedPokemons.map((p) => p.id)), [displayedPokemons]);
-    const synergyOnlyCards = React.useMemo(() => {
+    const allSynergyOnlyCards = React.useMemo(() => {
         // While searching, surface the matching Pokémon first — don't prepend
         // synergy suggestions ahead of the actual search results.
         if (searchInput.trim() || !activeFilteredSuggestions.length) return [];
         return activeFilteredSuggestions
             .filter((s) => !displayedIdSet.has(s.id) && suggestionIndexById.has(s.id))
+            .slice(0, MAX_SUGGESTIONS_LIMIT)
             .map((s) => ({ ...suggestionIndexById.get(s.id), ...s, primary: quietReason(s.primary), _synergyOnly: true }));
     }, [activeFilteredSuggestions, displayedIdSet, suggestionIndexById, searchInput]);
+    const synergyOnlyCards = React.useMemo(
+        () => allSynergyOnlyCards.slice(0, visibleSuggestionsLimit),
+        [allSynergyOnlyCards, visibleSuggestionsLimit],
+    );
+    const remainingSuggestionsCount = Math.max(0, allSynergyOnlyCards.length - synergyOnlyCards.length);
+    const nextSuggestionsBatch = Math.min(SUGGESTIONS_STEP, remainingSuggestionsCount);
     const suggestionHeading = synergyOnlyCards.length > 0
         ? (synergyOnlyCards.every((c) => c.primary?.kind === 'meta') ? t('builder.metaPicksHeading') : t('builder.suggestionsHeading'))
         : null;
@@ -558,6 +630,30 @@ export function TeamBuilderView({
     // revealed so far (50 at a time), and both builders printed that as if it
     // were the total.
     const filteredPokemons = usePokedexStore((s) => s.filteredPokemons);
+    const allPokedexPokemons = usePokedexStore((s) => s.pokemons);
+    const legacyTypes = useActiveTeamStore((s) => s.legacyTypes);
+    const suggestedPokemonIds = useActiveTeamStore((s) => s.suggestedPokemonIds);
+    const [isDecisionVisible, setIsDecisionVisible] = React.useState(false);
+
+    const decisionAllowedIds = React.useMemo(() => {
+        const gameIds = (selectedGame && selectedGame !== 'all' && gamePokemonIds) ? gamePokemonIds : null;
+        if (!tierLegalIds) return gameIds;
+        return gameIds ? new Set([...gameIds].filter((id) => tierLegalIds.has(id))) : tierLegalIds;
+    }, [selectedGame, gamePokemonIds, tierLegalIds]);
+
+    const decisionPool = pokemonIndex.length > 0 ? pokemonIndex : allPokedexPokemons;
+    const tacticalDecision = React.useMemo(() => buildTacticalDecision(
+        currentTeam,
+        teamAnalysis,
+        decisionPool,
+        {
+            legacyTypes,
+            speciesClause: !isPlaythrough,
+            allowedIds: decisionAllowedIds,
+            metaUsage: isPlaythrough ? null : metaUsageMap,
+            suggestedPokemonIds,
+        },
+    ), [currentTeam, teamAnalysis, decisionPool, legacyTypes, isPlaythrough, decisionAllowedIds, metaUsageMap, suggestedPokemonIds]);
     const totalCount = React.useMemo(() => {
         if (isGameFilterActive) return gameVisibleCount;
         if (tierRoster) return tierRoster.length;
@@ -632,6 +728,29 @@ export function TeamBuilderView({
         }
     }, [fetchPokemonDetails]);
 
+    // Desktop keyboard shortcuts: `/` focuses picker search, `F` toggles the
+    // Types popover (ignored while typing in any field or while a modal is open).
+    React.useEffect(() => {
+        if (!isDesktopLayout) return undefined;
+        const onKey = (event) => {
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+            if (pickerModalMode || isRecentOpen || isCoresOpen || detailPokemon || isOnboardingOpen) return;
+            if (useActiveTeamStore.getState().editingTeamMember) return;
+            const target = event.target;
+            const tag = target?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+            if (event.key === '/') {
+                event.preventDefault();
+                searchInputRef.current?.focus();
+            } else if (event.key === 'f' || event.key === 'F') {
+                event.preventDefault();
+                setIsTypesPopoverOpen((open) => !open);
+            }
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [isDesktopLayout, pickerModalMode, isRecentOpen, isCoresOpen, detailPokemon, isOnboardingOpen]);
+
     return (
         <>
             {!isDesktopLayout ? (
@@ -654,6 +773,7 @@ export function TeamBuilderView({
                     handleExportToShowdown={handleExportToShowdown}
                     onOpenShowdownImport={onOpenShowdownImport}
                     teamAnalysis={teamAnalysis}
+                    tacticalDecision={tacticalDecision}
                     teamThreats={teamThreats}
                     searchInput={searchInput}
                     setSearchInput={setSearchInput}
@@ -680,6 +800,10 @@ export function TeamBuilderView({
                     gamePokemonIds={gamePokemonIds}
                     gameDexes={gameDexes}
                     synergySuggestions={synergySuggestions}
+                    visibleSuggestionsLimit={visibleSuggestionsLimit}
+                    maxSuggestionsLimit={MAX_SUGGESTIONS_LIMIT}
+                    suggestionsStep={SUGGESTIONS_STEP}
+                    onLoadMoreSuggestions={handleLoadMoreSuggestions}
                     handleAddPokemonToTeam={handleAddPokemonWithClear}
                     handleRandomizeTeam={handleRandomizeTeam}
                     isRandomizing={isRandomizing}
@@ -738,15 +862,38 @@ export function TeamBuilderView({
                                     </button>
                                 )
                             )}
-                            {/* The party, not a "0/6" chip (2026-11-11): six pips that fill as the
-                                team does, the party row of the games' own menus. */}
-                            <PartyPips team={currentTeam} className="shrink-0" />
+                            <span className="tb-team__count" aria-hidden="true">
+                                {t('markedUi.builder.progressLabel', { count: currentTeam.length, max: 6 })}
+                            </span>
                         </div>
                         {nameError && (
                             <p id="team-builder-name-error" className="tb-team__name-error" role="alert">
                                 {t('builder.teamNameTakenInline')}
                             </p>
                         )}
+
+                        <div
+                            className="tb-progress-track"
+                            role="progressbar"
+                            aria-valuenow={currentTeam.length}
+                            aria-valuemin={0}
+                            aria-valuemax={6}
+                            aria-label={t('markedUi.builder.progressLabel', { count: currentTeam.length, max: 6 })}
+                        >
+                            {Array.from({ length: 6 }, (_, idx) => {
+                                const member = currentTeam[idx];
+                                const mega = member ? megaFormFor(member, megaStones) : null;
+                                const firstType = mega?.types?.[0] || member?.types?.[0];
+                                const tone = firstType ? typeColors[firstType] : null;
+                                return (
+                                    <span
+                                        key={member?.instanceId ?? `desk-prog-${idx}`}
+                                        className={`tb-progress-seg ${member ? 'is-filled' : ''}`}
+                                        style={member ? { '--seg-tone': tone || 'var(--color-primary)' } : undefined}
+                                    />
+                                );
+                            })}
+                        </div>
 
                         <div className="team-builder-slots" aria-label={t('builder.teamSlotsAria')}>
                             {currentTeam.map((pokemon, idx) => {
@@ -755,7 +902,7 @@ export function TeamBuilderView({
                                 return (
                                 <div
                                     key={pokemon.instanceId}
-                                    className={`team-builder-slot group ${dragIndex === idx ? 'is-dragging' : ''} ${editingInstanceId === pokemon.instanceId ? 'is-editing' : ''} ${settledSlotIds.has(pokemon.instanceId) ? '' : 'is-peeling'}`}
+                                    className={`team-builder-slot group ${dragIndex === idx ? 'is-dragging' : ''} ${dragOverIndex === idx && dragIndex !== null && dragIndex !== idx ? 'is-drop-target' : ''} ${editingInstanceId === pokemon.instanceId ? 'is-editing' : ''} ${settledSlotIds.has(pokemon.instanceId) ? '' : 'is-peeling'}`}
                                     style={typeDiscStyle(mega ? { types: mega.types } : pokemon)}
                                     onAnimationEnd={(e) => { if (e.animationName === 'sticker-peel') settleSlot(pokemon.instanceId); }}
                                     draggable
@@ -783,14 +930,24 @@ export function TeamBuilderView({
                                     onDragOver={(e) => {
                                         e.preventDefault();
                                         e.dataTransfer.dropEffect = 'move';
+                                        if (dragOverIndex !== idx) setDragOverIndex(idx);
+                                    }}
+                                    onDragLeave={(e) => {
+                                        if (!e.currentTarget.contains(e.relatedTarget)) {
+                                            setDragOverIndex((cur) => (cur === idx ? null : cur));
+                                        }
                                     }}
                                     onDrop={(e) => {
                                         e.preventDefault();
                                         const from = Number(e.dataTransfer.getData('text/plain'));
                                         if (!Number.isNaN(from)) handleReorderTeam?.(from, idx);
                                         setDragIndex(null);
+                                        setDragOverIndex(null);
                                     }}
-                                    onDragEnd={() => setDragIndex(null)}
+                                    onDragEnd={() => {
+                                        setDragIndex(null);
+                                        setDragOverIndex(null);
+                                    }}
                                 >
                                     <div className="team-builder-slot__media tb-type-disc">
                                         <Sprite
@@ -830,24 +987,50 @@ export function TeamBuilderView({
                             })}
 
                             {Array.from({ length: 6 - currentTeam.length }).map((_, index) => (
-                                <div key={index} className="team-builder-slot team-builder-slot--empty" aria-hidden="true">
-                                    <PokeballIcon className="team-builder-slot__placeholder" />
-                                </div>
+                                <button
+                                    key={index}
+                                    type="button"
+                                    onClick={handleFocusPickerSearch}
+                                    className="team-builder-slot team-builder-slot--empty"
+                                    aria-label={t('builder.emptySlotAria', { slot: currentTeam.length + index + 1 })}
+                                >
+                                    <PokeballIcon className="team-builder-slot__placeholder" aria-hidden="true" />
+                                    <span className="team-builder-slot__add-cue" aria-hidden="true">
+                                        <Plus />
+                                    </span>
+                                </button>
                             ))}
                         </div>
 
                         {currentTeam.length === 0 ? (
-                            // The onboarding, inline: what to do, said once where
-                            // the team will be — not a modal that opened itself.
-                            <p className="tb-empty-hint">
-                                {t('builder.emptyHint')}{' '}
-                                <button type="button" className="btn-link tb-empty-hint__link" onClick={() => setIsOnboardingOpen(true)}>
-                                    {t('builder.howItWorks')}
-                                </button>
-                            </p>
+                            <BuilderCoach
+                                teamSize={currentTeam.length}
+                                onOpenGuide={() => setIsOnboardingOpen(true)}
+                                fallback={(
+                                    <p className="tb-empty-hint">
+                                        {t('builder.emptyHint')}{' '}
+                                        <button type="button" className="btn-link tb-empty-hint__link" onClick={() => setIsOnboardingOpen(true)}>
+                                            {t('builder.howItWorks')}
+                                        </button>
+                                    </p>
+                                )}
+                            />
                         ) : (
                             <>
-                                <MascotVerdict analysis={teamAnalysis} teamSize={currentTeam.length} />
+                                <BuilderCoach
+                                    teamSize={currentTeam.length}
+                                    onOpenGuide={() => setIsOnboardingOpen(true)}
+                                />
+                                <TacticalDecisionCard
+                                    decision={tacticalDecision}
+                                    currentTeam={currentTeam}
+                                    onAppliedVisibilityChange={setIsDecisionVisible}
+                                />
+                                <MascotVerdict
+                                    analysis={teamAnalysis}
+                                    teamSize={currentTeam.length}
+                                    suppressed={Boolean(tacticalDecision) || isDecisionVisible}
+                                />
                                 <TeamIdentitySummary team={currentTeam} analysis={teamAnalysis} />
                             </>
                         )}
@@ -970,7 +1153,6 @@ export function TeamBuilderView({
                         )}
                     </section>
 
-                    <BuilderCoach teamSize={currentTeam.length} />
                     <section className="card tb-analysis">
                         <div role="tablist" aria-label={t('builder.analysisTitle')} className="tabs">
                             {[
@@ -993,54 +1175,58 @@ export function TeamBuilderView({
                         </div>
 
                         {(analysisTab === 'analysis' || isPlaythrough) ? (
-                            currentTeam.length === 0 ? (
-                                // One line, not three groups each saying "after
-                                // the first pick".
-                                <p className="tb-analysis__empty">{t('builder.analysisEmpty')}</p>
-                            ) : (
-                                // Exposure first: a weakness is what the next pick
-                                // should fix, so it leads; coverage follows.
-                                <div className="tb-analysis__groups">
-                                    <div className="tb-analysis__group">
-                                        <h3 className="tb-analysis__title"><span className="tb-analysis__mark tb-analysis__mark--bad" aria-hidden="true" />{t('builder.analysisWeaknesses')}</h3>
-                                        <div className="tb-analysis__types">
-                                            {Object.keys(teamAnalysis.weaknesses).length > 0
-                                                ? Object.entries(teamAnalysis.weaknesses).sort(([, a], [, b]) => b - a).map(([type, score]) => (
-                                                    <div key={type} className="flex items-center gap-1">
-                                                        <AnalysisTypeBadge type={type} />
-                                                        <span className="team-builder-analysis-score">({score}x)</span>
-                                                    </div>
-                                                ))
-                                                : <p className="tb-analysis__empty">{t('builder.noWeaknesses')}</p>}
+                            <>
+                                <CoverageInsightBar
+                                    teamAnalysis={teamAnalysis}
+                                    teamSize={currentTeam.length}
+                                    legacyTypes={legacyTypes}
+                                    onFilterType={handleSelectOnlyType}
+                                />
+                                {currentTeam.length > 0 && (
+                                    // Exposure first: a weakness is what the next pick
+                                    // should fix, so it leads; coverage follows.
+                                    <div className="tb-analysis__groups tb-analysis__groups--detailed">
+                                        <div className="tb-analysis__group">
+                                            <h3 className="tb-analysis__title"><span className="tb-analysis__mark tb-analysis__mark--bad" aria-hidden="true" />{t('builder.analysisWeaknesses')}</h3>
+                                            <div className="tb-analysis__types">
+                                                {Object.keys(teamAnalysis.weaknesses).length > 0
+                                                    ? Object.entries(teamAnalysis.weaknesses).sort(([, a], [, b]) => b - a).map(([type, score]) => (
+                                                        <div key={type} className="flex items-center gap-1">
+                                                            <AnalysisTypeBadge type={type} />
+                                                            <span className="team-builder-analysis-score">({score}x)</span>
+                                                        </div>
+                                                    ))
+                                                    : <p className="tb-analysis__empty">{t('builder.noWeaknesses')}</p>}
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    <div className="tb-analysis__group">
-                                        <h3 className="tb-analysis__title"><span className="tb-analysis__mark tb-analysis__mark--good" aria-hidden="true" />{t('builder.defensiveCoverage')}</h3>
-                                        <div className="tb-analysis__types">
-                                            {teamAnalysis.defensiveCoverage && Object.keys(teamAnalysis.defensiveCoverage).length > 0
-                                                ? Object.entries(teamAnalysis.defensiveCoverage).sort(([, a], [, b]) => b - a).map(([type, count]) => (
-                                                    <div key={type} className="flex items-center gap-1">
-                                                        <AnalysisTypeBadge type={type} />
-                                                        {count > 1 && (
-                                                            <span className="team-builder-analysis-score team-builder-analysis-score--success">({count}x)</span>
-                                                        )}
-                                                    </div>
-                                                ))
-                                                : <p className="tb-analysis__empty">{t('builder.noResistances')}</p>}
+                                        <div className="tb-analysis__group">
+                                            <h3 className="tb-analysis__title"><span className="tb-analysis__mark tb-analysis__mark--good" aria-hidden="true" />{t('builder.defensiveCoverage')}</h3>
+                                            <div className="tb-analysis__types">
+                                                {teamAnalysis.defensiveCoverage && Object.keys(teamAnalysis.defensiveCoverage).length > 0
+                                                    ? Object.entries(teamAnalysis.defensiveCoverage).sort(([, a], [, b]) => b - a).map(([type, count]) => (
+                                                        <div key={type} className="flex items-center gap-1">
+                                                            <AnalysisTypeBadge type={type} />
+                                                            {count > 1 && (
+                                                                <span className="team-builder-analysis-score team-builder-analysis-score--success">({count}x)</span>
+                                                            )}
+                                                        </div>
+                                                    ))
+                                                    : <p className="tb-analysis__empty">{t('builder.noResistances')}</p>}
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    <div className="tb-analysis__group">
-                                        <h3 className="tb-analysis__title"><span className="tb-analysis__mark tb-analysis__mark--good" aria-hidden="true" />{t('builder.offensiveCoverage')}</h3>
-                                        <div className="tb-analysis__types">
-                                            {teamAnalysis.strengths.size > 0
-                                                ? Array.from(teamAnalysis.strengths).sort().map((type) => <AnalysisTypeBadge key={type} type={type} />)
-                                                : <p className="tb-analysis__empty">{t('builder.noOffense')}</p>}
+                                        <div className="tb-analysis__group">
+                                            <h3 className="tb-analysis__title"><span className="tb-analysis__mark tb-analysis__mark--good" aria-hidden="true" />{t('builder.offensiveCoverage')}</h3>
+                                            <div className="tb-analysis__types">
+                                                {teamAnalysis.strengths.size > 0
+                                                    ? Array.from(teamAnalysis.strengths).sort().map((type) => <AnalysisTypeBadge key={type} type={type} />)
+                                                    : <p className="tb-analysis__empty">{t('builder.noOffense')}</p>}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            )
+                                )}
+                            </>
                         ) : (
                             <div className="tb-analysis__threats">
                                 <TeamThreats threats={teamThreats} hasTeam={currentTeam.length > 0} onOpenDetail={openDetailModal} bare />
@@ -1053,40 +1239,30 @@ export function TeamBuilderView({
 
                 <div className="tb-desk__picker">
                     <section className="team-builder-panel team-builder-panel--picker p-4">
-                        <div className="team-builder-picker-cover-row">
-                            <GameCoverBanner
-                                games={games}
-                                selectedGame={selectedGame}
-                                // A tier is a real restriction on the roster, not
-                                // just a ranking, so the banner says which one is
-                                // narrowing the list — otherwise a short list
-                                // reads as missing data.
-                                note={formatLabel || null}
-                                onOpen={() => setIsGamePickerOpen(true)}
-                                className="game-cover--compact"
-                            />
-                            {/* The real number of matches — it showed the loaded
-                                page (50) as if it were the total. */}
-                            <span className="team-builder-panel__meta team-builder-panel__meta--compact shrink-0" title={t('builder.resultCount', { count: totalCount })}>{totalCount}</span>
-                            {/* The recent teams share the header row (RecentTeams.jsx). */}
-                            <RecentTeamsCard teams={recentTeams} onOpen={() => setIsRecentOpen(true)} t={t} />
-                        </div>
-
-                        <div className="team-builder-filterbar mt-3">
-                            <div className="team-builder-search-wrap team-builder-search-wrap--inline">
+                        <div className="tb-picker-ribbon">
+                            <div className="team-builder-search-wrap tb-ribbon__search">
                                 <span className="team-builder-search-icon" aria-hidden="true">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                         <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
                                     </svg>
                                 </span>
                                 <input
+                                    ref={searchInputRef}
                                     type="text"
-                                    placeholder={t('pokedex.searchPlaceholder')}
+                                    placeholder={currentTeam.length < 6
+                                        ? t('markedUi.builder.pickerSearchSlot', { slot: currentTeam.length + 1 })
+                                        : t('pokedex.searchPlaceholder')}
                                     value={searchInput}
                                     onChange={(e) => setSearchInput(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Escape' && searchInput) {
+                                            e.preventDefault();
+                                            setSearchInput('');
+                                        }
+                                    }}
                                     className="team-builder-field team-builder-field--compact team-builder-search-input"
                                 />
-                                {searchInput && (
+                                {searchInput ? (
                                     <button
                                         type="button"
                                         onClick={() => setSearchInput('')}
@@ -1095,75 +1271,215 @@ export function TeamBuilderView({
                                     >
                                         <ClearIcon className="w-4 h-4" />
                                     </button>
+                                ) : (
+                                    <kbd className="tb-ribbon__kbd" aria-hidden="true">/</kbd>
                                 )}
                             </div>
 
-                            <div className="team-builder-type-grid team-builder-type-grid--compact" role="group" aria-label={t('builder.typeFocusAria')}>
-                                {Object.keys(typeColors).map((type) => (
+                            {(regulations.length > 0 || smogonTiers.length > 0) && (
+                                <button
+                                    type="button"
+                                    onClick={() => setPickerModalMode('meta')}
+                                    className={`tb-ribbon__pill ${isTierFilterActive ? 'is-active' : ''}`}
+                                    aria-haspopup="dialog"
+                                    title={t('builder.changeMeta')}
+                                >
+                                    {isPlaythrough
+                                        ? <MapIcon className="tb-ribbon__pill-icon" aria-hidden="true" />
+                                        : <Trophy className="tb-ribbon__pill-icon" aria-hidden="true" />}
+                                    <span className="tb-ribbon__pill-label">
+                                        {formatLabel || (isPlaythrough ? t('builder.playthroughTitle') : t('builder.pickerTabMeta'))}
+                                    </span>
+                                    <ChevronDown className="tb-ribbon__pill-chev" aria-hidden="true" />
+                                </button>
+                            )}
+
+                            {games.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setPickerModalMode('games')}
+                                    className={`tb-ribbon__pill ${isGameFilterActive ? 'is-active' : ''}`}
+                                    aria-haspopup="dialog"
+                                    title={t('builder.changeGame')}
+                                >
+                                    <Gamepad2 className="tb-ribbon__pill-icon" aria-hidden="true" />
+                                    <span className="tb-ribbon__pill-label">
+                                        {selectedGameObj ? selectedGameObj.label : t('builder.allGames')}
+                                    </span>
+                                    <ChevronDown className="tb-ribbon__pill-chev" aria-hidden="true" />
+                                </button>
+                            )}
+
+                            <button
+                                ref={typesTriggerRef}
+                                type="button"
+                                onClick={() => setIsTypesPopoverOpen((open) => !open)}
+                                className={`tb-ribbon__pill ${isTypesPopoverOpen ? 'is-open' : ''} ${popoverActiveCount > 0 ? 'is-active' : ''}`}
+                                aria-haspopup="dialog"
+                                aria-expanded={isTypesPopoverOpen}
+                                title={`${t('markedUi.builder.pickerTypesBtn')} (F)`}
+                            >
+                                <SlidersHorizontal className="tb-ribbon__pill-icon" aria-hidden="true" />
+                                <span className="tb-ribbon__pill-label">{t('markedUi.builder.pickerTypesBtn')}</span>
+                                {popoverActiveCount > 0 ? (
+                                    <span className="tb-ribbon__live-badge" aria-label={t('pokedex.selectedTypes', { count: popoverActiveCount })}>
+                                        {popoverActiveCount}
+                                    </span>
+                                ) : (
+                                    <kbd className="tb-ribbon__kbd-inline" aria-hidden="true">F</kbd>
+                                )}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => setIsRecentOpen(true)}
+                                className="tb-ribbon__pill"
+                                aria-haspopup="dialog"
+                                aria-label={t('builder.recentOpen', { count: recentTeams.length })}
+                                title={t('builder.recentTeams')}
+                            >
+                                <Clock className="tb-ribbon__pill-icon" aria-hidden="true" />
+                                <span className="tb-ribbon__pill-label">{t('markedUi.builder.pickerRecentBtn')}</span>
+                                {recentTeams.length > 0 && (
+                                    <span className="count-badge">{recentTeams.length}</span>
+                                )}
+                            </button>
+
+                            <span
+                                className="team-builder-panel__meta team-builder-panel__meta--compact tb-ribbon__total shrink-0"
+                                title={t('builder.resultCount', { count: totalCount })}
+                            >
+                                {totalCount}
+                            </span>
+                        </div>
+
+                        <AnchoredPopover
+                            isOpen={isTypesPopoverOpen}
+                            anchorRef={typesTriggerRef}
+                            popoverRef={typesPopoverRef}
+                            role="dialog"
+                            ariaLabel={t('builder.typeFocusAria')}
+                            offset={8}
+                            className="menu-surface tb-types-popover"
+                        >
+                            <div className="tb-types-popover__head">
+                                <TypeMatchToggle value={typeMatchMode} onChange={setTypeMatchMode} />
+                                {selectedTypeCount > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            Array.from(selectedTypes).forEach((type) => handleTypeSelection(type));
+                                        }}
+                                        className="btn btn-ghost btn-sm tb-types-popover__clear"
+                                    >
+                                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                                        <span>{t('common.clear')}</span>
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="tb-types-popover__grid" role="group" aria-label={t('builder.typeFocusAria')}>
+                                {Object.keys(typeColors).map((type) => {
+                                    const active = selectedTypes.has(type);
+                                    const label = t(`types.${type}`, { defaultValue: type });
+                                    return (
+                                        <button
+                                            key={type}
+                                            type="button"
+                                            onClick={() => handleTypeSelection(type)}
+                                            className={`team-builder-type-button team-builder-type-button--compact ${active ? 'is-active' : ''}`}
+                                            title={label}
+                                            aria-label={label}
+                                            aria-pressed={active}
+                                        >
+                                            <img src={typeIcons[type]} alt="" className="w-full h-full object-contain" />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="tb-types-popover__foot">
+                                <select
+                                    value={selectedGeneration}
+                                    onChange={(e) => setSelectedGeneration(e.target.value)}
+                                    className="team-builder-field team-builder-field--compact team-builder-select tb-types-popover__select"
+                                    aria-label={t('pokedex.genFilterLabel')}
+                                >
+                                    <option value="all">{t('pokedex.allGens')}</option>
+                                    {generations.map((generation) => (
+                                        <option key={generation} value={generation} className="capitalize">
+                                            {generation.replace('-', ' ')}
+                                        </option>
+                                    ))}
+                                </select>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowOnlyFavorites(!showOnlyFavorites)}
+                                    className={`team-builder-toggle team-builder-toggle--compact tb-types-popover__fav ${showOnlyFavorites ? 'is-active' : ''}`}
+                                    aria-pressed={showOnlyFavorites}
+                                >
+                                    <StarIcon className="w-4 h-4" isFavorite={showOnlyFavorites} color="currentColor" />
+                                    <span>{t('pokedex.favoritesOnly')}</span>
+                                </button>
+                            </div>
+                        </AnchoredPopover>
+
+                        {(popoverActiveCount > 0 || isGameFilterActive) && (
+                            <div className="tb-active-filters" role="region" aria-label={t('builder.filters')}>
+                                {Array.from(selectedTypes).map((type) => (
                                     <button
                                         key={type}
                                         type="button"
                                         onClick={() => handleTypeSelection(type)}
-                                        className={`team-builder-type-button team-builder-type-button--compact ${selectedTypes.has(type) ? 'is-active' : ''}`}
-                                        title={type}
-                                        aria-pressed={selectedTypes.has(type)}
+                                        className="tb-filter-chip tb-filter-chip--type"
+                                        style={{ '--type-chip': typeColors[type] || 'var(--color-primary)' }}
+                                        aria-label={`${t('common.remove')} ${t(`types.${type}`, { defaultValue: type })}`}
                                     >
-                                        <img src={typeIcons[type]} alt={type} className="w-full h-full object-contain" />
+                                        {typeIcons[type] && <img src={typeIcons[type]} alt="" className="tb-filter-chip__icon" aria-hidden="true" />}
+                                        <span>{t(`types.${type}`, { defaultValue: type })}</span>
+                                        <X className="tb-filter-chip__x" aria-hidden="true" />
                                     </button>
                                 ))}
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() => setFiltersExpanded((v) => !v)}
-                                className={`team-builder-filter-toggle ${filtersExpanded ? 'is-open' : ''}`}
-                                aria-expanded={filtersExpanded}
-                                aria-label={filtersExpanded ? t('builder.fewerFilters') : t('builder.moreFilters')}
-                                title={filtersExpanded ? t('builder.fewerFilters') : t('builder.moreFilters')}
-                            >
-                                <ChevronDown className="team-builder-filter-toggle__chevron w-4 h-4" />
-                                {!filtersExpanded && hasActiveFilters && <span className="team-builder-filter-toggle__dot" aria-hidden="true" />}
-                            </button>
-                        </div>
-
-                        {filtersExpanded && (
-                            <div className="team-builder-unified-toolbar mt-3">
-                                <TypeMatchToggle value={typeMatchMode} onChange={setTypeMatchMode} />
-                                <span className="team-builder-picker-summary">{selectedTypeCount === 0 ? t('pokedex.allTypes') : t('pokedex.selectedTypes', { count: selectedTypeCount })}</span>
-
-                                <div className="team-builder-select-wrap">
-                                    <select
-                                        value={selectedGeneration}
-                                        onChange={(e) => setSelectedGeneration(e.target.value)}
-                                        className="team-builder-field team-builder-field--compact team-builder-select"
-                                        aria-label={t('pokedex.genFilterLabel')}
+                                {showOnlyFavorites && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowOnlyFavorites(false)}
+                                        className="tb-filter-chip tb-filter-chip--fav"
                                     >
-                                        <option value="all">{t('pokedex.allGens')}</option>
-                                        {generations.map((generation) => (
-                                            <option key={generation} value={generation} className="capitalize">
-                                                {generation.replace('-', ' ')}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                {games.length > 0 && setSelectedGame && (
-                                    <GameFilterChip
-                                        games={games}
-                                        selectedGame={selectedGame}
-                                        onOpen={() => setIsGamePickerOpen(true)}
-                                    />
+                                        <StarIcon className="w-3 h-3" isFavorite color="currentColor" />
+                                        <span>{t('pokedex.favoritesOnly')}</span>
+                                        <X className="tb-filter-chip__x" aria-hidden="true" />
+                                    </button>
                                 )}
-
-                                <button
-                                    type="button"
-                                    onClick={() => setShowOnlyFavorites(!showOnlyFavorites)}
-                                    className={`team-builder-toggle team-builder-toggle--compact ${showOnlyFavorites ? 'is-active' : ''}`}
-                                    aria-pressed={showOnlyFavorites}
-                                >
-                                    <StarIcon className="w-4 h-4" isFavorite={showOnlyFavorites} color="currentColor" />
-                                    <span>{showOnlyFavorites ? t('pokedex.favoritesOnly') : t('common.all')}</span>
-                                </button>
+                                {selectedGeneration && selectedGeneration !== 'all' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedGeneration('all')}
+                                        className="tb-filter-chip"
+                                    >
+                                        <span className="capitalize">{selectedGeneration.replace('-', ' ')}</span>
+                                        <X className="tb-filter-chip__x" aria-hidden="true" />
+                                    </button>
+                                )}
+                                {isGameFilterActive && selectedGameObj && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedGame?.('all')}
+                                        className="tb-filter-chip"
+                                    >
+                                        <span>{selectedGameObj.label}</span>
+                                        <X className="tb-filter-chip__x" aria-hidden="true" />
+                                    </button>
+                                )}
+                                {(popoverActiveCount + (isGameFilterActive ? 1 : 0)) > 1 && (
+                                    <button
+                                        type="button"
+                                        onClick={handleClearAllPickerFilters}
+                                        className="tb-filter-chip__clear-all"
+                                    >
+                                        {t('common.clear')}
+                                    </button>
+                                )}
                             </div>
                         )}
 
@@ -1173,7 +1489,7 @@ export function TeamBuilderView({
                             saying why) and the composer's Save/Export lead. */}
                         {isTeamFull && <p className="tb-full-note mt-3">{t('builder.teamFullNote')}</p>}
 
-                        <div className={`team-builder-results mt-4 ${isTeamFull ? 'is-team-full' : ''}`}>
+                        <div className={`team-builder-results mt-3 ${isTeamFull ? 'is-team-full' : ''}`}>
                             {isGridLoading ? (
                                 <div className="team-builder-spinner-wrap">
                                     <Loader />
@@ -1220,6 +1536,30 @@ export function TeamBuilderView({
                                                         usage={isRanked && !isPlaythrough ? metaById?.[pokemon.id]?.usage : undefined}
                                                     />
                                                 ))}
+                                                {suggestionHeading && remainingSuggestionsCount > 0 && (
+                                                    <div className="tb-suggestions-more">
+                                                        <button
+                                                            type="button"
+                                                            onClick={handleLoadMoreSuggestions}
+                                                            className="btn btn-secondary btn-sm tb-suggestions-more__btn"
+                                                            aria-label={language === 'pt'
+                                                                ? `Mostrar mais ${nextSuggestionsBatch} sugestões competitivas (${remainingSuggestionsCount} restantes)`
+                                                                : `Show ${nextSuggestionsBatch} more competitive suggestions (${remainingSuggestionsCount} left)`}
+                                                        >
+                                                            <Plus aria-hidden="true" />
+                                                            <span>
+                                                                {language === 'pt'
+                                                                    ? `+${nextSuggestionsBatch} sugestões competitivas`
+                                                                    : `+${nextSuggestionsBatch} competitive suggestions`}
+                                                            </span>
+                                                            <span className="count-badge tb-suggestions-more__count">
+                                                                {language === 'pt'
+                                                                    ? `${remainingSuggestionsCount} restantes`
+                                                                    : `${remainingSuggestionsCount} left`}
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                )}
                                                 {suggestionHeading && <h4 className="pokedex-section-title pokedex-section-title--national">{t('builder.allPokemonHeading')}</h4>}
                                                 {grid.visibleList.map((pokemon, index) => (
                                                     <PokemonCard
@@ -1320,8 +1660,9 @@ export function TeamBuilderView({
             )}
 
             <GamePickerModal
-                isOpen={isGamePickerOpen}
-                onClose={() => setIsGamePickerOpen(false)}
+                isOpen={Boolean(pickerModalMode)}
+                mode={pickerModalMode || 'games'}
+                onClose={() => setPickerModalMode(null)}
                 games={games}
                 selectedGame={selectedGame}
                 onSelectGame={setSelectedGame}

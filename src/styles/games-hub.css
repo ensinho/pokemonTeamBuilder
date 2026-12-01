@@ -13,12 +13,19 @@
 .games-page__main {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-5);
     min-width: 0;
 }
 
 .games-page__rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
     min-width: 0;
+}
+
+.games-page__rail > .section + .section {
+    margin-top: 0;
 }
 
 @media (min-width: 1024px) {
@@ -65,8 +72,46 @@
     letter-spacing: -0.02em;
 }
 
+/* The day's 4-segment progress track: gold = done, live pink = next up, raised = open. */
+.games-day__progress {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-1_5);
+    width: 100%;
+    max-width: 18rem;
+    margin-top: var(--space-2);
+}
+
+.games-day__seg {
+    display: block;
+    height: 0.3125rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-raised);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-fg) 10%, transparent);
+    transition: background-color var(--duration-fast) var(--ease-smooth);
+}
+
+.games-day__seg.is-done {
+    background: var(--brand-gold);
+    box-shadow: none;
+}
+
+.games-day__seg.is-next {
+    background: var(--brand-live);
+    box-shadow: none;
+}
+
 /* The day's receipt (2026-11-17): its own size, under the line it belongs to. */
-.games-day__receipt { align-self: flex-start; margin-top: var(--space-2); }
+.games-day__receipt {
+    align-self: flex-start;
+    margin-top: var(--space-2);
+}
+
+.games-day__receipt-count {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+}
 
 .games-day__clock {
     display: flex;
@@ -104,6 +149,7 @@
 
 .games-day__belt {
     display: flex;
+    align-items: flex-end;
     gap: var(--space-4);
     margin: 0;
     padding: 0;
@@ -161,6 +207,45 @@
     color: var(--color-fg);
 }
 
+.belt-ball__mime-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1_5);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.belt-ball__mime-btn:focus-visible {
+    outline: none;
+}
+
+.belt-ball__mime-btn:focus-visible .belt-ball__mime-ring {
+    box-shadow: var(--ring-primary);
+}
+
+.belt-ball__mime-ring {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--tone, var(--color-primary)) 16%, var(--color-surface));
+    transition: background-color var(--duration-fast) var(--ease-smooth), box-shadow var(--duration-fast) var(--ease-smooth);
+}
+
+.belt-ball--mime.is-caught .belt-ball__mime-ring,
+.belt-ball--mime.is-active .belt-ball__mime-ring {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--tone, var(--color-primary)) 65%, var(--color-fg));
+    background: color-mix(in srgb, var(--tone, var(--color-primary)) 26%, var(--color-surface));
+}
+
 /* ── The four games ── */
 
 .games-grid {
@@ -179,8 +264,10 @@
 .daygame {
     display: grid;
     grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-3);
     flex: 1;
     min-width: 0;
+    padding: var(--space-2_5);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
@@ -193,7 +280,7 @@
     background: var(--color-surface-hover);
 }
 
-/* The band: one raised surface, the game's tone a pool under the platform. */
+/* Living Scene inset window (aligned with A Mímica, A Campina & Ovo surpresa). */
 .daygame__stage {
     position: relative;
     display: flex;
@@ -201,26 +288,36 @@
     justify-content: center;
     min-height: 7rem;
     padding-bottom: var(--space-2);
-    background:
-        radial-gradient(70% 90% at 50% 100%, color-mix(in srgb, var(--tone, transparent) 30%, transparent), transparent 74%),
-        var(--color-surface-raised);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
     overflow: hidden;
+    isolation: isolate;
+}
+
+.daygame__scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
 }
 
 .daygame__stage::before {
     content: '';
     position: absolute;
-    bottom: var(--space-2);
+    bottom: var(--space-1_5);
     left: 50%;
+    z-index: 1;
     width: 5.5rem;
-    height: 1rem;
+    height: 0.9rem;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--tone, var(--color-primary)) 48%, transparent);
+    background: color-mix(in srgb, var(--tone, var(--color-primary)) 45%, transparent);
     translate: -50% 0;
 }
 
 .daygame__art {
     position: relative;
+    z-index: 2;
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -245,16 +342,17 @@
     display: none;
 }
 
-/* "Quem é esse Pokémon?": not known yet — the shape, haloed in the game's tone. */
+/* "Quem é esse Pokémon?": crisp silhouette haloed so it reads over any pixel sky. */
 .daygame__sprite.is-unknown {
-    filter: brightness(0) drop-shadow(0 0 0.375rem color-mix(in srgb, var(--tone, var(--color-primary)) 60%, transparent));
-    opacity: 0.7;
+    filter: brightness(0) drop-shadow(0 0 0.375rem color-mix(in srgb, var(--mascot-white) 70%, transparent));
+    opacity: 0.88;
 }
 
 .daygame__mark {
     position: absolute;
     top: var(--space-2);
     left: var(--space-2);
+    z-index: 3;
     display: grid;
     place-items: center;
     width: 1.5rem;
@@ -276,7 +374,7 @@
     align-items: flex-start;
     gap: var(--space-1);
     min-width: 0;
-    padding: var(--space-3);
+    padding: var(--space-0_5) var(--space-1) var(--space-0_5) 0;
 }
 
 .daygame__kicker {
@@ -292,12 +390,55 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1_5);
+    color: var(--color-muted);
+    font-weight: var(--weight-medium);
+}
+
+.daygame__state.is-next {
     color: var(--brand-live-text);
     font-weight: var(--weight-semibold);
 }
 
+.daygame__state.is-open {
+    color: var(--color-muted);
+}
+
 .daygame__state.is-done {
-    color: var(--color-success);
+    color: var(--color-accent);
+    font-weight: var(--weight-semibold);
+}
+
+/* 3×3 pixel dot-matrix status glyph (9 tiny 3px dots). */
+.daygame__matrix {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 0.1875rem);
+    grid-template-rows: repeat(3, 0.1875rem);
+    gap: var(--space-0_5);
+    flex: none;
+}
+
+.daygame__matrix > i {
+    display: block;
+    width: 0.1875rem;
+    height: 0.1875rem;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--color-muted) 20%, transparent);
+}
+
+.daygame__matrix--next > i {
+    background: color-mix(in srgb, var(--brand-live) 22%, transparent);
+}
+
+.daygame__matrix--next > i.is-on {
+    background: var(--brand-live);
+}
+
+.daygame__matrix--open > i.is-on {
+    background: color-mix(in srgb, var(--color-muted) 75%, transparent);
+}
+
+.daygame__matrix--done > i.is-on {
+    background: var(--brand-gold);
 }
 
 .daygame__meta {
@@ -349,41 +490,55 @@
 @media (min-width: 768px) {
     .games-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-4);
+        gap: var(--space-3);
     }
 
-    /* Room for the art: the band on top, the party of three. */
+    /* Option 2 — Horizontal Compact cards aligned with solved A Mímica & Home. */
     .daygame {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
+        grid-template-columns: 8.75rem minmax(0, 1fr);
+        grid-template-rows: 1fr;
+        align-items: stretch;
+        gap: var(--space-3);
+        padding: var(--space-2_5);
     }
 
     .daygame__stage {
-        min-height: 8.5rem;
-        padding-bottom: var(--space-3);
+        min-height: 7.5rem;
+        height: 100%;
+        padding-bottom: var(--space-2);
     }
 
     .daygame__stage::before {
-        bottom: var(--space-3);
-        width: 9rem;
+        bottom: var(--space-1_5);
+        width: 5.75rem;
     }
 
     .daygame__sprite {
-        width: 5.5rem;
-        height: 5.5rem;
+        width: 4.5rem;
+        height: 4.5rem;
     }
 
     .daygame__sprite:nth-child(n + 3) {
-        display: block;
+        display: none;
     }
 
     .daygame__body {
-        gap: var(--space-1_5);
-        padding: var(--space-4);
+        gap: var(--space-1);
+        padding: var(--space-0_5) var(--space-1) var(--space-0_5) 0;
     }
 
     .daygame__line {
-        min-height: 2.8em;
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        min-height: 0;
+        font-size: var(--text-xs);
+    }
+
+    .daygame__line + .daygame__cta {
+        margin-top: auto;
     }
 }
 
@@ -484,11 +639,28 @@
 
 @media (max-width: 1023px) {
     .games-page__main {
-        gap: var(--space-5);
+        gap: var(--space-3_5);
+    }
+
+    .games-day {
+        gap: var(--space-2_5) var(--space-4);
     }
 
     .games-day__title {
-        font-size: var(--text-xl);
+        font-size: var(--text-lg);
+    }
+
+    .games-day__clock {
+        font-size: var(--text-xs);
+    }
+
+    .games-day__progress {
+        max-width: none;
+        margin-top: var(--space-1_5);
+    }
+
+    .games-day__receipt {
+        margin-top: var(--space-1);
     }
 
     /* Four cards, two thumb-scrolls: the detail beside the state steps
@@ -506,18 +678,35 @@
     }
 
     .daygame__stage {
-        min-height: 6.5rem;
+        min-height: 6rem;
     }
 
-    /* The belt spans the screen: four balls, evenly, under the words. */
+    /* The belt spans the screen: compact balls so the games below peek in. */
     .games-day__belt {
         justify-content: space-between;
         width: 100%;
-        gap: var(--space-2);
+        gap: var(--space-1_5);
     }
 
     .belt-ball {
         flex: 1;
+        min-width: 0;
+        gap: var(--space-1);
+    }
+
+    .belt-ball__ball {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .belt-ball__mime-ring {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .belt-ball__mime-ring .mascot {
+        width: 1.9rem;
+        height: 1.9rem;
     }
 
     /* The Mais sheet's tile: the icon over its name, three to a row. */

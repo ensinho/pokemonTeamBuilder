@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { Check, ChevronRight, CircleHelp, Crown, Layers, MessageCircle, Puzzle, ReceiptText, Rows3, ShieldHalf } from 'lucide-react';
 
@@ -24,6 +24,11 @@ import { CHAMPION_FACES } from '../../utils/championFaces';
 import { diaryTopicId, todayDiaryKey } from '../../utils/forumDiary';
 import { navHue } from '../../utils/navHue';
 import { useRoundStore } from '../../store/useRoundStore';
+import { MIME_SYNC_EVENT, dailyMimeFor, readMimeDayState } from '../../utils/dailyMime';
+import { Mascot } from '../Mascot';
+import { PixelScene } from '../mascot/PixelScene';
+import { MascotEggCard } from '../games/MascotEggCard';
+import { DailyMimeCard } from '../forum/DailyMimeCard';
 import '../../styles/games-hub.css';
 
 // "Hoje no Centro": the Home's own card (it polls the day's public counters).
@@ -52,6 +57,13 @@ const Meadow = lazy(() => import('../social/Meadow').then((m) => ({ default: m.M
  * storage): the page stores nothing and adds no read of its own.
  */
 
+const GAME_SCENES = {
+    challenge: { kind: 'night', seed: 17 },
+    pokepuzzle: { kind: 'dusk', seed: 31 },
+    quiz: { kind: 'morning', seed: 53 },
+    tierList: { kind: 'night', seed: 89 },
+};
+
 const ICONS = { challenge: Crown, pokepuzzle: Puzzle, quiz: CircleHelp, tierList: Rows3 };
 const PATHS = {
     challenge: '/challenge',
@@ -70,6 +82,24 @@ const useNow = () => {
 };
 
 const displayName = (name = '') => name.split('-').filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+
+const MATRIX_PATTERNS = {
+    next: [1, 0, 0, 1, 1, 1, 1, 0, 0],
+    open: [1, 1, 1, 1, 0, 1, 1, 1, 1],
+    done: [1, 1, 1, 1, 1, 1, 1, 1, 1],
+};
+
+/** 3×3 pixel dot-matrix status glyph for each daily game card. */
+function StatusMatrix({ state }) {
+    const pattern = MATRIX_PATTERNS[state] || MATRIX_PATTERNS.open;
+    return (
+        <span className={`daygame__matrix daygame__matrix--${state}`} aria-hidden="true">
+            {pattern.map((lit, idx) => (
+                <i key={idx} className={lit ? 'is-on' : undefined} />
+            ))}
+        </span>
+    );
+}
 
 /** A pixel sprite standing on the card's platform; `unknown` draws it as a silhouette. */
 function StageSprite({ id, unknown = false }) {
@@ -122,6 +152,30 @@ export function GamesView() {
     const puzzle = useDailyPuzzle(userId);
 
     const dayNumber = localDayNumber(now);
+    const dayKey = localDayKey(new Date(now));
+    const [searchParams, setSearchParams] = useSearchParams();
+    const activeView = searchParams.get('view') === 'mime' ? 'mime' : 'all';
+    const setView = (nextView) => {
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            if (nextView === 'mime') next.set('view', 'mime');
+            else next.delete('view');
+            return next;
+        }, { replace: true });
+    };
+
+    const { number: mimeNumber, entry: mimeEntry } = useMemo(() => dailyMimeFor(dayNumber), [dayNumber]);
+    const [mimeState, setMimeState] = useState(() => readMimeDayState(dayKey));
+    useEffect(() => {
+        const refresh = () => setMimeState(readMimeDayState(dayKey));
+        window.addEventListener(MIME_SYNC_EVENT, refresh);
+        window.addEventListener('storage', refresh);
+        return () => {
+            window.removeEventListener(MIME_SYNC_EVENT, refresh);
+            window.removeEventListener('storage', refresh);
+        };
+    }, [dayKey]);
+
     const quiz = useMemo(() => dailyQuizFor(dayNumber), [dayNumber]);
     const theme = useMemo(() => dailyTierTemplate(dayNumber), [dayNumber]);
     const tierBoards = useTierBoards();
@@ -248,16 +302,44 @@ export function GamesView() {
                                 : t('gamesHub.day.sub')}
                             <span className="games-day__reset">{t('gamesHub.day.resets', { time: clock })}</span>
                         </p>
-                        {tally.played > 0 && (
-                            <button
-                                type="button"
-                                className={`btn btn-sm games-day__receipt ${tally.complete ? 'btn-primary' : 'btn-ghost'}`}
-                                onClick={openDayReceipt}
-                            >
-                                <ReceiptText aria-hidden="true" />
-                                {t(tally.complete ? 'gamesHub.day.receiptFull' : 'gamesHub.day.receipt')}
-                            </button>
-                        )}
+                        <div
+                            className="games-day__progress"
+                            role="progressbar"
+                            aria-valuenow={tally.played}
+                            aria-valuemin={0}
+                            aria-valuemax={tally.total}
+                            aria-label={t('markedUi.games.dayProgressAria', { played: tally.played, total: tally.total })}
+                        >
+                            {DAILY_GAMES.map((game) => {
+                                const segDone = Boolean(done[game]);
+                                const segNext = !segDone && next?.game === game;
+                                return (
+                                    <span
+                                        key={game}
+                                        className={`games-day__seg ${segDone ? 'is-done' : segNext ? 'is-next' : ''}`}
+                                    />
+                                );
+                            })}
+                        </div>
+                        <button
+                            type="button"
+                            className={`btn btn-sm games-day__receipt ${tally.complete ? 'btn-primary' : tally.played > 0 ? 'btn-secondary' : 'btn-ghost'}`}
+                            onClick={openDayReceipt}
+                        >
+                            <ReceiptText aria-hidden="true" />
+                            <span>
+                                {tally.complete
+                                    ? t('gamesHub.day.receiptFull')
+                                    : tally.played > 0
+                                        ? t('gamesHub.day.receipt')
+                                        : t('island.receipt.label')}
+                            </span>
+                            {!tally.complete && (
+                                <span className="games-day__receipt-count">
+                                    ({tally.played}/{tally.total})
+                                </span>
+                            )}
+                        </button>
                     </div>
                     <ol className="games-day__belt" aria-label={t('nav.gamesDone', { n: tally.played, total: tally.total })}>
                         {DAILY_GAMES.map((game) => (
@@ -267,8 +349,32 @@ export function GamesView() {
                                 <span className="sr-only">{t(done[game] ? 'nav.playedToday' : 'nav.openToday')}</span>
                             </li>
                         ))}
+                        <li
+                            className={`belt-ball belt-ball--mime ${mimeState.solved ? 'is-caught' : ''} ${activeView === 'mime' ? 'is-active' : ''}`}
+                            style={{ '--tone': typeColors[mimeEntry.type] || 'var(--mascot-brand)' }}
+                        >
+                            <button
+                                type="button"
+                                className="belt-ball__mime-btn"
+                                onClick={() => setView(activeView === 'mime' ? 'all' : 'mime')}
+                                aria-pressed={activeView === 'mime'}
+                                title={t('mime.eyebrow', { n: mimeNumber })}
+                            >
+                                <span className="belt-ball__mime-ring" aria-hidden="true">
+                                    <Mascot
+                                        size="sm"
+                                        tone={mimeEntry.type}
+                                        mood={mimeState.solved ? 'radiante' : 'confiante'}
+                                        seasonal={false}
+                                    />
+                                </span>
+                                <span className="belt-ball__name">{t('mime.beltShort')}</span>
+                            </button>
+                        </li>
                     </ol>
                 </header>
+
+                <DailyMimeCard compact={activeView !== 'mime'} />
 
                 <ul className="games-grid">
                     {DAILY_GAMES.map((game) => {
@@ -286,14 +392,30 @@ export function GamesView() {
                                     onClick={(event) => { if (!(event.target instanceof Element && event.target.closest('button, a'))) open(); }}
                                 >
                                     <div className="daygame__stage" aria-hidden="true">
+                                        <PixelScene
+                                            kind={(GAME_SCENES[game] || GAME_SCENES.challenge).kind}
+                                            seed={(GAME_SCENES[game] || GAME_SCENES.challenge).seed}
+                                            className="daygame__scene"
+                                        />
                                         <span className="daygame__art">{card.art}</span>
                                         {isDone && <span className="daygame__mark"><Check /></span>}
                                     </div>
                                     <div className="daygame__body">
                                         <p className="daygame__kicker">
-                                            {isDone
-                                                ? <span className="daygame__state is-done">{t('nav.playedToday')}</span>
-                                                : <span className="daygame__state"><span className="live-dot" aria-hidden="true" />{t('nav.openToday')}</span>}
+                                            {(() => {
+                                                const stateKind = isDone ? 'done' : isNext ? 'next' : 'open';
+                                                const stateLabel = isDone
+                                                    ? t('markedUi.games.doneToday')
+                                                    : isNext
+                                                        ? t('markedUi.games.nextSuggested')
+                                                        : t('markedUi.games.availableToday');
+                                                return (
+                                                    <span className={`daygame__state is-${stateKind}`}>
+                                                        <StatusMatrix state={stateKind} />
+                                                        {stateLabel}
+                                                    </span>
+                                                );
+                                            })()}
                                             <span className="daygame__meta">{card.kicker}</span>
                                         </p>
                                         <h3 className="daygame__title"><Icon aria-hidden="true" />{card.title}</h3>
@@ -335,6 +457,7 @@ export function GamesView() {
             </div>
 
             <aside className="games-page__rail">
+                <MascotEggCard variant="rail" />
                 <Suspense fallback={null}>
                     <Meadow />
                 </Suspense>

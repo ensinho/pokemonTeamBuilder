@@ -31,18 +31,20 @@ import { readLocal, writeLocal, removeLocal } from '../utils/safeStorage';
 import { getPokemonFrontSpriteUrl } from '../utils/pokemonSprites';
 import { storedFormFields, withUniqueInstanceIds } from '../utils/teamSerialization';
 import { trainerSpriteUrl } from '../hooks/useTrainerSprites';
-import { MascotIcon } from './Mascot';
+import { BrandIntro } from './brand/BrandIntro';
 import { Loader } from './Loader';
 import { loadMascotEngine, warmMascotBot } from './mascot/useMascotEngine';
 import { useMascotReactions } from '../hooks/useMascotReactions';
-import { getStaticPokemonDetail } from '../services/pokemonDataCache';
-import { doc, getDoc } from 'firebase/firestore';
+import { resolvePokemonDetail } from '../services/pokemonDataCache';
 import { auth, db } from '../services/firebase';
 import { BREAKPOINTS } from '../constants/breakpoints';
 import { setNavigator, setPartnerPicker, setSignInPrompt } from '../utils/navigation';
 import { PAGE_MARKS } from '../utils/journeys';
 import { JourneyCoach } from './journeys/JourneyCoach';
-import { skipsBootSplash, splashHoldMs, splashProgress } from '../utils/bootSplash';
+import {
+    BRAND_INTRO_SEEN_KEY, SPLASH_REVEAL_MS, introMinVisibleMs, skipsBootSplash, splashHoldMs,
+} from '../utils/bootSplash';
+import { INTRO_FULL_MS } from '../utils/brandIntro';
 import { isReturningVisitor } from '../utils/landing';
 import { usePokedex } from '../hooks/usePokedex';
 import { usePWAInstall } from '../hooks/usePWAInstall';
@@ -57,12 +59,14 @@ import { ariaKeyShortcuts, formatShortcut, matchesShortcut } from '../utils/sear
 // even though the lazy() loaders below are their only real users.
 import { ConfirmHost } from './modals/ConfirmHost';
 import { SessionTransition } from './SessionTransition';
+import { MomentLayer } from './moments/MomentLayer';
+import { LEFT_SESSION_KEY } from '../utils/sessionWipe';
 import { GuestAccountCard } from './GuestAccountCard';
 import { SyncPromptModal } from './modals/SyncPromptModal';
 import { VersionUpdateModal } from './modals/VersionUpdateModal';
 
 import {
-    GithubIcon, LinkedinIcon, SocialIcon, CollapseLeftIcon, CollapseRightIcon,
+    YoutubeIcon, LinkedinIcon, SocialIcon, CollapseLeftIcon, CollapseRightIcon,
     DownloadIcon, MenuIcon, PokeballIcon, StarsIcon, SwordsIcon,
     HomeIcon, AccountIcon, ChartColumnIcon,
     MapPinIcon, MessageIcon,
@@ -84,10 +88,13 @@ import { CozyHomeView } from './views/CozyHomeView';
 import { HomeEntry } from './views/HomeEntry';
 import { useLandingStore } from '../store/useLandingStore';
 import { useOnboardingStore } from '../store/useOnboardingStore';
+import { useJourneyCoachStore } from '../store/useJourneyCoachStore';
 import { useTrainerCardStore } from '../store/useTrainerCardStore';
 import { useAbilityDialogStore } from '../store/useAbilityDialogStore';
 import { useInboxStore } from '../store/useInboxStore';
 import { useRoundStore, startRoundKeeper } from '../store/useRoundStore';
+import { useFeedbackPulseStore } from '../store/useFeedbackPulseStore';
+import { readFeedbackPulse, shouldShowFeedbackPulse } from '../utils/feedbackPulse';
 import { useQuickLookStore } from '../store/useQuickLookStore';
 import { PokegearButton } from './pokegear/PokegearButton';
 import { needsTrainerProfile, personaDockSlot, sortNavGroups } from '../utils/trainerProfile';
@@ -149,6 +156,7 @@ const FirstJourney = lazy(() => import('./onboarding/FirstJourney').then((m) => 
 const PokegearDialog = lazy(() => import('./pokegear/PokegearDialog').then((m) => ({ default: m.PokegearDialog })));
 // "Fantasminha de plantão" (2026-11-17): the mascot's receipt and the island, off the boot path.
 const RoundReceiptDialog = lazy(() => import('./mascot/RoundReceiptDialog').then((m) => ({ default: m.RoundReceiptDialog })));
+const FeedbackPulseModal = lazy(() => import('./modals/FeedbackPulseModal').then((m) => ({ default: m.FeedbackPulseModal })));
 const LiveIsland = lazy(() => import('./LiveIsland').then((m) => ({ default: m.LiveIsland })));
 const TrainerCardDialog = lazy(() => import('./trainerCard/TrainerCardDialog').then((m) => ({ default: m.TrainerCardDialog })));
 const AbilityDialog = lazy(() => import('./AbilityDialog').then((m) => ({ default: m.AbilityDialog })));
@@ -176,7 +184,7 @@ const ROUTE_CHUNKS = {
     gyms: () => import('./views/GymsView'), generationQuiz: () => import('./views/QuizView'),
     tierList: () => import('./views/TierListView'),
     journeys: () => import('./views/JourneysView'),
-    friends: () => import('./views/FriendsView'), battles: () => import('./views/battle/BattleListView'),
+    friends: () => import('./views/FriendsView'), battles: () => import('./views/FriendsView'),
     profile: () => import('./views/ProfileView'), admin: () => import('./views/AdminDashboardView'),
 };
 const prefetchRoute = (key) => { ROUTE_CHUNKS[key]?.().catch(() => {}); };
@@ -211,7 +219,6 @@ const GamesView = lazy(() => loadGamesView().then((m) => ({ default: m.GamesView
 const PokedexView = lazy(() => loadPokedexView().then((m) => ({ default: m.PokedexView })));
 const ProfileView = lazy(() => import('./views/ProfileView').then((m) => ({ default: m.ProfileView })));
 const FriendsView = lazy(() => import('./views/FriendsView').then((m) => ({ default: m.FriendsView })));
-const BattleListView = lazy(() => import('./views/battle/BattleListView').then((m) => ({ default: m.BattleListView })));
 const BattleDetailView = lazy(() => import('./views/battle/BattleDetailView').then((m) => ({ default: m.BattleDetailView })));
 const TeamBuilderView = lazy(() => loadTeamBuilderView().then((m) => ({ default: m.TeamBuilderView })));
 const FeedView = lazy(() => import('./views/FeedView').then((m) => ({ default: m.FeedView })));
@@ -484,10 +491,12 @@ export default function AppLayout() {
     // orders the rail's sections and picks the dock's fourth tab.
     const trainerProfile = useAuthStore((s) => s.trainerProfile);
     const isOnboardingOpen = useOnboardingStore((s) => s.isOpen);
+    const hasJourneyCoach = useJourneyCoachStore((s) => Boolean(s.missionId));
     const isTrainerCardOpen = useTrainerCardStore((s) => Boolean(s.profile));
     const isAbilityDialogOpen = useAbilityDialogStore((s) => Boolean(s.name));
     const isPokegearOpen = useInboxStore((s) => s.isOpen);
     const isReceiptOpen = useRoundStore((s) => Boolean(s.open));
+    const isFeedbackPulseOpen = useFeedbackPulseStore((s) => s.isOpen);
     const isQuickLookOpen = useQuickLookStore((s) => s.stack.length > 0);
     const isTeamCompareOpen = useTeamCompareStore((s) => s.isOpen);
     const { generations, items, natures, games } = useReferenceStore(useShallow((s) => ({
@@ -695,6 +704,54 @@ export default function AppLayout() {
         useOnboardingStore.getState().open('auto');
     }, [isAuthReady, currentPage, isLandingOpen, showPatchNotes, isOnboardingOpen]);
 
+    // Once-per-user Mascot Feedback Pulse (2026-11-19): waits until auth +
+    // Firestore preferences have reconciled (so an account holder who answered
+    // or skipped on another device never sees it twice), never interrupts
+    // onboarding, patch notes, landing, receipt, or an active battle/challenge.
+    const feedbackPulseOffered = useRef(false);
+    useEffect(() => {
+        if (feedbackPulseOffered.current || !isAuthReady || !isAuthReconciled) return undefined;
+        const profile = useAuthStore.getState().trainerProfile;
+        const justOnboarded = Boolean(profile?.answeredAt) && (Date.now() - profile.answeredAt) < 10 * 60 * 1000;
+        if (
+            isLandingOpen
+            || showPatchNotes
+            || isOnboardingOpen
+            || hasJourneyCoach
+            || justOnboarded
+            || isReceiptOpen
+            || isFeedbackPulseOpen
+            || isCrawler()
+            || currentPage === 'challenge'
+            || currentPage === 'admin'
+            || location.pathname.startsWith('/battles/')
+        ) {
+            return undefined;
+        }
+        if (needsTrainerProfile(profile) && currentPage === 'home') {
+            return undefined;
+        }
+        if (!shouldShowFeedbackPulse(readFeedbackPulse())) return undefined;
+        const timer = window.setTimeout(() => {
+            if (feedbackPulseOffered.current) return;
+            if (!shouldShowFeedbackPulse(readFeedbackPulse())) return;
+            feedbackPulseOffered.current = true;
+            useFeedbackPulseStore.getState().open('auto');
+        }, 2200);
+        return () => window.clearTimeout(timer);
+    }, [
+        isAuthReady,
+        isAuthReconciled,
+        isLandingOpen,
+        showPatchNotes,
+        isOnboardingOpen,
+        hasJourneyCoach,
+        isReceiptOpen,
+        isFeedbackPulseOpen,
+        currentPage,
+        location.pathname,
+    ]);
+
     // The dock's icons play their motion when their tab becomes the current one
     // (utils/glyphMotion.js) — from the first navigation on, never on load.
     const [isDockLive, setIsDockLive] = useState(false);
@@ -729,11 +786,20 @@ export default function AppLayout() {
 
     // Auth Splash Loader
     // A first visit on Home goes straight to the landing (skipsBootSplash).
-    const [showInitialAuthSplash, setShowInitialAuthSplash] = useState(() => !skipsBootSplash({
+    // A session just left (leaveSession reloaded into Home): the page before
+    // this one ended on the brand intro's night, so the splash starts on it, at
+    // rest, and leaves through the ghost as soon as the app is ready.
+    const [arrival] = useState(() => {
+        try { return Boolean(window.sessionStorage.getItem(LEFT_SESSION_KEY)); } catch { return false; }
+    });
+    const [showInitialAuthSplash, setShowInitialAuthSplash] = useState(() => arrival || !skipsBootSplash({
         appPath: location.pathname,
         isReturning: isReturningVisitor(readLocalStorage()),
     }));
-    const [authSplashProgress, setAuthSplashProgress] = useState(0);
+    // The brand intro's exit plays over the app once the splash is dismissed
+    // (components/brand/BrandIntro.jsx); the first intro on a device plays whole.
+    const [splashLeaving, setSplashLeaving] = useState(false);
+    const [introSeenBefore] = useState(() => readLocal(BRAND_INTRO_SEEN_KEY) === '1');
     const [authSplashMessage, setAuthSplashMessage] = useState(() => t('splash.msg1'));
     const initialBootTimeRef = useRef(Date.now());
 
@@ -808,25 +874,23 @@ export default function AppLayout() {
     // mid-request and then visibly re-render into the reconciled user.
     useEffect(() => {
         if (!canLeaveSplash || !showInitialAuthSplash) return;
+        const elapsedMs = Date.now() - initialBootTimeRef.current;
         const remainingMs = splashHoldMs({
             isMobile,
-            elapsedMs: Date.now() - initialBootTimeRef.current,
+            // An arrival is on screen from the first paint, and its only job is to leave.
+            elapsedMs: arrival ? Math.max(elapsedMs, SPLASH_REVEAL_MS) : elapsedMs,
             isBootSettled,
+            minVisibleMs: arrival ? 0 : introMinVisibleMs(introSeenBefore),
         });
         const timer = setTimeout(() => {
+            if (Date.now() - initialBootTimeRef.current >= SPLASH_REVEAL_MS + INTRO_FULL_MS) {
+                writeLocal(BRAND_INTRO_SEEN_KEY, '1');
+            }
+            setSplashLeaving(true);
             setShowInitialAuthSplash(false);
         }, remainingMs);
         return () => clearTimeout(timer);
-    }, [canLeaveSplash, showInitialAuthSplash, isMobile, isBootSettled]);
-
-    // Keep the bar honest about the wait: on mobile it creeps to 90% over the
-    // floor and only closes the last 10% once boot has actually settled.
-    const splashBar = splashProgress({ isMobile, isBootSettled });
-    useEffect(() => {
-        if (!showInitialAuthSplash) return;
-        const timer = setTimeout(() => setAuthSplashProgress(splashBar.width), 30);
-        return () => clearTimeout(timer);
-    }, [showInitialAuthSplash, splashBar.width]);
+    }, [canLeaveSplash, showInitialAuthSplash, isMobile, isBootSettled, introSeenBefore, arrival]);
 
     useEffect(() => {
         if (!showInitialAuthSplash) return;
@@ -1084,10 +1148,9 @@ export default function AppLayout() {
                     // The trainer's own ranking (2026-11-15): the one game here you make.
                     { key: 'tierList', label: t('nav.tierList'), path: '/tier-list', icon: <Rows3 className="w-5 h-5 shrink-0" /> },
                     { key: 'generationQuiz', label: t('nav.quiz'), path: '/quiz', icon: <CircleHelp className="w-5 h-5 shrink-0" /> },
-                    // Battles and friends: one entry, its badge the sum of both
-                    // (a battle on your turn, a request waiting) — 2026-11-10;
-                    // the Community section it was alone in is gone.
-                    { key: 'community', label: t('nav.community'), path: '/battles', icon: <ShieldHalf className="w-5 h-5 shrink-0" />, members: hubMembers('community'), prefetchKey: 'battles', badge: battlesAwaitingMe + pendingFriendRequests },
+                    // Friends & battles: unified in FriendsView (Friends-first; Battles is a tab),
+                    // badge sums battles awaiting your turn + pending friend requests.
+                    { key: 'community', label: t('nav.community'), path: '/friends', icon: <ShieldHalf className="w-5 h-5 shrink-0" />, members: ['friends', 'battles'], prefetchKey: 'friends', badge: battlesAwaitingMe + pendingFriendRequests },
                 ]
             },
             {
@@ -1293,27 +1356,18 @@ export default function AppLayout() {
             .slice(0, 3);
     }, [savedTeams]);
 
-    // Fetch details helper (caches detail docs)
+    // Fetch details helper (caches resolved detail docs — Firestore, static,
+    // live PokéAPI, index fallback & base-species inheritance for Mega/Gmax forms).
     const fetchPokemonDetails = useCallback(async (pokemonId) => {
         if (pokemonDetailsCache[pokemonId]) {
             return pokemonDetailsCache[pokemonId];
         }
 
         try {
-            const staticDetail = await getStaticPokemonDetail(pokemonId);
-            if (staticDetail) {
-                setPokemonDetailsCache(prev => ({ ...prev, [pokemonId]: staticDetail }));
-                return staticDetail;
-            }
-
-            if (!db) return null;
-
-            const docRef = doc(db, 'artifacts/pokemonTeamBuilder/pokemons', String(pokemonId));
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-                const pokemonData = docSnap.data();
-                setPokemonDetailsCache(prev => ({ ...prev, [pokemonId]: pokemonData }));
-                return pokemonData;
+            const detail = await resolvePokemonDetail(pokemonId);
+            if (detail) {
+                setPokemonDetailsCache(prev => ({ ...prev, [pokemonId]: detail }));
+                return detail;
             }
             return null;
         } catch (error) {
@@ -1348,7 +1402,47 @@ export default function AppLayout() {
 
         try {
             const stored = Array.isArray(team.pokemons) ? team.pokemons.filter(Boolean) : [];
-            const details = await Promise.all(stored.map((p) => fetchPokemonDetails(p.id).catch(() => null)));
+            const details = await Promise.all(stored.map(async (p) => {
+                const resolved = await fetchPokemonDetails(p.id).catch(() => null);
+                if (resolved) return resolved;
+                // Secondary fallback: if a saved form carries a baseId (e.g. a brand-new
+                // Mega/Dynamax form offline or unlisted on PokéAPI), resolve its base
+                // species and preserve the saved member's id/name/types/sprite.
+                const baseId = Number(p.baseId || p.speciesId);
+                if (Number.isInteger(baseId) && baseId > 0 && baseId !== Number(p.id)) {
+                    const baseDetail = await fetchPokemonDetails(baseId).catch(() => null);
+                    if (baseDetail) {
+                        return {
+                            ...baseDetail,
+                            id: p.id,
+                            name: p.name || baseDetail.name,
+                            types: Array.isArray(p.types) && p.types.length ? p.types : baseDetail.types,
+                            sprite: p.sprite || baseDetail.sprite,
+                            shinySprite: p.shinySprite || baseDetail.shinySprite,
+                            animatedSprite: p.animatedSprite || baseDetail.animatedSprite,
+                        };
+                    }
+                }
+                // Last-resort synthesis from the saved record itself when it already
+                // has identity + types so a saved team never becomes unopenable.
+                if (p.id && (p.name || (Array.isArray(p.types) && p.types.length))) {
+                    const savedMoves = Array.isArray(p.customization?.moves)
+                        ? p.customization.moves.filter(Boolean).map((m) => (typeof m === 'string' ? { name: m } : m))
+                        : [];
+                    return {
+                        id: p.id,
+                        name: p.name || `pokemon-${p.id}`,
+                        types: Array.isArray(p.types) ? p.types : [],
+                        abilities: p.customization?.ability ? [{ name: p.customization.ability }] : [],
+                        moves: savedMoves,
+                        stats: Array.isArray(p.stats) ? p.stats : [],
+                        sprite: p.sprite || getPokemonFrontSpriteUrl(p.id),
+                        shinySprite: p.shinySprite || getPokemonFrontSpriteUrl(p.id, { shiny: true }),
+                        animatedSprite: p.animatedSprite || getPokemonFrontSpriteUrl(p.id),
+                    };
+                }
+                return null;
+            }));
 
             if (details.some((detail) => !detail)) {
                 showToast(t('layout.teamLoadFailed', { name: team.name }), 'error', {
@@ -1448,39 +1542,30 @@ export default function AppLayout() {
         setEditingTeamMember(pokemon);
     }, [setEditingTeamMember]);
 
-    // Splash renderer
-    if (showInitialAuthSplash) {
-        return (
-            <div className="boot-screen" style={{ backgroundColor: colors.background }}>
-                {/* The brand moment (2026-11-09, the references' splash —
-                    .claude/skills/app-screens): the Volt ground, the icon's
-                    ghost huge and cropped at two corners, the wordmark between
-                    them. It all fades in after 300 ms with the splash, so a
-                    warm start that settles sooner never flashes it. */}
-                <div className="boot-screen__ground" aria-hidden="true">
-                    <MascotIcon className="boot-screen__ghost boot-screen__ghost--top" />
-                    <MascotIcon className="boot-screen__ghost boot-screen__ghost--bottom" />
-                </div>
-                <div className="boot-splash">
-                    <p className="boot-splash__tagline">{t('splash.tagline')}</p>
-                    <BrandWordmark className="boot-splash__wordmark" />
-                    <div className="boot-splash__track" aria-hidden="true">
-                        <span
-                            className="boot-splash__fill"
-                            style={{
-                                width: `${authSplashProgress}%`,
-                                transitionDuration: `${splashBar.durationMs}ms`,
-                            }}
-                        />
-                    </div>
-                    <p className="boot-splash__message">{authSplashMessage}</p>
-                </div>
-            </div>
-        );
-    }
+    // The splash is the brand intro (2026-11-22, docs/modules/brand_intro.md):
+    // it plays while boot settles, then leaves through the mascot's silhouette
+    // over the app, which mounts underneath. Both are keyed children of one
+    // fragment so the intro keeps running across that switch.
+    const introNode = (showInitialAuthSplash || splashLeaving) ? (
+        <BrandIntro
+            key="brand-intro"
+            variant="splash"
+            delay={arrival ? 0 : SPLASH_REVEAL_MS}
+            arrival={arrival}
+            leaving={!showInitialAuthSplash}
+            onLeft={() => setSplashLeaving(false)}
+            tagline={t('splash.intro')}
+            message={showInitialAuthSplash ? authSplashMessage : null}
+            page={colors.background}
+        />
+    ) : null;
+
+    if (showInitialAuthSplash) return <>{introNode}</>;
 
     return (
-        <div className="min-h-screen font-sans" style={{ backgroundColor: colors.background, color: colors.text }}>
+        <>
+        {introNode}
+        <div key="app" className="min-h-screen font-sans" style={{ backgroundColor: colors.background, color: colors.text }}>
             {/* Modal Components — most are lazy chunks, each behind its own
                 boundary so one loading never blanks another that is open. */}
             {editingTeamMember && (
@@ -1639,10 +1724,17 @@ export default function AppLayout() {
                     <FirstJourney />
                 </Suspense>
             )}
+            {isFeedbackPulseOpen && (
+                <Suspense fallback={null}>
+                    <FeedbackPulseModal currentPage={currentPage} />
+                </Suspense>
+            )}
 
             {/* Answers confirmAction() from anywhere in the app. */}
             <ConfirmHost />
             <SessionTransition />
+            {/* The living moments: a level up, a full day (components/moments/). */}
+            <MomentLayer />
 
             <ToastStack />
 
@@ -2226,7 +2318,7 @@ export default function AppLayout() {
                                         />
                                     } />
                                     <Route path="/friends" element={<FriendsView />} />
-                                    <Route path="/battles" element={<BattleListView />} />
+                                    <Route path="/battles" element={<FriendsView defaultTab="battles" />} />
                                     <Route path="/battles/:battleId" element={<BattleDetailView />} />
                                     <Route path="/profile" element={
                                         <ProfileView
@@ -2323,7 +2415,7 @@ export default function AppLayout() {
                                     {/* Text size left the footer on 2026-10-06: it lives in
                                         Profile, which guests now reach from the rail
                                         ("Perfil e preferências"), and in the account menu. */}
-                                    <a href="https://github.com/ensinho/pokemonTeamBuilder" target="_blank" rel="noopener noreferrer" className="app-shell__footer-link"><GithubIcon /></a>
+                                    <a href="https://www.youtube.com/@PokemonBuilderApp" target="_blank" rel="noopener noreferrer" aria-label="PokemonBuilder — YouTube" title="YouTube · @PokemonBuilderApp" className="app-shell__footer-link"><YoutubeIcon /></a>
                                     <a href="https://www.linkedin.com/in/enzoesmeraldo/" target="_blank" rel="noopener noreferrer" className="app-shell__footer-link"><LinkedinIcon /></a>
                                     {SOCIAL_LINKS.map(({ id, name, href }) => (
                                         <a key={id} href={href} target="_blank" rel="noopener noreferrer" aria-label={`PokemonBuilder — ${name}`} title={`${name} · ${SOCIAL_HANDLE}`} className="app-shell__footer-link"><SocialIcon id={id} /></a>
@@ -2489,5 +2581,6 @@ export default function AppLayout() {
                 )}
             </div>
         </div>
+        </>
     );
 }

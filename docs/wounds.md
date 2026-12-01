@@ -28,6 +28,13 @@ and the **files** touched. Severity tags: `bug` · `dispattern` · `perf` · `se
 - **Correct pattern:** keep regional forms and alternate forms selectable anywhere the Pokédex index is queried by type, and ensure share-link codecs accept form id ranges (`10001..19999`) alongside base dex ids.
 - **Files:** `src/components/views/TierListView.jsx`, `src/utils/tierList.js`, `src/utils/tierList.test.js`
 
+### 2026-11-23 — The Hall of Fame played under the battle's HUD `bug`
+- **Symptom:** after an official win the Hall of Fame showed the last turn's HP boxes (Garchomp / Chien-Pao) over the team, and the desktop HUD strip covered the bottom row and the plaque.
+- **Root cause:** the Champion moments (`.ds-hall`, `.ds-blackout`, `.ds-power-on/off`) are portalled into `.ds-screen` with `z-index: 9`, but inside the same stacking context the battle draws `.ds-hpbox` at 20, `.hud-mascot` at 55, `.bw-hud` at 60 and `.bw-overlay` at 70. The Hall's rows were also laid out for a screen with nothing over its foot (96px sprites, negative row gap). Separately, `DsHallOfFame` passed `getDsSprite(species)`, which returns `{url, w, h}`, straight to `src`: every sprite first requested `[object Object]` and only appeared through `handleBattleSpriteError`'s fallback.
+- **Fix:** `--ds-moment-z: 90` for every moment (`champion-moments.css`); the Hall re-laid to fit the 256 × 192 screen with its plaque (two rows of 72 from y 8, sprites 76); `src={getDsSprite(species).url}`.
+- **Correct pattern:** anything that takes over a DS screen must sit above the HUD's z-scale (above 70), not just above the field. `getDsSprite` returns an object, so read `.url`.
+- **Files:** `src/styles/champion-moments.css`, `src/components/views/challenge/ds/DsMoments.jsx`
+
 ### 2026-11-17 — The quiz and the tier list played in one browser read "Aberto hoje" in another `bug`
 - **Symptom:** Enzo played the quiz and the tier list of the day, signed in to another browser, and the Jogos page said 2 of 4 — the Champion and the PokéPuzzle "Feito hoje", the other two open (and the tier list's board empty).
 - **Root cause:** "played today" is `ptb:gamesToday`, a device-only record. The Champion and the PokéPuzzle were re-marked from server data wherever the Home reads them (`useChallengeSummary`, `useDailyPuzzle`); the quiz was only re-marked with its page open, and the tier list's boards (`ptb:tierList:v1`) never left the device at all.
@@ -1410,6 +1417,12 @@ don't copy them and so we can pay them down deliberately. Promote one to "Resolv
 ### `dispattern` — Very large view components
 - `PokedexView.jsx` (~2074 loc), `HomeView.jsx` (~1338), `PokePuzzleView.jsx` (~1630), `RandomGeneratorView.jsx` (~1263), `AppLayout.jsx` (~1149). Hard to review, easy to regress.
 - **Correct pattern:** when editing one of these, extract the section you touch into a child component or a hook rather than growing the file further. Don't attempt a big-bang refactor without Enzo's sign-off.
+
+### 2026-11-23 — Evolved Pokémon lost their line's egg moves (Aegislash without Destiny Bond)
+- **Symptom:** a user could not give Aegislash Destiny Bond in the team editor.
+- **Root cause:** PokéAPI lists egg moves (and some tutor moves) only on the **first stage** of a line. Destiny Bond is an egg move of Honedge in X/Y–Sword/Shield; on Aegislash it appears only as `champions:train`, so any detail source older than Champions has no such move at all. The Pokédex also lumped `egg` into "Other".
+- **Fix:** `resolvePokemonDetail` walks `evolves_from_species` and merges the pre-evolutions' moves (`utils/inheritedMoves.js`, marked `inheritedFrom`, shown as a "Pre-evo" badge); forms (id ≥ 10000) keep their own list. The Pokédex gets an Egg tab fed by the line's egg moves for the shown version.
+- **Dispattern:** treating a PokéAPI `/pokemon/{id}` learnset as complete. It is the species' own list, not what it can know.
 
 ---
 

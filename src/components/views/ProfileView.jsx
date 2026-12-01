@@ -1,36 +1,49 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import '../../styles/profile-view.css';
 import '../../styles/journeys.css';
 import { THEME_META } from '../../constants/theme';
-import { getPokemonArtworkSpriteUrl } from '../../utils/pokemonSprites';
+import { getPokemonArtworkSpriteUrl, getPokemonFrontSpriteUrl } from '../../utils/pokemonSprites';
 import { trainerSpriteUrl } from '../../hooks/useTrainerSprites';
 import { resolveAvatar, useAuthStore } from '../../store/useAuthStore';
 import { useOnboardingStore } from '../../store/useOnboardingStore';
 import { PERSONAS, derivePersona, hasAnsweredProfile } from '../../utils/trainerProfile';
 import { Sprite } from '../Sprite';
 import { TrainerBadge } from '../TrainerBadge';
+import { AdminBadge } from '../AdminBadge';
+import { SpecialRoleBadge } from '../SpecialRoleBadge';
 import { TrainerTitle } from '../rewards/TrainerTitle';
 import { useTrainerBadges } from '../../hooks/useTrainerBadges';
 import { useShallow } from 'zustand/react/shallow';
 import { useRewardsStore, isThemeUnlocked } from '../../store/useRewardsStore';
 import { themeReward } from '../../constants/cosmetics';
 import { frameProps } from '../../utils/rewards';
-import { liveStreak } from '../../utils/dailyCheckin';
+import { liveStreak, localDayKey } from '../../utils/dailyCheckin';
+import { localDayNumber } from '../../utils/gamesToday';
+import { puzzleNumberOn } from '../../utils/playToday';
+import { trainerPixels } from '../../utils/trainerCardPattern';
+import { buildMasteryEvolution } from '../../utils/masteryEvolution';
+import { dayReceipt, trainerNumber } from '../../utils/mascot/roundReceipt';
+import { MIME_SYNC_EVENT, readMimeDayState } from '../../utils/dailyMime';
+import { mimeReceiptRow } from '../../utils/receiptShare';
+import { useRoundStore } from '../../store/useRoundStore';
+import { useGameNotes, useGamesToday } from '../../hooks/useGamesToday';
 import { useTranslation } from '../../hooks/useTranslation';
 import { auth } from '../../services/firebase';
 import { sendEmailVerification } from 'firebase/auth';
 import { useToastStore } from '../../store/useToastStore';
 import {
-    EditIcon, StarsIcon, SavedTeamsIcon, SunIcon, MoonIcon, RefreshIcon,
+    EditIcon, SunIcon, MoonIcon, RefreshIcon,
 } from '../icons';
-import { Flame, Languages, Lock, Check, ChevronRight, Type } from 'lucide-react';
+import { Languages, Lock, Check, ChevronRight, Type } from 'lucide-react';
 import { TextSizeControl } from '../TextSizeControl';
 import { useThemeStore } from '../../store/useThemeStore';
 import { useNotificationSettings } from '../../hooks/useNotificationSettings';
 import { originFromEvent } from '../../utils/themeTransition';
 import { Switch } from '../Switch';
 import { Mascot } from '../Mascot';
+import { PixelScene } from '../mascot/PixelScene';
+import { Receipt, ReceiptStamp } from '../mascot/Receipt';
 import { useMascotStore, MASCOT_COSTUME_CHOICES, MASCOT_FORM_CHOICES } from '../../store/useMascotStore';
 import { costumeHat } from '../../utils/mascot/assistant';
 import { TONES as MASCOT_TONES } from '../../utils/mascot/constants';
@@ -184,6 +197,7 @@ const TrainerProfileSection = () => {
 
 // The faces offered beside the playground: one tap shows each mood on the big one.
 const MASCOT_MOODS = ['feliz', 'animado', 'travesso', 'apaixonado', 'pensando', 'surpreso', 'determinado', 'sonolento'];
+const MASCOT_STATES = ['idle', 'thinking', 'working', 'done'];
 
 /**
  * The mascot's room (2026-11-06): the full playground — pet it, hold it for a
@@ -201,6 +215,8 @@ const MascotSection = () => {
     // "The profile's" is offered once there is a profile to follow.
     const costumes = MASCOT_COSTUME_CHOICES.filter((k) => k !== 'persona' || (personaId && hasAnsweredProfile(trainerProfile)));
     const [mood, setMood] = useState('feliz');
+    const [botState, setBotState] = useState('idle');
+    const [stateKey, setStateKey] = useState(0);
     const tones = ['brand', ...(personaTone ? ['persona'] : []), ...MASCOT_TONES, ...(prefs.shinyFound ? ['shiny'] : [])];
     const toneLabel = (k) => (k === 'brand' ? t('profile.mascotToneBrand')
         : k === 'persona' ? t('profile.mascotTonePersona', { type: t(`types.${personaTone}`, { defaultValue: personaTone }) })
@@ -211,7 +227,16 @@ const MascotSection = () => {
         <Section title={t('profile.sectionMascot')} description={t('profile.sectionMascotDesc')}>
             <div className="profile-mascot">
                 <div className="mascot-stage profile-mascot__stage">
-                    <Mascot size="fill" mood={mood} playground stage loop="breathe" label={t('mascot.label')} />
+                    <Mascot
+                        size="fill"
+                        mood={mood}
+                        state={prefs.form === 'bot' ? botState : undefined}
+                        stateKey={stateKey}
+                        playground
+                        stage
+                        loop="breathe"
+                        label={t('mascot.label')}
+                    />
                 </div>
                 <div className="profile-mascot__side">
                     <div className="segmented segmented--block" role="group" aria-label={t('profile.mascotForm')}>
@@ -230,6 +255,24 @@ const MascotSection = () => {
                             </button>
                         ))}
                     </div>
+                    {prefs.form === 'bot' && (
+                        <div className="segmented segmented--block segmented--quiet profile-mascot__states" role="group" aria-label={t('profile.mascotStates')}>
+                            {MASCOT_STATES.map((st) => (
+                                <button
+                                    key={st}
+                                    type="button"
+                                    className="segmented__item"
+                                    aria-pressed={botState === st}
+                                    onClick={() => {
+                                        setBotState(st);
+                                        setStateKey((k) => k + 1);
+                                    }}
+                                >
+                                    {t(`mascot.states.${st}`)}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
             <div className="profile-row profile-row--stacked">
@@ -449,6 +492,212 @@ const FaceTile = ({ label, src, pixel = false, isMain, mainLabel, canChoose, onC
     </div>
 );
 
+const MOSAIC_COLS = 40;
+const MOSAIC_ROWS = 8;
+
+/** Deterministic UID pixel mosaic header band (trainerCardPattern.js), with the single earned gold signature pixel. */
+const ProfileMosaicBanner = ({ seed, partnerSrc }) => {
+    const pixels = useMemo(() => trainerPixels(seed, { cols: MOSAIC_COLS, rows: MOSAIC_ROWS, accents: 1 }), [seed]);
+    return (
+        <div className="profile-hero__banner" aria-hidden="true">
+            <svg className="profile-hero__pixels" viewBox={`0 0 ${MOSAIC_COLS} ${MOSAIC_ROWS}`} preserveAspectRatio="xMaxYMid slice">
+                {pixels.map((p) => (
+                    <rect
+                        key={`${p.x}-${p.y}`}
+                        x={p.x + 0.12}
+                        y={p.y + 0.12}
+                        width="0.76"
+                        height="0.76"
+                        className={p.accent ? 'is-accent' : undefined}
+                        opacity={p.accent ? 1 : p.o}
+                    />
+                ))}
+            </svg>
+            {partnerSrc ? (
+                <img className="profile-hero__partner" src={partnerSrc} alt="" width={160} height={160} decoding="async" />
+            ) : (
+                <span className="profile-hero__mascot">
+                    <Mascot size="lg" mood="feliz" seasonal={false} />
+                </span>
+            )}
+        </div>
+    );
+};
+
+/** Three-stage franchise Mastery Evolution Line connected by a Town-Map dashed path. */
+const MasteryEvolutionSection = ({ mastery }) => {
+    const { t } = useTranslation();
+
+    const renderStageBadge = (stage) => {
+        if (stage.stage === 3 && stage.completed) {
+            return (
+                <span className="badge badge--gold badge--figure">
+                    {t('profile.dossier.stageFinalDone', { min: stage.minLevel })}
+                </span>
+            );
+        }
+        if (stage.completed) {
+            return (
+                <span className="profile-mastery__pill is-done">
+                    {t('profile.dossier.stageRangeDone', { min: stage.minLevel, max: stage.maxLevel })}
+                </span>
+            );
+        }
+        if (stage.current) {
+            return (
+                <span className="profile-mastery__pill is-current">
+                    {t('profile.dossier.stageRangeCurrent', { min: stage.minLevel, max: stage.maxLevel })}
+                </span>
+            );
+        }
+        if (stage.isNext) {
+            return (
+                <span className="profile-mastery__pill is-next">
+                    {t('profile.dossier.stageNextPct', { pct: stage.progressPct, min: stage.minLevel })}
+                </span>
+            );
+        }
+        return (
+            <span className="profile-mastery__pill">
+                {t('profile.dossier.stageLocked', { min: stage.minLevel })}
+            </span>
+        );
+    };
+
+    return (
+        <section className="profile-mastery" aria-labelledby="profile-mastery-title">
+            <div className="profile-mastery__head">
+                <div className="profile-mastery__copy">
+                    <h2 id="profile-mastery-title" className="profile-mastery__title">{t('profile.dossier.masteryTitle')}</h2>
+                    <p className="profile-mastery__sub">{t('profile.dossier.masterySub', { line: mastery.lineLabel })}</p>
+                </div>
+                <Link to="/journeys?tab=rewards" className="badge badge--primary badge--figure">
+                    {t('profile.dossier.xpProgress', { xp: mastery.xp.toLocaleString() })}
+                </Link>
+            </div>
+            <ol className="profile-mastery__track">
+                {mastery.stages.map((stage) => (
+                    <li
+                        key={stage.id}
+                        className={[
+                            'profile-mastery__stage',
+                            stage.reached ? 'is-reached' : 'is-locked',
+                            stage.current ? 'is-current' : '',
+                            stage.completed ? 'is-completed' : '',
+                        ].filter(Boolean).join(' ')}
+                    >
+                        <div
+                            className={`profile-mastery__pedestal ${stage.reached ? 'type-platform' : ''}`}
+                            style={{ '--card-type': typeColors[stage.type] }}
+                        >
+                            <img
+                                src={getPokemonFrontSpriteUrl(stage.id)}
+                                alt=""
+                                width={64}
+                                height={64}
+                                decoding="async"
+                                draggable="false"
+                                className={`profile-mastery__sprite ${stage.reached ? '' : 'is-silhouette'}`}
+                            />
+                            {!stage.reached && <span className="profile-mastery__question" aria-hidden="true">?</span>}
+                        </div>
+                        <span className="profile-mastery__name">
+                            {stage.reached ? stage.name : t('profile.dossier.unknownStage')}
+                        </span>
+                        {renderStageBadge(stage)}
+                    </li>
+                ))}
+            </ol>
+        </section>
+    );
+};
+
+/** Compact tactile Thermal Receipt of today's round/games using the real Receipt & PixelScene components. */
+const ProfileReceiptCard = ({ userId, fullDays, isAnonymous }) => {
+    const { t, language } = useTranslation();
+    const done = useGamesToday();
+    const notes = useGameNotes();
+    const openReceipt = useRoundStore((s) => s.openReceipt);
+    const now = useMemo(() => Date.now(), []);
+    const dayKey = localDayKey(new Date(now));
+    const dayNumber = localDayNumber(now);
+    const locale = language === 'pt' ? 'pt-BR' : 'en-GB';
+    const dateLabel = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(now));
+    const [mimeState, setMimeState] = useState(() => readMimeDayState(dayKey));
+
+    useEffect(() => {
+        const refresh = () => setMimeState(readMimeDayState(dayKey));
+        refresh();
+        if (typeof window === 'undefined') return undefined;
+        window.addEventListener(MIME_SYNC_EVENT, refresh);
+        window.addEventListener('storage', refresh);
+        return () => {
+            window.removeEventListener(MIME_SYNC_EVENT, refresh);
+            window.removeEventListener('storage', refresh);
+        };
+    }, [dayKey]);
+
+    const day = useMemo(() => dayReceipt(done, {
+        quiz: notes.quiz || null,
+        tier: notes.tierList?.theme || null,
+    }), [done, notes]);
+
+    const mimeRow = useMemo(() => mimeReceiptRow(mimeState, dayNumber, language), [mimeState, dayNumber, language]);
+    const hasActivity = day.played > 0 || Boolean(mimeRow);
+
+    const rowLabel = (row) => {
+        if (row.id === 'challenge') return t('receipt.row.challenge');
+        if (row.id === 'pokepuzzle') return t('receipt.row.puzzle', { n: puzzleNumberOn(dayKey) });
+        if (row.id === 'quiz') return t('receipt.row.quizShort');
+        return t('receipt.row.tierShort');
+    };
+
+    const baseRows = day.rows.map((row) => ({
+        label: rowLabel(row),
+        value: t(`receipt.value.${row.value}`, row.params || {}),
+        bold: Boolean(row.bold),
+    }));
+    const rows = mimeRow
+        ? [...baseRows, { label: mimeRow.label, value: mimeRow.value, bold: mimeRow.bold }]
+        : baseRows;
+
+    const stamp = day.complete
+        ? <ReceiptStamp mood="orgulhoso" hat="crown" gold sub={t('receipt.stampFull')} word={t('receipt.stampFour')} />
+        : day.played > 0
+            ? <ReceiptStamp mood="feliz" sub={language === 'pt' ? 'Parcial' : 'In progress'} word={t('receipt.stampSoFar', { n: day.played })} />
+            : mimeRow
+                ? <ReceiptStamp mood="feliz" sub={language === 'pt' ? 'Bônus' : 'Bonus'} word={language === 'pt' ? 'Mímica' : 'Mime'} />
+                : <ReceiptStamp mood="feliz" sub={t('receipt.stampDay')} word={t('receipt.stampSoFar', { n: 0 })} />;
+
+    return (
+        <aside className="profile-receipt" aria-label={t('receipt.titleDay')}>
+            <div className="profile-receipt__sky-wrap">
+                <PixelScene kind={day.complete ? 'dusk' : 'morning'} seed={dayNumber} className="profile-receipt__sky" />
+            </div>
+            <Receipt
+                brand={t('receipt.brand')}
+                kind={t('receipt.kindDay')}
+                meta={[[t('receipt.meta.date'), dateLabel]]}
+                columns={[t('receipt.columns.game'), t('receipt.columns.result')]}
+                rows={rows}
+                totals={[
+                    [t('receipt.totals.games'), t('receipt.totals.gamesOf', { n: day.played, total: day.total })],
+                    [t('receipt.totals.fullDays'), String(fullDays)],
+                ]}
+                stamp={stamp}
+                code={{ code: trainerNumber(userId || 'guest'), label: t('receipt.trainerId') }}
+            >
+                <Link to="/games" className={`btn ${isAnonymous ? 'btn-secondary' : 'btn-primary'} btn-sm`}>
+                    {day.complete ? t('profile.dossier.receiptAllDone') : t('profile.dossier.receiptPlayNext', { n: day.played })}
+                </Link>
+                <button type="button" className={`btn ${hasActivity ? 'btn-secondary' : 'btn-ghost'} btn-sm`} onClick={() => openReceipt('day')}>
+                    {t('profile.dossier.receiptOpenFull')}
+                </button>
+            </Receipt>
+        </aside>
+    );
+};
+
 export function ProfileView({
     // identity
     userEmail,
@@ -493,10 +742,16 @@ export function ProfileView({
     const toggleSetting = (key) => setOpenSetting((current) => (current === key ? null : key));
     const uiScale = useThemeStore((s) => s.uiScale);
     const { badges, unlockedCount, totalBadgesCount, selectedBadgeId, toggleEquip } = useTrainerBadges();
-    // Rewards (2026-10-17): the equipped frame and title, the level, and which
+    // Rewards (2026-10-17): the equipped frame and title, the level, XP, and which
     // reward themes are open — all recorded, so the hero paints at once.
-    const { equipped, trainerLevel, unlocked } = useRewardsStore(useShallow((s) => ({
-        equipped: s.equipped, trainerLevel: s.level, unlocked: s.unlocked,
+    const { equipped, trainerLevel, trainerXp, unlocked } = useRewardsStore(useShallow((s) => ({
+        equipped: s.equipped, trainerLevel: s.level, trainerXp: s.xp, unlocked: s.unlocked,
+    })));
+    const fullDays = useRoundStore((s) => s.round?.fullDays || 0);
+    const storedProfile = useAuthStore((s) => s.trainerProfile);
+    const { isAdmin, specialBadge } = useAuthStore(useShallow((s) => ({
+        isAdmin: s.isAdmin,
+        specialBadge: s.specialBadge,
     })));
     // Only what can be shown: the earned badges, the equipped one first. The
     // whole catalogue — locked ones, progress, how to earn them — lives in
@@ -548,17 +803,32 @@ export function ProfileView({
 
     // The streak as it stands today: a lapsed one reads 0 (utils/dailyCheckin.js).
     const streakCount = liveStreak(streak);
-    const streakLongest = Math.max(streak?.longest || 0, streakCount);
     const partnerSrc = greetingPokemonId ? getPokemonArtworkSpriteUrl(greetingPokemonId, { shiny: greetingPokemonIsShiny }) : null;
     const trainerSrc = trainerSprite ? trainerSpriteUrl(trainerSprite) : null;
     const bothFaces = Boolean(trainerSprite && greetingPokemonId);
     const cosmeticName = (id) => (id ? t(`rewards.items.${id}.name`) : t('profile.noneEquipped'));
 
-    return (
-        <div className="profile-view">
-            {/* The trainer card: who, what level, three figures. One box, and
-                nothing inside it draws another. */}
-            <header className="profile-hero">
+    const persona = useMemo(
+        () => (hasAnsweredProfile(storedProfile) ? derivePersona(storedProfile) : null),
+        [storedProfile],
+    );
+    const mastery = useMemo(
+        () => buildMasteryEvolution({
+            xp: trainerXp,
+            level: trainerLevel,
+            partnerId: greetingPokemonId,
+            personaId: persona?.id || null,
+        }),
+        [trainerXp, trainerLevel, greetingPokemonId, persona],
+    );
+    const dossierTone = typeColors[persona?.tone || mastery.tone] || undefined;
+    const uidSeed = userId || 'guest';
+    const shortTrainerCode = useMemo(() => trainerNumber(uidSeed).slice(0, 9), [uidSeed]);
+
+    const heroCard = (
+        <header className="profile-hero" style={dossierTone ? { '--dossier-tone': dossierTone } : undefined}>
+            <ProfileMosaicBanner seed={uidSeed} partnerSrc={partnerSrc} />
+            <div className="profile-hero__body">
                 <button
                     type="button"
                     onClick={onOpenPokemonSelector}
@@ -622,6 +892,7 @@ export function ProfileView({
                             <h1 className="profile-hero__name">
                                 <span className="truncate">{trainerLabel}</span>
                                 {selectedBadgeId && <TrainerBadge badgeId={selectedBadgeId} size="md" showTooltip />}
+                                {specialBadge && <SpecialRoleBadge role={specialBadge} size="md" showTooltip />}
                             </h1>
                             <EditIcon className="profile-hero__name-icon" color="currentColor" />
                         </button>
@@ -630,7 +901,9 @@ export function ProfileView({
                         <Link to="/journeys?tab=rewards" className="badge badge--primary badge--figure" title={t('rewards.customize')}>
                             {t('rewards.levelShort', { n: trainerLevel })}
                         </Link>
+                        {isAdmin && <AdminBadge size="sm" asLink />}
                         <TrainerTitle titleId={equipped.title} />
+                        <span className="profile-hero__uid">{t('profile.dossier.uidPrefix')} {shortTrainerCode}</span>
                         {/* A guest's name already reads "Convidado": the pill
                             would say it twice (audit 2026-11-09). */}
                         {!equipped.title && !(isAnonymous && trainerLabel === t('profile.guestPill')) && (
@@ -641,19 +914,20 @@ export function ProfileView({
 
                 <dl className="profile-stats">
                     <div className="profile-stat">
-                        <dt title={t('profile.currentStreak')}><Flame className="profile-stat__icon" aria-hidden="true" />{t('profile.streakShort')}</dt>
+                        <dt title={t('profile.currentStreak')}>{t('profile.streakShort')}</dt>
                         <dd>{streakCount}<span className="profile-stat__unit">d</span></dd>
-                        <dd className="profile-stat__note">{t('profile.bestStreak', { count: streakLongest })}</dd>
                     </div>
                     <div className="profile-stat">
-                        <dt><SavedTeamsIcon className="profile-stat__icon" aria-hidden="true" />{t('profile.statsTeams')}</dt>
+                        <dt title={t('profile.dossier.fullDaysTitle')}>{t('profile.dossier.fullDaysShort')}</dt>
+                        <dd>{fullDays}</dd>
+                    </div>
+                    <div className="profile-stat">
+                        <dt>{t('profile.statsTeams')}</dt>
                         <dd>{savedTeamsCount}</dd>
-                        <dd className="profile-stat__note">{t('profile.statsTeamsSaved')}</dd>
                     </div>
                     <div className="profile-stat">
-                        <dt><StarsIcon className="profile-stat__icon" aria-hidden="true" />{t('profile.statsFavorites')}</dt>
+                        <dt>{t('profile.statsFavorites')}</dt>
                         <dd>{favoritePokemonsCount}</dd>
-                        <dd className="profile-stat__note">{t('profile.statsFavoritesPokemon')}</dd>
                     </div>
                 </dl>
 
@@ -668,40 +942,50 @@ export function ProfileView({
                         </button>
                     </div>
                 )}
-            </header>
-
-            {/* Four tabs instead of one long scroll. The tab lives in the URL (?tab=). */}
-            <div role="tablist" aria-label={t('profile.tabsAria')} className="tabs profile-tabs">
-                {PROFILE_TABS.map((tab) => (
-                    <button
-                        key={tab}
-                        type="button"
-                        role="tab"
-                        id={`profile-tab-${tab}`}
-                        aria-selected={activeTab === tab}
-                        aria-controls="profile-tab-panel"
-                        onClick={() => setActiveTab(tab)}
-                        className="tabs__item"
-                    >
-                        {t(`profile.tab_${tab}`)}
-                    </button>
-                ))}
             </div>
+        </header>
+    );
 
-            <div
-                role="tabpanel"
-                id="profile-tab-panel"
-                aria-labelledby={`profile-tab-${activeTab}`}
-                className="profile-panel"
-            >
-                {activeTab === 'trainer' && (
-                    <>
-                        {/* Both faces side by side (2026-11-12, "menos rolagem"): each
-                            tile is the face, its picker, and — once both exist — the
-                            choice of which one is public (the ring). It replaced two
-                            rows plus a third "main avatar" switch; frame and title,
-                            which dress the same face, joined as one row. */}
-                        <Section title={t('profile.sectionAvatar')} description={t('profile.sectionAvatarDesc')}>
+    return (
+        <div className="profile-view profile-view--dossier">
+            <div className="profile-layout">
+                <div className="profile-layout__main">
+                    {heroCard}
+
+                    {/* Four tabs instead of one long scroll. The tab lives in the URL (?tab=). */}
+                    <div role="tablist" aria-label={t('profile.tabsAria')} className="tabs profile-tabs">
+                        {PROFILE_TABS.map((tab) => (
+                            <button
+                                key={tab}
+                                type="button"
+                                role="tab"
+                                id={`profile-tab-${tab}`}
+                                aria-selected={activeTab === tab}
+                                aria-controls="profile-tab-panel"
+                                onClick={() => setActiveTab(tab)}
+                                className="tabs__item"
+                            >
+                                {t(`profile.tab_${tab}`)}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div
+                        role="tabpanel"
+                        id="profile-tab-panel"
+                        aria-labelledby={`profile-tab-${activeTab}`}
+                        className="profile-panel"
+                    >
+                        {activeTab === 'trainer' && (
+                            <>
+                                <MasteryEvolutionSection mastery={mastery} />
+
+                                {/* Both faces side by side (2026-11-12, "menos rolagem"): each
+                                    tile is the face, its picker, and — once both exist — the
+                                    choice of which one is public (the ring). It replaced two
+                                    rows plus a third "main avatar" switch; frame and title,
+                                    which dress the same face, joined as one row. */}
+                                <Section title={t('profile.sectionAvatar')} description={t('profile.sectionAvatarDesc')}>
                             <div className="profile-faces" role={bothFaces ? 'radiogroup' : undefined} aria-label={bothFaces ? t('profile.avatarChoiceLabel') : undefined}>
                                 <FaceTile
                                     label={t('profile.avatarChoicePokemon')}
@@ -967,6 +1251,12 @@ export function ProfileView({
                         )}
                     </>
                 )}
+                    </div>
+                </div>
+
+                <div className="profile-layout__aside">
+                    <ProfileReceiptCard userId={uidSeed} fullDays={fullDays} isAnonymous={isAnonymous} />
+                </div>
             </div>
         </div>
     );

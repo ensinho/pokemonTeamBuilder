@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T17:13:14.646Z",
+  "generatedAt": "2026-11-30T20:25:22.145Z",
   "source": "https://pkmn.github.io/smogon/data/",
   "formats": [
     "Champions VGC",
@@ -31,7 +31,7 @@
     "3": {
       "name": "Venusaur",
       "gen": "Champions VGC",
-      "overview": "Venusaur finds a niche on sun teams as a fast wallbreaker in NU. In sun, Venusaur can force progress against common defensive Pokemon such as Vaporeon, Wo-Chien, and Bellibolt, using them as setup fodder with Growth. Its Grass / Poison typing also gives it setup opportunities against Pokemon like Paldean Tauros-W and…",
+      "overview": "Venusaur is the premier offensive threat on RU sun teams. Nearly every serious sun team uses Venusaur because it is the best option for a Chlorophyll sweeper, and when other Chlorophyll Pokemon are used, they are almost always alongside Venusaur, not without it. Venusaur outspeeds the entire metagame in sun, including…",
       "sets": [
         {
           "name": "Chlorophyll Sweeper",
@@ -302,30 +302,32 @@
               "heat-wave"
             ],
             [
-              "weather-ball"
+              "solar-beam",
+              "hurricane",
+              "ancient-power"
             ],
             [
-              "solar-beam"
+              "weather-ball"
             ],
             [
               "protect"
             ]
           ],
           "evs": {
-            "hp": 124,
+            "hp": 156,
             "attack": 0,
-            "defense": 196,
+            "defense": 156,
             "special-attack": 90,
             "special-defense": 0,
-            "speed": 100
+            "speed": 108
           },
           "sp": {
-            "hp": 16,
+            "hp": 20,
             "attack": 0,
-            "defense": 25,
+            "defense": 20,
             "special-attack": 12,
             "special-defense": 0,
-            "speed": 13
+            "speed": 14
           },
           "ivs": {
             "hp": 31,
@@ -336,7 +338,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Mega Charizard Y is a ruthless sweeper dealing immense damage with its Fire-type attacks. It threatens OHKOs and 2HKOs on the majority of the metagame such as Mega Floette, Kingambit, Sinistcha, and Mega Metagross. Mega Charizard Y opts to run bulk rather than maximizing its offense and Speed to help it survive longer…",
+          "description": "Mega Charizard Y is an incredibly potent specially offensive threat; it's flexible and able to be used on many teams, most prominently balance teams with Whimsicott, Garchomp, and Sneasler and dual weather teams with Venusaur, Archaludon, and Pelipper. It takes advantage of both sun and rain primarily because the…",
           "source": "Champions VGC"
         },
         {
@@ -1582,7 +1584,7 @@
           "source": "VGC 2025"
         },
         {
-          "name": "Magic Guard Utility",
+          "name": "Defensive Utility",
           "item": "leftovers",
           "itemAlts": [
             "rocky-helmet"
@@ -1595,13 +1597,14 @@
               "moonblast"
             ],
             [
+              "stealth-rock",
+              "thunder-wave"
+            ],
+            [
               "flamethrower"
             ],
             [
               "moonlight"
-            ],
-            [
-              "stealth-rock"
             ]
           ],
           "evs": {
@@ -1629,7 +1632,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "With a good typing in Fairy, an amazing ability in Magic Guard to increase its longevity, and useful utility options, Clefable functions as a great utility and defensive Pokemon for bulkier and balance teams. Stealth Rock allows Clefable to chip down foes switching in for its teammates to take advantage of. Thunder…",
           "source": "Champions OU"
         },
         {
@@ -1685,7 +1688,7 @@
           "name": "Mega Utility",
           "item": "clefablite",
           "itemAlts": [],
-          "ability": "magic-bounce",
+          "ability": "magic-guard",
           "nature": "modest",
           "tera": [],
           "moves": [
@@ -3116,9 +3119,11 @@
       "overview": "",
       "sets": [
         {
-          "name": "Focus Sash",
+          "name": "Attacker",
           "item": "focus-sash",
-          "itemAlts": [],
+          "itemAlts": [
+            "life-orb"
+          ],
           "ability": "magic-guard",
           "nature": "timid",
           "tera": [],
@@ -3127,14 +3132,13 @@
               "psyshock"
             ],
             [
-              "focus-blast"
-            ],
-            [
               "shadow-ball"
             ],
             [
-              "nasty-plot",
-              "thunder-wave"
+              "focus-blast"
+            ],
+            [
+              "nasty-plot"
             ]
           ],
           "evs": {
@@ -3162,7 +3166,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Alakazam has a niche due to its good Speed tier, access to Nasty Plot, and passive damage-ignoring properties with Magic Guard. Shadow Ball targets Pokemon such as Aegislash and Hatterene, while Focus Blast enables it to OHKO Hisuian Samurott and Kingambit as well as Hydreigon after Stealth Rock chip damage. Focus…",
           "source": "Champions OU"
         },
         {
@@ -9361,8 +9365,57 @@
     "186": {
       "name": "Politoed",
       "gen": "Champions VGC",
-      "overview": "Politoed is an excellent wielder of the Drizzle ability, with good natural bulk to go with its offensive coverage options and utility that serve it well. Drizzle enables the plethora of strong Swift Swim users, such as Barraskewda, Basculegion-F, and Overqwil, while also giving Hurricane users like Kilowattrel and…",
+      "overview": "With Drizzle, Politoed can support teammates like Archaludon and Mega Golisopod or shut down the weather of foes like Mega Charizard Y and Tyranitar. Its general bulk allows it to take hits upon switching in to control the weather.",
       "sets": [
+        {
+          "name": "Offensive Support",
+          "item": "mystic-water",
+          "itemAlts": [],
+          "ability": "drizzle",
+          "nature": "modest",
+          "tera": [],
+          "moves": [
+            [
+              "weather-ball"
+            ],
+            [
+              "muddy-water"
+            ],
+            [
+              "ice-beam"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 0,
+            "special-attack": 252,
+            "special-defense": 6,
+            "speed": 0
+          },
+          "sp": {
+            "hp": 32,
+            "attack": 0,
+            "defense": 0,
+            "special-attack": 32,
+            "special-defense": 2,
+            "speed": 0
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Politoed has a good offensive matchup against metagame staples like Mega Charizard Y and Incineroar, as it almost always OHKOes them with Weather Ball. The combination of Drizzle and Mystic Water makes Politoed considerably strong even against neutral targets, notably letting Weather Ball OHKO Sneasler and Mega Raichu…",
+          "source": "Champions VGC"
+        },
         {
           "name": "Rain Support",
           "item": "sitrus-berry",
@@ -9506,50 +9559,6 @@
           "level": null,
           "description": "",
           "source": "UU"
-        },
-        {
-          "name": "Perish Trapper",
-          "item": "damp-rock",
-          "itemAlts": [],
-          "ability": "drizzle",
-          "nature": "timid",
-          "tera": [
-            "ghost"
-          ],
-          "moves": [
-            [
-              "whirlpool"
-            ],
-            [
-              "perish-song"
-            ],
-            [
-              "ice-beam"
-            ],
-            [
-              "encore",
-              "earth-power"
-            ]
-          ],
-          "evs": {
-            "hp": 252,
-            "attack": 0,
-            "defense": 80,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 176
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 0,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Set Details\nWhirlpool is an effective means to trap unsuspecting checks like Blissey, Suicune, and Umbreon, enabling Perish Song to break through these defensive pieces. Ice Beam nails Grass- and Dragon-types like Amoonguss, Chesnaught, and Cyclizar. Encore can disrupt slower Pokemon like Reuniclus and Slowbro and put…",
-          "source": "RU"
         }
       ]
     },
@@ -14441,9 +14450,12 @@
           "source": "Champions VGC"
         },
         {
-          "name": "Life Orb",
+          "name": "Swords Dance",
           "item": "life-orb",
-          "itemAlts": [],
+          "itemAlts": [
+            "leftovers",
+            "air-balloon"
+          ],
           "ability": "speed-boost",
           "nature": "adamant",
           "tera": [],
@@ -14458,8 +14470,10 @@
               "close-combat"
             ],
             [
-              "knock-off",
               "earthquake",
+              "thunder-punch",
+              "knock-off",
+              "stone-edge",
               "protect"
             ]
           ],
@@ -14488,56 +14502,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
-          "source": "Champions OU"
-        },
-        {
-          "name": "Focus Sash",
-          "item": "focus-sash",
-          "itemAlts": [],
-          "ability": "speed-boost",
-          "nature": "adamant",
-          "tera": [],
-          "moves": [
-            [
-              "swords-dance"
-            ],
-            [
-              "protect"
-            ],
-            [
-              "blaze-kick"
-            ],
-            [
-              "close-combat"
-            ]
-          ],
-          "evs": {
-            "hp": 6,
-            "attack": 252,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 252
-          },
-          "sp": {
-            "hp": 2,
-            "attack": 32,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 32
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
+          "description": "Blaziken is a strong wallbreaker thanks to its high-power STAB moves, numerous coverage options, and combination of Swords Dance and Speed Boost to quickly snowball into a sweep. Earthquake offers a super effective move into many Pokemon that resist its STAB combination, such as Toxapex, Skeledirge, and Ceruledge.…",
           "source": "Champions OU"
         },
         {
@@ -15194,7 +15159,7 @@
     "282": {
       "name": "Gardevoir",
       "gen": "Champions VGC",
-      "overview": "Gardevoir graces RU with a strong offensive typing and good utility in Trace, Trick, and Healing Wish, making it one of the tier's premier Choice Scarf users. Very few Pokemon in the tier are able to come in on its STAB combination, and the few that do, like Registeel and Hisuian Goodra, often find themselves crippled…",
+      "overview": "Mega Gardevoir is a strong offensive Mega Evolution with access to a strong set of spread attacks that complement each other. Mega Gardevoir's Speed tier puts it in a fantastic position to exploit both Trick Room and Tailwind, allowing it to choose which foes it outruns and control the pace of the battle to its…",
       "sets": [
         {
           "name": "Bulky Attacker",
@@ -15205,18 +15170,17 @@
           "tera": [],
           "moves": [
             [
+              "expanding-force"
+            ],
+            [
               "hyper-voice"
             ],
             [
               "protect"
             ],
             [
-              "psyshock",
-              "psychic"
-            ],
-            [
-              "trick-room",
-              "calm-mind"
+              "calm-mind",
+              "trick-room"
             ]
           ],
           "evs": {
@@ -15244,7 +15208,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Mega Gardevoir uses Pixilate-boosted Hyper Voice in tandem with its high Special Attack to become a potent spread attacker, threatening the likes of Garchomp, Dragonite, and Hydreigon with heavy damage. Its Psychic-type STAB options notably OHKO Sneasler and threaten Toxapex, while Trick Room allows it to support…",
+          "description": "The power of both Terrain-boosted Expanding Force and Pixilated-boosted Hyper Voice limits answers to Mega Gardevoir, allowing it to generally enjoy dealing unimpeded spread damage and threatening targets like Sneasler, Mega Staraptor, Mega Salamence, and Garchomp. These STAB moves also force the opposing team to…",
           "source": "Champions VGC"
         },
         {
@@ -15491,7 +15455,54 @@
           "source": "Battle Stadium"
         },
         {
-          "name": "Poison Heal",
+          "name": "Bulk Up",
+          "item": "toxic-orb",
+          "itemAlts": [],
+          "ability": "poison-heal",
+          "nature": "serious",
+          "tera": [
+            "steel",
+            "normal"
+          ],
+          "moves": [
+            [
+              "bulk-up"
+            ],
+            [
+              "facade",
+              "protect"
+            ],
+            [
+              "drain-punch",
+              "protect"
+            ],
+            [
+              "bullet-seed",
+              "seed-bomb"
+            ]
+          ],
+          "evs": {
+            "hp": 252,
+            "attack": 80,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 176
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Set Details\nBreloom becomes an excellent sweeper with Bulk Up especially late-game, using its Poison Heal ability and typing to set up in front of foes like Quagsire and Umbreon. Facade synergizes well with status, while Drain Punch gives Breloom its needed recovery without having to rely on the combination of Poison…",
+          "source": "RU"
+        },
+        {
+          "name": "Wallbreaker",
           "item": "toxic-orb",
           "itemAlts": [],
           "ability": "poison-heal",
@@ -15533,49 +15544,6 @@
           "level": null,
           "description": "Set Details\nBreloom's unique defensive profile makes it a great check to the tier's Dark-types like Krookodile, Umbreon, and Wo-Chien as well as Rhyperior, and it's a decent wallbreaker with good resilience. It's also able to switch into the many Scalds and Thunder Waves in the tier after it activates Poison Heal. In…",
           "source": "RU"
-        },
-        {
-          "name": "Focus Sash (Fighting)",
-          "item": "focus-sash",
-          "itemAlts": [],
-          "ability": "technician",
-          "nature": "adamant",
-          "tera": [],
-          "moves": [
-            [
-              "spore",
-              "bulldoze"
-            ],
-            [
-              "swords-dance",
-              "bulldoze"
-            ],
-            [
-              "bullet-seed"
-            ],
-            [
-              "mach-punch"
-            ]
-          ],
-          "evs": {
-            "hp": 0,
-            "attack": 252,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 4,
-            "speed": 252
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Breloom fulfills a variety of roles for Fighting teams, with Spore immobilizing threats like Corviknight, Pelipper, and Toxapex and operates as a revenge killer with Mach Punch. Swords Dance further boosts its great Attack and lets Breloom take advantage of forcing foes out after they have been afflicted with Spore to…",
-          "source": "Monotype"
         }
       ]
     },
@@ -17702,8 +17670,57 @@
     "350": {
       "name": "Milotic",
       "gen": "Champions VGC",
-      "overview": "",
+      "overview": "Milotic is an exceptionally bulky Pokemon, capable of trading damage while disrupting foes with its various support options. Competitive allows Milotic to punish Intimidate from Incineroar, Staraptor, and Salamence, making it a great choice for teams requiring an Intimidate check.",
       "sets": [
+        {
+          "name": "Bulky Support",
+          "item": "sitrus-berry",
+          "itemAlts": [],
+          "ability": "competitive",
+          "nature": "calm",
+          "tera": [],
+          "moves": [
+            [
+              "scald"
+            ],
+            [
+              "ice-beam"
+            ],
+            [
+              "icy-wind"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 236,
+            "attack": 0,
+            "defense": 108,
+            "special-attack": 12,
+            "special-defense": 52,
+            "speed": 100
+          },
+          "sp": {
+            "hp": 30,
+            "attack": 0,
+            "defense": 14,
+            "special-attack": 2,
+            "special-defense": 7,
+            "speed": 13
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "This Milotic set aims to chip foes, trade damage, and deter Intimidate Pokemon from switching in while having access to speed control in Icy Wind.\nScald is Milotic's most consistent Water-type STAB move and has a decent chance to burn, and Ice Beam can threaten Garchomp, Rillaboom, and Sinistcha.\nCompetitive allows…",
+          "source": "Champions VGC"
+        },
         {
           "name": "Bulky Offense",
           "item": "leftovers",
@@ -22504,10 +22521,59 @@
     "445": {
       "name": "Garchomp",
       "gen": "Champions VGC",
-      "overview": "This Pokemon has been updated for the Regulation M-B metagame! Expect rapid changes as the metagame is still evolving.",
+      "overview": "Garchomp utilizes its great typing and strong STAB type combination to hit common staples such as Sneasler, Gholdengo, Incineroar, and opposing Garchomp. Garchomp's role as one of the few Ground-types in the format makes it a crucial Pokemon in countering Mega Raichu Y. Additionally, it serves as a great partner and…",
       "sets": [
         {
-          "name": "Fast Attacker",
+          "name": "Choice Scarf Attacker",
+          "item": "choice-scarf",
+          "itemAlts": [],
+          "ability": "rough-skin",
+          "nature": "adamant",
+          "tera": [],
+          "moves": [
+            [
+              "stomping-tantrum"
+            ],
+            [
+              "earthquake"
+            ],
+            [
+              "dragon-claw"
+            ],
+            [
+              "rock-slide"
+            ]
+          ],
+          "evs": {
+            "hp": 102,
+            "attack": 156,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 252
+          },
+          "sp": {
+            "hp": 14,
+            "attack": 20,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 32
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Choice Scarf Garchomp excels at outspeeding faster metagame threats it normally wouldn't such as Sneasler, both of Raichu's Mega Evolutions, and Mega Garchomp Z and threatening them with an OHKO. Additionally, it's able to outrun and hit key metagame Pokemon such as Mega Delphox and Mega Aerodactyl with its Rock-type…",
+          "source": "Champions VGC"
+        },
+        {
+          "name": "Mega Fast Attacker",
           "item": "garchompite-z",
           "itemAlts": [],
           "ability": "rough-skin",
@@ -22555,6 +22621,55 @@
           },
           "level": null,
           "description": "Mega Garchomp Z uses its great Speed and Special Attack to quickly threaten heavy damage against Pokemon like Mega Salamence and Garchomp and trade positively against general metagame staples like Incineroar and Mega Raichu Y.\nDragon Pulse can let Mega Garchomp Z 2HKO Rillaboom without suffering a massive Special…",
+          "source": "Champions VGC"
+        },
+        {
+          "name": "Fast Attacker",
+          "item": "life-orb",
+          "itemAlts": [],
+          "ability": "rough-skin",
+          "nature": "jolly",
+          "tera": [],
+          "moves": [
+            [
+              "earthquake"
+            ],
+            [
+              "dragon-claw"
+            ],
+            [
+              "rock-slide"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 6,
+            "attack": 252,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 252
+          },
+          "sp": {
+            "hp": 2,
+            "attack": 32,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 32
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Garchomp, thanks to its strong offense, good coverage against the current format's major threats, and nice Speed tier, cements itself as a top threat in Regulation M-B, offensively checking the likes of Mega Charizard Y, Sneasler, Incineroar, and Kingambit with ease.\nRock Slide: Rock Slide allows Garchomp to threaten…",
           "source": "Champions VGC"
         },
         {
@@ -22608,105 +22723,6 @@
           "level": null,
           "description": "Given its relatively high Attack and Speed stat, Garchomp can afford to use a bulky set. This allows it to stay on the field longer and deal damage consistently throughout a game, all the while still answering top Pokemon like Mega Charizard Y and Kingambit.\nEarthquake versus Stomping Tantrum: Earthquake deals…",
           "source": "Champions VGC"
-        },
-        {
-          "name": "Choice Scarf",
-          "item": "choice-scarf",
-          "itemAlts": [],
-          "ability": "rough-skin",
-          "nature": "adamant",
-          "tera": [],
-          "moves": [
-            [
-              "earthquake"
-            ],
-            [
-              "stomping-tantrum"
-            ],
-            [
-              "dragon-claw"
-            ],
-            [
-              "rock-slide"
-            ]
-          ],
-          "evs": {
-            "hp": 0,
-            "attack": 228,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 110,
-            "speed": 172
-          },
-          "sp": {
-            "hp": 0,
-            "attack": 29,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 15,
-            "speed": 22
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Choice Scarf Garchomp is able to leverage its high offensive stats, good typing, and coverage to become a versatile threat fit for many teams; thanks to its Choice Scarf, it can outspeed and deal heavy damage to otherwise faster Pokemon like Mega Gengar and Sneasler.\nEarthquake and Stomping Tantrum: Earthquake gives…",
-          "source": "Champions VGC"
-        },
-        {
-          "name": "Glass Cannon",
-          "item": "life-orb",
-          "itemAlts": [
-            "clear-amulet",
-            "choice-band"
-          ],
-          "ability": "rough-skin",
-          "nature": "jolly",
-          "tera": [
-            "steel",
-            "ground",
-            "fire"
-          ],
-          "moves": [
-            [
-              "stomping-tantrum"
-            ],
-            [
-              "earthquake",
-              "rock-slide"
-            ],
-            [
-              "dragon-claw"
-            ],
-            [
-              "protect",
-              "rock-slide"
-            ]
-          ],
-          "evs": {
-            "hp": 4,
-            "attack": 252,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 252
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Garchomp utilizes its high Attack and good Speed to outspeed and greatly weaken foes with powerful spread damage.\nUsing both Stomping Tantrum and Earthquake allows Garchomp to switch between dealing single-target and spread damage. Earthquake, however, is used most effectively when Garchomp's partner is able to use…",
-          "source": "VGC 2025"
         }
       ]
     },
@@ -28625,16 +28641,13 @@
           "source": "Champions OU"
         },
         {
-          "name": "Sand Sweeper",
-          "item": "life-orb",
+          "name": "Choice Scarf",
+          "item": "choice-scarf",
           "itemAlts": [],
-          "ability": "",
-          "nature": "adamant",
+          "ability": "mold-breaker",
+          "nature": "jolly",
           "tera": [],
           "moves": [
-            [
-              "swords-dance"
-            ],
             [
               "earthquake"
             ],
@@ -28642,8 +28655,11 @@
               "iron-head"
             ],
             [
-              "rock-slide",
               "rapid-spin"
+            ],
+            [
+              "stealth-rock",
+              "rock-slide"
             ]
           ],
           "evs": {
@@ -28671,7 +28687,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Excadrill serves as a competent Choice Scarf user due to its great Attack and serviceable Speed, which let it get the jump on Pokemon such as Cinderace and +1 Blaziken, as well as its added utility with Rapid Spin and Stealth Rock. Mold Breaker allows Excadrill to hit Mega Delphox and Rotom-Wash super effectively with…",
           "source": "Champions OU"
         }
       ]
@@ -29557,11 +29573,11 @@
           "name": "Choice Scarf",
           "item": "choice-scarf",
           "itemAlts": [],
-          "ability": "intimidate",
+          "ability": "moxie",
           "nature": "jolly",
           "tera": [
-            "poison",
-            "dark"
+            "dark",
+            "poison"
           ],
           "moves": [
             [
@@ -29571,12 +29587,12 @@
               "knock-off"
             ],
             [
-              "gunk-shot",
-              "stone-edge"
+              "gunk-shot"
             ],
             [
               "stone-edge",
               "close-combat",
+              "foul-play",
               "stealth-rock"
             ]
           ],
@@ -31202,7 +31218,7 @@
             "speed": 0
           },
           "level": null,
-          "description": "Alomomola's gargantuan HP stat, good defensive typing, a slow Flip Turn, and Regenerator make it one of the best defensive pivots available that can reliably pass Wishes to its teammates. On top of reliably gaining recovery from Wish, Protect has many more applications for Alomomola; it allows Alomomola to scout…",
+          "description": "Alomomola's gargantuan HP stat, good defensive typing, a slow Flip Turn, and Regenerator make it one of the best defensive pivots available that can consistently pass Wishes to its teammates. On top of reliably gaining recovery from Wish, Protect has many more applications for Alomomola; it allows Alomomola to scout…",
           "source": "OU"
         },
         {
@@ -37514,7 +37530,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Mega Dragalge's unique defensive typing, incredible special bulk, ability Regenerator, and access to Flip Turn make it an excellent defensive pivot. Mega Dragalge uses these traits to check numerous special threats such as Mega Meganium, non-Psychic Volcarona, Mega Raichu Y, and Rotom-Wash and even physical threats…",
+          "description": "Mega Dragalge's unique defensive typing, incredible special bulk, ability Regenerator, and access to Flip Turn make it an excellent defensive pivot. Mega Dragalge uses these traits to check numerous special threats such as Mega Meganium, non-Psychic Volcarona, and Rotom-Wash and even physical threats such as…",
           "source": "Champions OU"
         },
         {
@@ -41380,45 +41396,45 @@
           "source": "Champions VGC"
         },
         {
-          "name": "Regenerator Wall",
-          "item": "sitrus-berry",
+          "name": "The Pex",
+          "item": "eject-button",
           "itemAlts": [
-            "leftovers",
-            "no-item"
+            "rocky-helmet",
+            "red-card"
           ],
           "ability": "regenerator",
-          "nature": "careful",
+          "nature": "relaxed",
           "tera": [],
           "moves": [
             [
-              "liquidation"
-            ],
-            [
-              "toxic",
               "poison-jab",
-              "toxic-spikes"
+              "infestation"
             ],
             [
-              "haze"
+              "surf",
+              "infestation"
             ],
             [
               "recover"
+            ],
+            [
+              "haze"
             ]
           ],
           "evs": {
             "hp": 252,
             "attack": 0,
-            "defense": 6,
+            "defense": 94,
             "special-attack": 0,
-            "special-defense": 252,
+            "special-defense": 164,
             "speed": 0
           },
           "sp": {
             "hp": 32,
             "attack": 0,
-            "defense": 2,
+            "defense": 13,
             "special-attack": 0,
-            "special-defense": 32,
+            "special-defense": 21,
             "speed": 0
           },
           "ivs": {
@@ -41430,7 +41446,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Toxapex carves itself a niche as a fallback and pivot on offense teams thanks to Eject Button and on defensive teams with its ever reliable resilience. Poison Jab is chosen to directly threaten Fairy-types such as Mega Meganium, Mega Floette, and Mega Clefable. Surf allows Toxapex to hit Poison-resistant and -immune…",
           "source": "Champions OU"
         },
         {
@@ -42776,7 +42792,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Mega Golispod excels as a physical threat thanks to its amazing bulk, excellent typing, and Tough Claws ability. Swords Dance enables Mega Golisopod to become a ferocious sweeper, taking advantage of threats such as Rillaboom. Leech Life provides Mega Golisopod recovery, improving its hit-taking capabilities. Close…",
+          "description": "Mega Golisopod excels as a physical threat thanks to its amazing bulk, excellent typing, and Tough Claws ability. Swords Dance enables Mega Golisopod to become a ferocious sweeper, taking advantage of threats such as Rillaboom. Leech Life provides Mega Golisopod recovery, improving its hit-taking capabilities. Close…",
           "source": "Champions OU"
         }
       ]
@@ -48653,7 +48669,7 @@
     "876": {
       "name": "Indeedee",
       "gen": "Champions VGC",
-      "overview": "Welcome to Battle Stadium Singles Regulation F! This Pokemon has been updated to reflect the new Pokemon that The Indigo Disk has brought!\nIf you feel that this analysis is missing important information, feel free to leave feedback here.",
+      "overview": "Indeedee-F's ability Psychic Surge keeps partners safe from priority attacks such as Fake Out from Rillaboom and Incineroar, Sucker Punch from Kingambit, and Extreme Speed from Hisuian Arcanine. It also greatly enhances the power of Psychic-type partners and enables the powerful move Expanding Force. Redirection from…",
       "sets": [
         {
           "name": "Spread Sweeper",
@@ -48712,10 +48728,8 @@
         },
         {
           "name": "Redirection Support",
-          "item": "psychic-seed",
+          "item": "rocky-helmet",
           "itemAlts": [
-            "rocky-helmet",
-            "sitrus-berry",
             "colbur-berry"
           ],
           "ability": "psychic-surge",
@@ -48726,15 +48740,15 @@
               "follow-me"
             ],
             [
-              "trick-room"
+              "psychic"
             ],
             [
-              "helping-hand"
+              "helping-hand",
+              "protect"
             ],
             [
-              "psychic",
-              "terrain-pulse",
-              "imprison"
+              "trick-room",
+              "protect"
             ]
           ],
           "evs": {
@@ -48762,7 +48776,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Indeedee-F's most important qualities are its ability to effortlessly set Psychic Terrain with Psychic Surge and its capacity to redirect attacks with Follow Me. It also offers speed control for slower partners through Trick Room and damage amplification through Helping Hand. This enables allies to set up or attack…",
           "source": "Champions VGC"
         },
         {
@@ -53483,9 +53497,59 @@
     },
     "923": {
       "name": "Pawmot",
-      "gen": "Champions OU",
-      "overview": "This analysis is for the Regulation C format of Battle Stadium Singles, which lasts until June 30th, 2023. For more information on this format and its current events, check out the format page!\nIf you feel this analysis is missing anything important or needs an update, feel free to suggest any changes here.",
+      "gen": "Champions VGC",
+      "overview": "Pawmot functions primarily as a fast and frail attacker, and its Electric / Fighting STAB combination provides strong metagame coverage. Close Combat hits Incineroar and Archaludon, and Double Shock OHKOes Mega Charizard Y and the format's Flying- and Water-types, such as Mega Staraptor, Basculegion-M, and Milotic.…",
       "sets": [
+        {
+          "name": "Offensive Support",
+          "item": "focus-sash",
+          "itemAlts": [],
+          "ability": "iron-fist",
+          "nature": "jolly",
+          "tera": [],
+          "moves": [
+            [
+              "double-shock"
+            ],
+            [
+              "close-combat"
+            ],
+            [
+              "fake-out"
+            ],
+            [
+              "revival-blessing",
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 6,
+            "attack": 252,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 252
+          },
+          "sp": {
+            "hp": 2,
+            "attack": 32,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 32
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Pawmot is fast and deals high damage with its STAB moves. Additionally, Pawmot can support its partners with Fake Out, allowing them to set up or reposition.\nPawmot often runs the move Revival Blessing, which is unique to itself in the format. Importantly, this allows it to keep up your team's offensive presence by…",
+          "source": "Champions VGC"
+        },
         {
           "name": "Offensive",
           "item": "life-orb",
@@ -53635,52 +53699,6 @@
           "level": null,
           "description": "Pawmot's good offensive stats and unique support movepool give it a good niche in the metagame.\nDouble Shock and Close Combat are its most important attacks, but note that it can only use Double Shock once without Terastallizing. Once Terastillized, Pawmot you can use Double Shock continuously for big damage, even on…",
           "source": "Battle Stadium"
-        },
-        {
-          "name": "All-out Attacker (Pawmot)",
-          "item": "life-orb",
-          "itemAlts": [
-            "heavy-duty-boots"
-          ],
-          "ability": "iron-fist",
-          "nature": "jolly",
-          "tera": [
-            "electric"
-          ],
-          "moves": [
-            [
-              "double-shock"
-            ],
-            [
-              "close-combat"
-            ],
-            [
-              "knock-off",
-              "ice-punch"
-            ],
-            [
-              "mach-punch"
-            ]
-          ],
-          "evs": {
-            "hp": 0,
-            "attack": 252,
-            "defense": 4,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 252
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Set Details\nPawmot is a devastating wallbreaker, utilizing its unique STAB combination to destroy common defensive Pokemon such as Slowbro and Registeel. Knock Off can remove items from switch-ins including Chesnaught and Reuniclus, while Ice Punch can hit Dragon- and Grass-types such as Noivern and Amoonguss. Mach…",
-          "source": "RU"
         }
       ]
     },
@@ -55967,7 +55985,7 @@
           "source": "Battle Stadium"
         },
         {
-          "name": "Sun Sweeper",
+          "name": "Sun Abuser",
           "item": "choice-specs",
           "itemAlts": [],
           "ability": "",
@@ -55977,21 +55995,16 @@
           ],
           "moves": [
             [
-              "flamethrower",
-              "fire-blast"
+              "flamethrower"
             ],
             [
               "overheat"
             ],
             [
-              "giga-drain",
-              "flamethrower",
-              "leaf-storm"
+              "giga-drain"
             ],
             [
-              "solar-beam",
-              "giga-drain",
-              "leaf-storm"
+              "solar-beam"
             ]
           ],
           "evs": {
@@ -56011,7 +56024,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Scovillain is a hard hitting wallbreaker on sun teams. Overheat is the most heavy-hitting option, and it allows it to 2HKO Skeledirge in the sun. Solar Beam provides additional damage over Giga Drain, allowing Scovillain to OHKO specially defensive Rotom-Wash and Slowking. Choice Specs provides Scovillain with a major…",
           "source": "UU"
         }
       ]
