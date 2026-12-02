@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T20:25:22.145Z",
+  "generatedAt": "2026-12-02T04:47:41.988Z",
   "source": "https://pkmn.github.io/smogon/data/",
   "formats": [
     "Champions VGC",
@@ -54688,23 +54688,24 @@
           "source": "Champions BSS"
         },
         {
-          "name": "Fast Swords Dance",
-          "item": "focus-sash",
+          "name": "Swords Dance",
+          "item": "air-balloon",
           "itemAlts": [
+            "focus-sash",
             "life-orb"
           ],
           "ability": "weak-armor",
-          "nature": "jolly",
+          "nature": "adamant",
           "tera": [],
           "moves": [
             [
               "swords-dance"
             ],
             [
-              "poltergeist"
+              "bitter-blade"
             ],
             [
-              "bitter-blade"
+              "poltergeist"
             ],
             [
               "shadow-sneak"
@@ -54713,17 +54714,17 @@
           "evs": {
             "hp": 2,
             "attack": 252,
-            "defense": 0,
+            "defense": 4,
             "special-attack": 0,
-            "special-defense": 4,
+            "special-defense": 0,
             "speed": 252
           },
           "sp": {
             "hp": 1,
             "attack": 32,
-            "defense": 0,
+            "defense": 1,
             "special-attack": 0,
-            "special-defense": 1,
+            "special-defense": 0,
             "speed": 32
           },
           "ivs": {
@@ -54735,47 +54736,44 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Armed with a potent offensive typing, Weak Armor, and Swords Dance, Ceruledge is one of the tier's most lethal wallbreakers and late-game cleaners. Poltergeist serves as its strongest STAB option, pummeling and 2HKOing Primarina and Mega Charizard X, and, because it doesn’t make contact, lets Ceruledge bypass Rocky…",
           "source": "Champions OU"
         },
         {
-          "name": "Bulky Swords Dance",
-          "item": "shuca-berry",
-          "itemAlts": [
-            "colbur-berry"
+          "name": "Bulk Up Sweeper",
+          "item": "leftovers",
+          "itemAlts": [],
+          "ability": "",
+          "nature": "impish",
+          "tera": [
+            "fairy",
+            "grass",
+            "fire"
           ],
-          "ability": "weak-armor",
-          "nature": "adamant",
-          "tera": [],
           "moves": [
-            [
-              "swords-dance"
-            ],
-            [
-              "poltergeist"
-            ],
             [
               "bitter-blade"
             ],
             [
-              "shadow-sneak"
+              "bulk-up"
+            ],
+            [
+              "taunt"
+            ],
+            [
+              "shadow-sneak",
+              "tera-blast",
+              "flame-charge",
+              "will-o-wisp"
             ]
           ],
           "evs": {
-            "hp": 204,
-            "attack": 252,
-            "defense": 0,
+            "hp": 252,
+            "attack": 4,
+            "defense": 252,
             "special-attack": 0,
             "special-defense": 0,
-            "speed": 54
-          },
-          "sp": {
-            "hp": 26,
-            "attack": 32,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 8
+            "speed": 0
           },
           "ivs": {
             "hp": 31,
@@ -54786,8 +54784,8 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
-          "source": "Champions OU"
+          "description": "Bulk Up Ceruledge makes excellent use of both its respectable bulk and Bitter Blade's high recovery. By changing its typing to a more defense oriented one, while maintaining the Fire immunity thanks to Flash Fire, Ceruledge can set up Bulk Ups on a variety of common Pokemon, ranging from Corviknight, Kingambit,…",
+          "source": "Battle Stadium"
         }
       ]
     },

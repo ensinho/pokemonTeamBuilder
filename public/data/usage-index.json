@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T20:25:56.512Z",
-  "month": "2026-10",
-  "source": "https://www.smogon.com/stats/2026-10/",
+  "generatedAt": "2026-12-02T04:47:57.723Z",
+  "month": "2026-11",
+  "source": "https://www.smogon.com/stats/2026-11/",
   "default": "gen9championsvgc2026regmc",
   "formats": [
     {
@@ -16,10 +16,10 @@
         1630,
         1760
       ],
-      "totalBattles": 1649648,
-      "species": 124,
+      "totalBattles": 1063949,
+      "species": 121,
       "file": "usage/gen9championsvgc2026regmc.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9championsvgc2026regmb",
@@ -78,10 +78,10 @@
         1630,
         1760
       ],
-      "totalBattles": 262609,
+      "totalBattles": 169838,
       "species": 123,
       "file": "usage/gen9championsvgc2026regmcbo3.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9championsvgc2026regmbbo3",
@@ -112,10 +112,10 @@
         1630,
         1760
       ],
-      "totalBattles": 106694,
-      "species": 129,
+      "totalBattles": 71011,
+      "species": 124,
       "file": "usage/gen9championsou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9championsuu",
@@ -129,10 +129,10 @@
         1630,
         1760
       ],
-      "totalBattles": 1160,
-      "species": 127,
+      "totalBattles": 411,
+      "species": 130,
       "file": "usage/gen9championsuu.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9championsbssregmc",
@@ -146,10 +146,10 @@
         1630,
         1760
       ],
-      "totalBattles": 87848,
-      "species": 125,
+      "totalBattles": 53645,
+      "species": 122,
       "file": "usage/gen9championsbssregmc.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9championsbssregmb",
@@ -180,10 +180,10 @@
         1695,
         1825
       ],
-      "totalBattles": 608936,
+      "totalBattles": 568176,
       "species": 143,
       "file": "usage/gen9ou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9ubers",
@@ -197,10 +197,10 @@
         1630,
         1760
       ],
-      "totalBattles": 69801,
-      "species": 127,
+      "totalBattles": 58808,
+      "species": 128,
       "file": "usage/gen9ubers.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9ubersuu",
@@ -231,10 +231,10 @@
         1630,
         1760
       ],
-      "totalBattles": 32224,
+      "totalBattles": 36493,
       "species": 145,
       "file": "usage/gen9uu.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9ru",
@@ -248,10 +248,10 @@
         1630,
         1760
       ],
-      "totalBattles": 16449,
-      "species": 145,
+      "totalBattles": 15865,
+      "species": 144,
       "file": "usage/gen9ru.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9nu",
@@ -265,10 +265,10 @@
         1630,
         1760
       ],
-      "totalBattles": 8327,
-      "species": 142,
+      "totalBattles": 6586,
+      "species": 144,
       "file": "usage/gen9nu.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9pu",
@@ -282,10 +282,10 @@
         1630,
         1760
       ],
-      "totalBattles": 9959,
+      "totalBattles": 8425,
       "species": 142,
       "file": "usage/gen9pu.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9zu",
@@ -299,10 +299,10 @@
         1630,
         1760
       ],
-      "totalBattles": 4462,
+      "totalBattles": 4624,
       "species": 145,
       "file": "usage/gen9zu.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9lc",
@@ -316,10 +316,10 @@
         1630,
         1760
       ],
-      "totalBattles": 6789,
-      "species": 142,
+      "totalBattles": 6055,
+      "species": 144,
       "file": "usage/gen9lc.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9nfe",
@@ -350,10 +350,10 @@
         1630,
         1760
       ],
-      "totalBattles": 63773,
-      "species": 143,
+      "totalBattles": 56084,
+      "species": 141,
       "file": "usage/gen9monotype.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9anythinggoes",
@@ -367,10 +367,10 @@
         1630,
         1760
       ],
-      "totalBattles": 118556,
-      "species": 132,
+      "totalBattles": 113492,
+      "species": 133,
       "file": "usage/gen9anythinggoes.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen91v1",
@@ -384,10 +384,10 @@
         1630,
         1760
       ],
-      "totalBattles": 29709,
-      "species": 140,
+      "totalBattles": 14303,
+      "species": 139,
       "file": "usage/gen91v1.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9cap",
@@ -401,10 +401,10 @@
         1630,
         1760
       ],
-      "totalBattles": 903,
-      "species": 100,
+      "totalBattles": 505,
+      "species": 93,
       "file": "usage/gen9cap.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9doublesou",
@@ -418,10 +418,10 @@
         1695,
         1825
       ],
-      "totalBattles": 183872,
-      "species": 141,
+      "totalBattles": 154743,
+      "species": 143,
       "file": "usage/gen9doublesou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9doublesubers",
@@ -435,10 +435,10 @@
         1630,
         1760
       ],
-      "totalBattles": 55051,
+      "totalBattles": 53749,
       "species": 133,
       "file": "usage/gen9doublesubers.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9doublesuu",
@@ -452,10 +452,10 @@
         1630,
         1760
       ],
-      "totalBattles": 15685,
-      "species": 145,
+      "totalBattles": 11172,
+      "species": 146,
       "file": "usage/gen9doublesuu.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen92v2doubles",
@@ -469,10 +469,10 @@
         1630,
         1760
       ],
-      "totalBattles": 3435,
-      "species": 139,
+      "totalBattles": 2501,
+      "species": 140,
       "file": "usage/gen92v2doubles.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9vgc2024regg",
@@ -486,10 +486,10 @@
         1630,
         1760
       ],
-      "totalBattles": 1864,
-      "species": 139,
+      "totalBattles": 79,
+      "species": 44,
       "file": "usage/gen9vgc2024regg.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9nationaldex",
@@ -503,10 +503,10 @@
         1630,
         1760
       ],
-      "totalBattles": 419320,
-      "species": 138,
+      "totalBattles": 341557,
+      "species": 140,
       "file": "usage/gen9nationaldex.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9nationaldexubers",
@@ -520,10 +520,10 @@
         1630,
         1760
       ],
-      "totalBattles": 99787,
-      "species": 128,
+      "totalBattles": 86606,
+      "species": 130,
       "file": "usage/gen9nationaldexubers.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9nationaldexuu",
@@ -537,10 +537,10 @@
         1630,
         1760
       ],
-      "totalBattles": 1771,
-      "species": 145,
+      "totalBattles": 1659,
+      "species": 142,
       "file": "usage/gen9nationaldexuu.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9nationaldexmonotype",
@@ -554,10 +554,10 @@
         1630,
         1760
       ],
-      "totalBattles": 15726,
-      "species": 140,
+      "totalBattles": 10971,
+      "species": 142,
       "file": "usage/gen9nationaldexmonotype.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen9nationaldexdoubles",
@@ -571,10 +571,10 @@
         1630,
         1760
       ],
-      "totalBattles": 98843,
-      "species": 136,
+      "totalBattles": 92195,
+      "species": 138,
       "file": "usage/gen9nationaldexdoubles.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen8ou",
@@ -588,10 +588,10 @@
         1630,
         1760
       ],
-      "totalBattles": 6826,
-      "species": 144,
+      "totalBattles": 7352,
+      "species": 143,
       "file": "usage/gen8ou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen8ubers",
@@ -622,10 +622,10 @@
         1630,
         1760
       ],
-      "totalBattles": 209,
+      "totalBattles": 218,
       "species": 96,
       "file": "usage/gen8doublesou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen7ou",
@@ -639,10 +639,10 @@
         1630,
         1760
       ],
-      "totalBattles": 57773,
-      "species": 137,
+      "totalBattles": 59427,
+      "species": 138,
       "file": "usage/gen7ou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen6ou",
@@ -656,10 +656,10 @@
         1630,
         1760
       ],
-      "totalBattles": 22293,
+      "totalBattles": 21056,
       "species": 135,
       "file": "usage/gen6ou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen5ou",
@@ -673,10 +673,10 @@
         1630,
         1760
       ],
-      "totalBattles": 25983,
-      "species": 148,
+      "totalBattles": 23863,
+      "species": 147,
       "file": "usage/gen5ou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen4ou",
@@ -690,10 +690,10 @@
         1630,
         1760
       ],
-      "totalBattles": 55445,
-      "species": 124,
+      "totalBattles": 49038,
+      "species": 136,
       "file": "usage/gen4ou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen3ou",
@@ -707,10 +707,10 @@
         1630,
         1760
       ],
-      "totalBattles": 198165,
-      "species": 141,
+      "totalBattles": 203700,
+      "species": 137,
       "file": "usage/gen3ou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen2ou",
@@ -724,10 +724,10 @@
         1630,
         1760
       ],
-      "totalBattles": 3104,
+      "totalBattles": 2693,
       "species": 80,
       "file": "usage/gen2ou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     },
     {
       "id": "gen1ou",
@@ -741,10 +741,10 @@
         1630,
         1760
       ],
-      "totalBattles": 13083,
-      "species": 72,
+      "totalBattles": 10855,
+      "species": 68,
       "file": "usage/gen1ou.json",
-      "month": "2026-10"
+      "month": "2026-11"
     }
   ]
 }

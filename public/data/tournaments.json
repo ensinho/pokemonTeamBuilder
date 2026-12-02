@@ -1,8 +1,3101 @@
 {
-  "generatedAt": "2026-11-30T20:25:16.700Z",
+  "generatedAt": "2026-12-02T04:47:37.151Z",
   "source": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw",
   "count": 120,
   "teams": [
+    {
+      "id": "5c69fd4d0f100991",
+      "title": "KoonKy's Stuttgart Regional 2027 Champion Team",
+      "player": "Koen van Cann",
+      "author": "koon_ky",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "Champion",
+      "date": "30 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/5c69fd4d0f100991",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": true,
+      "pokemons": [
+        {
+          "id": 26,
+          "name": "Raichu-Mega-Y",
+          "item": "Raichunite Y",
+          "ability": "Lightning Rod",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 1,
+            "spd": 5,
+            "spe": 28
+          },
+          "moves": [
+            "Protect",
+            "Zap Cannon",
+            "Focus Blast",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 7,
+            "spa": 17,
+            "spd": 10,
+            "spe": 32
+          },
+          "moves": [
+            "Protect",
+            "Hyper Voice",
+            "Draco Meteor",
+            "Tailwind"
+          ]
+        },
+        {
+          "id": 59,
+          "name": "Arcanine-Hisui",
+          "item": "Focus Sash",
+          "ability": "Rock Head",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "hp": 1,
+            "atk": 32,
+            "spd": 1,
+            "spe": 32
+          },
+          "moves": [
+            "Protect",
+            "Flare Blitz",
+            "Head Smash",
+            "Extreme Speed"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Miracle Seed",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 26,
+            "atk": 15,
+            "def": 16,
+            "spd": 1,
+            "spe": 8
+          },
+          "moves": [
+            "Grassy Glide",
+            "U-turn",
+            "Wood Hammer",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "Grassy Seed",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "atk": 32,
+            "def": 2,
+            "spe": 32
+          },
+          "moves": [
+            "Close Combat",
+            "Dire Claw",
+            "Acrobatics",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Life Orb",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "atk": 32,
+            "spd": 1,
+            "spe": 1
+          },
+          "moves": [
+            "Kowtow Cleave",
+            "Protect",
+            "Sucker Punch",
+            "Swords Dance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3fc65edf904820fa",
+      "title": "Hoej's Stuttgart Regional 2027 Runner Up Team",
+      "player": "Frederik Høj Nielsen",
+      "author": "Hoej_Hs",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "Runner Up",
+      "date": "30 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/3fc65edf904820fa",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": true,
+      "pokemons": [
+        {
+          "id": 6,
+          "name": "Charizard-Mega-Y",
+          "item": "Charizardite Y",
+          "ability": "Blaze",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 30,
+            "def": 25,
+            "spa": 1,
+            "spd": 10
+          },
+          "moves": [
+            "Heat Wave",
+            "Ancient Power",
+            "Weather Ball",
+            "Protect"
+          ]
+        },
+        {
+          "id": 727,
+          "name": "Incineroar",
+          "item": "Chople Berry",
+          "ability": "Intimidate",
+          "nature": "Sassy",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 14,
+            "spd": 20
+          },
+          "moves": [
+            "Flare Blitz",
+            "Snarl",
+            "Parting Shot",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 730,
+          "name": "Primarina",
+          "item": "Leftovers",
+          "ability": "Liquid Voice",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 29,
+            "spa": 5
+          },
+          "moves": [
+            "Protect",
+            "Hyper Voice",
+            "Moonblast",
+            "Calm Mind"
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Venusaur",
+          "item": "Focus Sash",
+          "ability": "Chlorophyll",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "spa": 32,
+            "spe": 32
+          },
+          "moves": [
+            "Sleep Powder",
+            "Leaf Storm",
+            "Sludge Bomb",
+            "Protect"
+          ]
+        },
+        {
+          "id": 979,
+          "name": "Annihilape",
+          "item": "Spell Tag",
+          "ability": "Defiant",
+          "nature": "Brave",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "atk": 5,
+            "spd": 29
+          },
+          "moves": [
+            "Rage Fist",
+            "Drain Punch",
+            "Bulk Up",
+            "Protect"
+          ]
+        },
+        {
+          "id": 981,
+          "name": "Farigiraf",
+          "item": "Sitrus Berry",
+          "ability": "Armor Tail",
+          "nature": "Bold",
+          "level": 50,
+          "evs": {
+            "hp": 29,
+            "def": 20,
+            "spd": 17
+          },
+          "moves": [
+            "Psychic",
+            "Thunderbolt",
+            "Trick Room",
+            "Beat Up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3fc65edf904820fa-2",
+      "title": "NikolajHoej's Stuttgart Regional 2027 Top 16 Team",
+      "player": "Nikolaj Høj Nielsen",
+      "author": "NikolajHoej",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "12th",
+      "date": "30 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/3fc65edf904820fa",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 6,
+          "name": "Charizard-Mega-Y",
+          "item": "Charizardite Y",
+          "ability": "Blaze",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 30,
+            "def": 25,
+            "spa": 1,
+            "spd": 10
+          },
+          "moves": [
+            "Heat Wave",
+            "Ancient Power",
+            "Weather Ball",
+            "Protect"
+          ]
+        },
+        {
+          "id": 727,
+          "name": "Incineroar",
+          "item": "Chople Berry",
+          "ability": "Intimidate",
+          "nature": "Sassy",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 14,
+            "spd": 20
+          },
+          "moves": [
+            "Flare Blitz",
+            "Snarl",
+            "Parting Shot",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 730,
+          "name": "Primarina",
+          "item": "Leftovers",
+          "ability": "Liquid Voice",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 29,
+            "spa": 5
+          },
+          "moves": [
+            "Protect",
+            "Hyper Voice",
+            "Moonblast",
+            "Calm Mind"
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Venusaur",
+          "item": "Focus Sash",
+          "ability": "Chlorophyll",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "spa": 32,
+            "spe": 32
+          },
+          "moves": [
+            "Sleep Powder",
+            "Leaf Storm",
+            "Sludge Bomb",
+            "Protect"
+          ]
+        },
+        {
+          "id": 979,
+          "name": "Annihilape",
+          "item": "Spell Tag",
+          "ability": "Defiant",
+          "nature": "Brave",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "atk": 5,
+            "spd": 29
+          },
+          "moves": [
+            "Rage Fist",
+            "Drain Punch",
+            "Bulk Up",
+            "Protect"
+          ]
+        },
+        {
+          "id": 981,
+          "name": "Farigiraf",
+          "item": "Sitrus Berry",
+          "ability": "Armor Tail",
+          "nature": "Bold",
+          "level": 50,
+          "evs": {
+            "hp": 29,
+            "def": 20,
+            "spd": 17
+          },
+          "moves": [
+            "Psychic",
+            "Thunderbolt",
+            "Trick Room",
+            "Beat Up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4b8f1843bec25035",
+      "title": "Mark's Stuttgart Regional 2027 Top 32 Team",
+      "player": "Mark Mullender",
+      "author": "MarK_bscrew",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "20th",
+      "date": "30 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/4b8f1843bec25035",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 26,
+          "name": "Raichu-Mega-Y",
+          "item": "Raichunite Y",
+          "ability": "Lightning Rod",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 1,
+            "spd": 5,
+            "spe": 28
+          },
+          "moves": [
+            "Zap Cannon",
+            "Fake Out",
+            "Protect",
+            "Focus Blast"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 7,
+            "spa": 17,
+            "spd": 10,
+            "spe": 32
+          },
+          "moves": [
+            "Hyper Voice",
+            "Protect",
+            "Draco Meteor",
+            "Tailwind"
+          ]
+        },
+        {
+          "id": 59,
+          "name": "Arcanine-Hisui",
+          "item": "Focus Sash",
+          "ability": "Rock Head",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "hp": 1,
+            "atk": 32,
+            "spd": 1,
+            "spe": 32
+          },
+          "moves": [
+            "Flare Blitz",
+            "Head Smash",
+            "Extreme Speed",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Miracle Seed",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 26,
+            "atk": 15,
+            "def": 16,
+            "spd": 1,
+            "spe": 8
+          },
+          "moves": [
+            "Wood Hammer",
+            "Fake Out",
+            "U-turn",
+            "Grassy Glide"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "Grassy Seed",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "atk": 32,
+            "def": 2,
+            "spe": 32
+          },
+          "moves": [
+            "Dire Claw",
+            "Protect",
+            "Acrobatics",
+            "Close Combat"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Life Orb",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "atk": 32,
+            "spd": 1,
+            "spe": 1
+          },
+          "moves": [
+            "Protect",
+            "Kowtow Cleave",
+            "Swords Dance",
+            "Sucker Punch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0045b621b0d776c0",
+      "title": "Jannik's Stuttgart Regional 2027 Top 64 Team",
+      "player": "Jannik Koch",
+      "author": "Lightoz18",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "35th",
+      "date": "30 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/0045b621b0d776c0",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 6,
+          "name": "Charizard-Mega-Y",
+          "item": "Charizardite Y",
+          "ability": "Blaze",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 12,
+            "spa": 1,
+            "spe": 21
+          },
+          "moves": [
+            "Heat Wave",
+            "Solar Beam",
+            "Weather Ball",
+            "Protect"
+          ]
+        },
+        {
+          "id": 445,
+          "name": "Garchomp-Mega-Z",
+          "item": "Garchompite Z",
+          "ability": "Rough Skin",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 8,
+            "def": 1,
+            "spa": 25,
+            "spe": 32
+          },
+          "moves": [
+            "Draco Meteor",
+            "Power Gem",
+            "Earth Power",
+            "Protect"
+          ]
+        },
+        {
+          "id": 730,
+          "name": "Primarina",
+          "item": "Fairy Feather",
+          "ability": "Liquid Voice",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 27,
+            "def": 14,
+            "spa": 24,
+            "spe": 1
+          },
+          "moves": [
+            "Moonblast",
+            "Hyper Voice",
+            "Dazzling Gleam",
+            "Protect"
+          ]
+        },
+        {
+          "id": 970,
+          "name": "Glimmora",
+          "item": "Life Orb",
+          "ability": "Toxic Debris",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 15,
+            "spa": 30,
+            "spd": 8,
+            "spe": 13
+          },
+          "moves": [
+            "Power Gem",
+            "Sludge Bomb",
+            "Earth Power",
+            "Spiky Shield"
+          ]
+        },
+        {
+          "id": 981,
+          "name": "Farigiraf",
+          "item": "Sitrus Berry",
+          "ability": "Armor Tail",
+          "nature": "Relaxed",
+          "level": 50,
+          "evs": {
+            "hp": 29,
+            "def": 24,
+            "spd": 13
+          },
+          "moves": [
+            "Psychic",
+            "Helping Hand",
+            "Trick Room",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Chople Berry",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "atk": 25,
+            "def": 9
+          },
+          "moves": [
+            "Kowtow Cleave",
+            "Iron Head",
+            "Low Kick",
+            "Sucker Punch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "95df30a60aa79845",
+      "title": "DarkGold's Stuttgart Regional 2027 Top 4 Team",
+      "player": "Antoine Guyader",
+      "author": "AntoineDG26",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "3rd",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/95df30a60aa79845",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": true,
+      "pokemons": [
+        {
+          "id": 149,
+          "name": "Dragonite-Mega",
+          "item": "Dragoninite",
+          "ability": "Multiscale",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 13,
+            "spa": 20,
+            "spd": 1,
+            "spe": 32
+          },
+          "moves": [
+            "Protect",
+            "Heat Wave",
+            "Dragon Pulse",
+            "Tailwind"
+          ]
+        },
+        {
+          "id": 670,
+          "name": "Floette-Eternal-Mega",
+          "item": "Floettite",
+          "ability": "Flower Veil",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 22,
+            "def": 17,
+            "spa": 5,
+            "spe": 22
+          },
+          "moves": [
+            "Protect",
+            "Calm Mind",
+            "Draining Kiss",
+            "Dazzling Gleam"
+          ]
+        },
+        {
+          "id": 727,
+          "name": "Incineroar",
+          "item": "Sitrus Berry",
+          "ability": "Intimidate",
+          "nature": "Careful",
+          "level": 50,
+          "evs": {
+            "hp": 31,
+            "def": 6,
+            "spd": 1,
+            "spe": 28
+          },
+          "moves": [
+            "Fake Out",
+            "Taunt",
+            "Flare Blitz",
+            "Parting Shot"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Choice Scarf",
+          "ability": "Adaptability",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "atk": 26,
+            "def": 8,
+            "spe": 32
+          },
+          "moves": [
+            "Wave Crash",
+            "Last Respects",
+            "Flip Turn",
+            "Aqua Jet"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Miracle Seed",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 24,
+            "atk": 25,
+            "def": 1,
+            "spd": 15,
+            "spe": 1
+          },
+          "moves": [
+            "Fake Out",
+            "Wood Hammer",
+            "Grassy Glide",
+            "High Horsepower"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "White Herb",
+          "ability": "Unburden",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "hp": 22,
+            "atk": 17,
+            "spd": 12,
+            "spe": 15
+          },
+          "moves": [
+            "Close Combat",
+            "Rock Tomb",
+            "Gunk Shot",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "17f4d31850594aec",
+      "title": "FedeCampoVGC's Stuttgart Regional 2027 Top 4 Team",
+      "player": "Federico Camporesi",
+      "author": "FedeCampoVGC",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "4th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/17f4d31850594aec",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": true,
+      "pokemons": [
+        {
+          "id": 478,
+          "name": "Froslass-Mega",
+          "item": "Froslassite",
+          "ability": "Cursed Body",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Blizzard",
+            "Shadow Ball",
+            "Aurora Veil",
+            "Protect"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Draco Meteor",
+            "Hyper Voice",
+            "Tailwind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Mystic Water",
+          "ability": "Adaptability",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Wave Crash",
+            "Aqua Jet",
+            "Last Respects",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Life Orb",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Wood Hammer",
+            "Grassy Glide",
+            "High Horsepower",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "White Herb",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Close Combat",
+            "Dire Claw",
+            "Fake Out",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Black Glasses",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Kowtow Cleave",
+            "Sucker Punch",
+            "Swords Dance",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a06734890eeb9de4",
+      "title": "Ceree's Stuttgart Regional 2027 Top 8 Team",
+      "player": "Luca Ceribelli",
+      "author": "cereevgc",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "5th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/a06734890eeb9de4",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 6,
+          "name": "Charizard-Mega-Y",
+          "item": "Charizardite Y",
+          "ability": "Blaze",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 10,
+            "def": 1,
+            "spa": 23,
+            "spe": 32
+          },
+          "moves": [
+            "Heat Wave",
+            "Weather Ball",
+            "Ancient Power",
+            "Protect"
+          ]
+        },
+        {
+          "id": 727,
+          "name": "Incineroar",
+          "item": "Chople Berry",
+          "ability": "Intimidate",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 31,
+            "atk": 15,
+            "def": 7,
+            "spd": 5,
+            "spe": 8
+          },
+          "moves": [
+            "Flare Blitz",
+            "Darkest Lariat",
+            "Fake Out",
+            "Parting Shot"
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Venusaur",
+          "item": "Focus Sash",
+          "ability": "Chlorophyll",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "spa": 32,
+            "spe": 32
+          },
+          "moves": [
+            "Leaf Storm",
+            "Sludge Bomb",
+            "Sleep Powder",
+            "Protect"
+          ]
+        },
+        {
+          "id": 464,
+          "name": "Rhyperior",
+          "item": "Life Orb",
+          "ability": "Solid Rock",
+          "nature": "Brave",
+          "level": 50,
+          "evs": {
+            "hp": 29,
+            "atk": 32,
+            "spd": 5
+          },
+          "moves": [
+            "High Horsepower",
+            "Rock Slide",
+            "Rock Wrecker",
+            "Protect"
+          ]
+        },
+        {
+          "id": 981,
+          "name": "Farigiraf",
+          "item": "Sitrus Berry",
+          "ability": "Armor Tail",
+          "nature": "Calm",
+          "level": 50,
+          "evs": {
+            "hp": 29,
+            "def": 17,
+            "spd": 20
+          },
+          "moves": [
+            "Psychic",
+            "Helping Hand",
+            "Trick Room",
+            "Protect"
+          ]
+        },
+        {
+          "id": 700,
+          "name": "Sylveon",
+          "item": "Fairy Feather",
+          "ability": "Pixilate",
+          "nature": "Quiet",
+          "level": 50,
+          "evs": {
+            "hp": 19,
+            "def": 27,
+            "spa": 20
+          },
+          "moves": [
+            "Hyper Voice",
+            "Yawn",
+            "Moonblast",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c7d60ca17e3eba32",
+      "title": "Ghiso's Stuttgart Regional 2027 Top 8 Team",
+      "player": "Matteo Ghisini",
+      "author": "Ghiso__",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "6th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/c7d60ca17e3eba32",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 970,
+          "name": "Glimmora-Mega",
+          "item": "Glimmoranite",
+          "ability": "Toxic Debris",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Sludge Bomb",
+            "Power Gem",
+            "Earth Power",
+            "Spiky Shield"
+          ]
+        },
+        {
+          "id": 398,
+          "name": "Staraptor-Mega",
+          "item": "Staraptite",
+          "ability": "Intimidate",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Brave Bird",
+            "Close Combat",
+            "Tailwind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 637,
+          "name": "Volcarona",
+          "item": "Focus Sash",
+          "ability": "Flame Body",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Overheat",
+            "Struggle Bug",
+            "Rage Powder",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Miracle Seed",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Wood Hammer",
+            "Grassy Glide",
+            "High Horsepower",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Black Glasses",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Kowtow Cleave",
+            "Sucker Punch",
+            "Swords Dance",
+            "Protect"
+          ]
+        },
+        {
+          "id": 887,
+          "name": "Dragapult",
+          "item": "Life Orb",
+          "ability": "Clear Body",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Draco Meteor",
+            "Shadow Ball",
+            "Will-O-Wisp",
+            "Light Screen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c46fe5a7a12ff6b4",
+      "title": "SuperPawmi's Stuttgart Regional 2027 Top 8 Team",
+      "player": "SuperPawmi",
+      "author": "SuperPawmi",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "7th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/c46fe5a7a12ff6b4",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 478,
+          "name": "Froslass-Mega",
+          "item": "Froslassite",
+          "ability": "Cursed Body",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Blizzard",
+            "Shadow Ball",
+            "Aurora Veil",
+            "Protect"
+          ]
+        },
+        {
+          "id": 445,
+          "name": "Garchomp-Mega-Z",
+          "item": "Garchompite Z",
+          "ability": "Rough Skin",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Draco Meteor",
+            "Power Gem",
+            "Earth Power",
+            "Protect"
+          ]
+        },
+        {
+          "id": 748,
+          "name": "Toxapex",
+          "item": "Leftovers",
+          "ability": "Regenerator",
+          "nature": "Relaxed",
+          "level": 50,
+          "moves": [
+            "Infestation",
+            "Toxic",
+            "Wide Guard",
+            "Baneful Bunker"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Miracle Seed",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Wood Hammer",
+            "Grassy Glide",
+            "High Horsepower",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "White Herb",
+          "ability": "Unburden",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Dire Claw",
+            "Close Combat",
+            "Fake Out",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Life Orb",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Kowtow Cleave",
+            "Sucker Punch",
+            "Swords Dance",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cbf95b8914d46a68",
+      "title": "Calculus' Stuttgart Regional 2027 Top 8 Team",
+      "player": "Calculus",
+      "author": "CalcVGC",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "8th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/cbf95b8914d46a68",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 6,
+          "name": "Charizard-Mega-Y",
+          "item": "Charizardite Y",
+          "ability": "Blaze",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Heat Wave",
+            "Weather Ball",
+            "Solar Beam",
+            "Protect"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Hyper Voice",
+            "Draco Meteor",
+            "Tailwind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Choice Scarf",
+          "ability": "Adaptability",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Wave Crash",
+            "Last Respects",
+            "Flip Turn",
+            "Aqua Jet"
+          ]
+        },
+        {
+          "id": 750,
+          "name": "Mudsdale",
+          "item": "Life Orb",
+          "ability": "Inner Focus",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "High Horsepower",
+            "Heavy Slam",
+            "Rock Slide",
+            "Protect"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "Focus Sash",
+          "ability": "Poison Touch",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Fake Out",
+            "Dire Claw",
+            "Close Combat",
+            "Protect"
+          ]
+        },
+        {
+          "id": 981,
+          "name": "Farigiraf",
+          "item": "Sitrus Berry",
+          "ability": "Armor Tail",
+          "nature": "Calm",
+          "level": 50,
+          "moves": [
+            "Psychic",
+            "Thunderbolt",
+            "Helping Hand",
+            "Trick Room"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6864addb3ff0ac4b",
+      "title": "Anton Glagow's Stuttgart Regional 2027 Top 16 Team",
+      "player": "Anton Glagow",
+      "author": "Anton Glagow",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "9th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/6864addb3ff0ac4b",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 142,
+          "name": "Aerodactyl-Mega",
+          "item": "Aerodactylite",
+          "ability": "Unnerve",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Dual Wingbeat",
+            "Rock Slide",
+            "Ice Fang",
+            "Tailwind"
+          ]
+        },
+        {
+          "id": 6,
+          "name": "Charizard-Mega-Y",
+          "item": "Charizardite Y",
+          "ability": "Blaze",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Heat Wave",
+            "Weather Ball",
+            "Solar Beam",
+            "Protect"
+          ]
+        },
+        {
+          "id": 981,
+          "name": "Farigiraf",
+          "item": "Sitrus Berry",
+          "ability": "Armor Tail",
+          "nature": "Bold",
+          "level": 50,
+          "moves": [
+            "Twin Beam",
+            "Thunderbolt",
+            "Helping Hand",
+            "Trick Room"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Focus Sash",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Iron Head",
+            "Kowtow Cleave",
+            "Low Kick",
+            "Sucker Punch"
+          ]
+        },
+        {
+          "id": 700,
+          "name": "Sylveon",
+          "item": "Fairy Feather",
+          "ability": "Pixilate",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Hyper Voice",
+            "Hyper Beam",
+            "Quick Attack",
+            "Protect"
+          ]
+        },
+        {
+          "id": 445,
+          "name": "Garchomp",
+          "item": "Life Orb",
+          "ability": "Rough Skin",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Earthquake",
+            "Dragon Claw",
+            "Stomping Tantrum",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "84fe23f083d01f49",
+      "title": "AlessioVGC's Stuttgart Regional 2027 Top 16 Team",
+      "player": "AlessioVGC",
+      "author": "AlessioVGC",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "10th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/84fe23f083d01f49",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 670,
+          "name": "Floette-Eternal-Mega",
+          "item": "Floettite",
+          "ability": "Flower Veil",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Moonblast",
+            "Draining Kiss",
+            "Calm Mind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Draco Meteor",
+            "Hyper Voice",
+            "Tailwind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 727,
+          "name": "Incineroar",
+          "item": "Sitrus Berry",
+          "ability": "Intimidate",
+          "nature": "Careful",
+          "level": 50,
+          "moves": [
+            "Flare Blitz",
+            "Fake Out",
+            "Parting Shot",
+            "Helping Hand"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Miracle Seed",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Wood Hammer",
+            "High Horsepower",
+            "Grassy Glide",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "White Herb",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Close Combat",
+            "Dire Claw",
+            "Fake Out",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Life Orb",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Kowtow Cleave",
+            "Sucker Punch",
+            "Swords Dance",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5ceef5825be4f682",
+      "title": "Shao's Stuttgart Regional 2027 Top 16 Team",
+      "player": "Adam Cherfaoui",
+      "author": "Shao_VG",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "11th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/5ceef5825be4f682",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 26,
+          "name": "Raichu-Mega-Y",
+          "item": "Raichunite Y",
+          "ability": "Lightning Rod",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Zap Cannon",
+            "Focus Blast",
+            "Fake Out",
+            "Protect"
+          ]
+        },
+        {
+          "id": 398,
+          "name": "Staraptor-Mega",
+          "item": "Staraptite",
+          "ability": "Intimidate",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Close Combat",
+            "Brave Bird",
+            "Tailwind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 59,
+          "name": "Arcanine-Hisui",
+          "item": "Focus Sash",
+          "ability": "Rock Head",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Flare Blitz",
+            "Head Smash",
+            "Extreme Speed",
+            "Protect"
+          ]
+        },
+        {
+          "id": 350,
+          "name": "Milotic",
+          "item": "Leftovers",
+          "ability": "Competitive",
+          "nature": "Calm",
+          "level": 50,
+          "moves": [
+            "Muddy Water",
+            "Coil",
+            "Hypnosis",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Miracle Seed",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Wood Hammer",
+            "Grassy Glide",
+            "High Horsepower",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 1000,
+          "name": "Gholdengo",
+          "item": "Life Orb",
+          "ability": "Good as Gold",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Make It Rain",
+            "Shadow Ball",
+            "Nasty Plot",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6592f1630e4c780f",
+      "title": "Louis' Stuttgart Regional 2027 Top 16 Team",
+      "player": "Louis Markl",
+      "author": "Louisvgc",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "13th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/6592f1630e4c780f",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 670,
+          "name": "Floette-Eternal-Mega",
+          "item": "Floettite",
+          "ability": "Flower Veil",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 28,
+            "def": 14,
+            "spa": 15,
+            "spe": 9
+          },
+          "moves": [
+            "Protect",
+            "Dazzling Gleam",
+            "Calm Mind",
+            "Moonblast"
+          ]
+        },
+        {
+          "id": 26,
+          "name": "Raichu-Mega-Y",
+          "item": "Raichunite Y",
+          "ability": "Lightning Rod",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 4,
+            "spd": 7,
+            "spe": 23
+          },
+          "moves": [
+            "Protect",
+            "Focus Blast",
+            "Zap Cannon",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 727,
+          "name": "Incineroar",
+          "item": "Sitrus Berry",
+          "ability": "Intimidate",
+          "nature": "Careful",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 9,
+            "spd": 20,
+            "spe": 5
+          },
+          "moves": [
+            "Fake Out",
+            "Flare Blitz",
+            "Parting Shot",
+            "Throat Chop"
+          ]
+        },
+        {
+          "id": 637,
+          "name": "Volcarona",
+          "item": "Leftovers",
+          "ability": "Flame Body",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 10,
+            "spa": 5,
+            "spd": 1,
+            "spe": 18
+          },
+          "moves": [
+            "Protect",
+            "Heat Wave",
+            "Quiver Dance",
+            "Struggle Bug"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Choice Scarf",
+          "ability": "Adaptability",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "atk": 26,
+            "def": 8,
+            "spe": 32
+          },
+          "moves": [
+            "Flip Turn",
+            "Wave Crash",
+            "Last Respects",
+            "Aqua Jet"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Life Orb",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 24,
+            "atk": 32,
+            "spd": 7,
+            "spe": 3
+          },
+          "moves": [
+            "Fake Out",
+            "Grassy Glide",
+            "Wood Hammer",
+            "High Horsepower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b0beae174da38b39",
+      "title": "mizmiz's Stuttgart Regional 2027 Top 16 Team",
+      "player": "Naoya Takasago",
+      "author": "mizmiz_790",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "14th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/b0beae174da38b39",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 6,
+          "name": "Charizard-Mega-Y",
+          "item": "Charizardite Y",
+          "ability": "Blaze",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 16,
+            "def": 18,
+            "spa": 21,
+            "spe": 11
+          },
+          "moves": [
+            "Heat Wave",
+            "Weather Ball",
+            "Solar Beam",
+            "Protect"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 1,
+            "def": 1,
+            "spa": 32,
+            "spe": 32
+          },
+          "moves": [
+            "Hyper Voice",
+            "Draco Meteor",
+            "Fire Blast",
+            "Protect"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Life Orb",
+          "ability": "Adaptability",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "atk": 20,
+            "def": 14,
+            "spe": 32
+          },
+          "moves": [
+            "Wave Crash",
+            "Aqua Jet",
+            "Last Respects",
+            "Protect"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "White Herb",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 14,
+            "atk": 20,
+            "spe": 32
+          },
+          "moves": [
+            "Dire Claw",
+            "Close Combat",
+            "Rock Tomb",
+            "Protect"
+          ]
+        },
+        {
+          "id": 547,
+          "name": "Whimsicott",
+          "item": "Focus Sash",
+          "ability": "Prankster",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "spa": 32,
+            "spe": 32
+          },
+          "moves": [
+            "Moonblast",
+            "Tailwind",
+            "Encore",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Chople Berry",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "atk": 25,
+            "def": 7,
+            "spe": 2
+          },
+          "moves": [
+            "Kowtow Cleave",
+            "Iron Head",
+            "Sucker Punch",
+            "Low Kick"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1190691ecfb248ba",
+      "title": "Xamervgc's Stuttgart Regional 2027 Top 16 Team",
+      "player": "Xamervgc",
+      "author": "Xamervgc",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "15th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/1190691ecfb248ba",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 655,
+          "name": "Delphox-Mega",
+          "item": "Delphoxite",
+          "ability": "Blaze",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Heat Wave",
+            "Psychic",
+            "Encore",
+            "Protect"
+          ]
+        },
+        {
+          "id": 149,
+          "name": "Dragonite-Mega",
+          "item": "Dragoninite",
+          "ability": "Inner Focus",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Dragon Pulse",
+            "Heat Wave",
+            "Tailwind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Focus Sash",
+          "ability": "Adaptability",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Liquidation",
+            "Last Respects",
+            "Aqua Jet",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Life Orb",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Wood Hammer",
+            "Grassy Glide",
+            "High Horsepower",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "Grassy Seed",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Close Combat",
+            "Dire Claw",
+            "Swords Dance",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Occa Berry",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Kowtow Cleave",
+            "Sucker Punch",
+            "Iron Head",
+            "Low Kick"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4ff9919fe08e2bb",
+      "title": "Sebixxl's Stuttgart Regional 2027 Top 16 Team",
+      "player": "Sebastian Ernst",
+      "author": "sebixxl",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "16th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/c4ff9919fe08e2bb",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 9,
+          "name": "Blastoise-Mega",
+          "item": "Blastoisinite",
+          "ability": "Rain Dish",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "spa": 32,
+            "spe": 32
+          },
+          "moves": [
+            "Water Spout",
+            "Dark Pulse",
+            "Shell Smash",
+            "Protect"
+          ]
+        },
+        {
+          "id": 282,
+          "name": "Gardevoir-Mega",
+          "item": "Gardevoirite",
+          "ability": "Trace",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 1,
+            "spa": 32,
+            "spd": 1,
+            "spe": 32
+          },
+          "moves": [
+            "Hyper Voice",
+            "Expanding Force",
+            "Calm Mind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 936,
+          "name": "Armarouge",
+          "item": "Focus Sash",
+          "ability": "Weak Armor",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "spa": 32,
+            "spe": 32
+          },
+          "moves": [
+            "Armor Cannon",
+            "Expanding Force",
+            "Wide Guard",
+            "Endure"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "Psychic Seed",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "atk": 32,
+            "spd": 2,
+            "spe": 32
+          },
+          "moves": [
+            "Dire Claw",
+            "Close Combat",
+            "Rock Slide",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 876,
+          "name": "Indeedee-F",
+          "item": "Rocky Helmet",
+          "ability": "Psychic Surge",
+          "nature": "Relaxed",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 32,
+            "spd": 2
+          },
+          "moves": [
+            "Follow Me",
+            "Psyshock",
+            "Helping Hand",
+            "Trick Room"
+          ]
+        },
+        {
+          "id": 547,
+          "name": "Whimsicott",
+          "item": "King's Rock",
+          "ability": "Prankster",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "spa": 32,
+            "spe": 32
+          },
+          "moves": [
+            "Moonblast",
+            "Fling",
+            "Encore",
+            "Tailwind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "43c1900ee7892372",
+      "title": "MolinaLlorca's Stuttgart Regional 2027 Top 32 Team",
+      "player": "MolinaLlorca",
+      "author": "MolinaLlorca",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "17th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/43c1900ee7892372",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 768,
+          "name": "Golisopod-Mega",
+          "item": "Golisopite",
+          "ability": "Emergency Exit",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Leech Life",
+            "Iron Head",
+            "Sucker Punch",
+            "Protect"
+          ]
+        },
+        {
+          "id": 26,
+          "name": "Raichu-Mega-X",
+          "item": "Raichunite X",
+          "ability": "Lightning Rod",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Fake Out",
+            "Volt Tackle",
+            "Volt Switch",
+            "Feint"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion-F",
+          "item": "Focus Sash",
+          "ability": "Swift Swim",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Muddy Water",
+            "Shadow Ball",
+            "Ice Beam",
+            "Protect"
+          ]
+        },
+        {
+          "id": 279,
+          "name": "Pelipper",
+          "item": "Damp Rock",
+          "ability": "Drizzle",
+          "nature": "Bold",
+          "level": 50,
+          "moves": [
+            "Weather Ball",
+            "Hurricane",
+            "Helping Hand",
+            "Wide Guard"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "Electric Seed",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Poison Jab",
+            "Close Combat",
+            "Swords Dance",
+            "Protect"
+          ]
+        },
+        {
+          "id": 1018,
+          "name": "Archaludon",
+          "item": "Leftovers",
+          "ability": "Stamina",
+          "nature": "Bold",
+          "level": 50,
+          "moves": [
+            "Draco Meteor",
+            "Snarl",
+            "Electro Shot",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a17c0e1f89946161",
+      "title": "Giovanni Candigliota's Stuttgart Regional 2027 Top 32 Team",
+      "player": "Giovanni Candigliota",
+      "author": "Giovanni Candigliota",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "18th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/a17c0e1f89946161",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 6,
+          "name": "Charizard-Mega-Y",
+          "item": "Charizardite Y",
+          "ability": "Blaze",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Weather Ball",
+            "Heat Wave",
+            "Hurricane",
+            "Protect"
+          ]
+        },
+        {
+          "id": 260,
+          "name": "Swampert-Mega",
+          "item": "Swampertite",
+          "ability": "Torrent",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Wave Crash",
+            "High Horsepower",
+            "Ice Punch",
+            "Protect"
+          ]
+        },
+        {
+          "id": 279,
+          "name": "Pelipper",
+          "item": "Focus Sash",
+          "ability": "Drizzle",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Weather Ball",
+            "Hurricane",
+            "Tailwind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 981,
+          "name": "Farigiraf",
+          "item": "Sitrus Berry",
+          "ability": "Armor Tail",
+          "nature": "Bold",
+          "level": 50,
+          "moves": [
+            "Psychic",
+            "Trick Room",
+            "Roar",
+            "Helping Hand"
+          ]
+        },
+        {
+          "id": 861,
+          "name": "Grimmsnarl",
+          "item": "Light Clay",
+          "ability": "Prankster",
+          "nature": "Careful",
+          "level": 50,
+          "moves": [
+            "Spirit Break",
+            "Light Screen",
+            "Reflect",
+            "Parting Shot"
+          ]
+        },
+        {
+          "id": 1018,
+          "name": "Archaludon",
+          "item": "Leftovers",
+          "ability": "Stamina",
+          "nature": "Calm",
+          "level": 50,
+          "moves": [
+            "Dragon Pulse",
+            "Electro Shot",
+            "Snarl",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6cd777760c661cb8",
+      "title": "RiotVGC's Stuttgart Regional 2027 Top 32 Team",
+      "player": "RiotVGC",
+      "author": "RiotVGC",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "19th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/6cd777760c661cb8",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 670,
+          "name": "Floette-Eternal-Mega",
+          "item": "Floettite",
+          "ability": "Flower Veil",
+          "nature": "Modest",
+          "level": 50,
+          "moves": [
+            "Moonblast",
+            "Draining Kiss",
+            "Calm Mind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "moves": [
+            "Protect",
+            "Hyper Voice",
+            "Draco Meteor",
+            "Tailwind"
+          ]
+        },
+        {
+          "id": 727,
+          "name": "Incineroar",
+          "item": "Sitrus Berry",
+          "ability": "Intimidate",
+          "nature": "Careful",
+          "level": 50,
+          "moves": [
+            "Flare Blitz",
+            "Parting Shot",
+            "Fake Out",
+            "Helping Hand"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Focus Sash",
+          "ability": "Adaptability",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Liquidation",
+            "Last Respects",
+            "Aqua Jet",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Life Orb",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "moves": [
+            "Wood Hammer",
+            "Grassy Glide",
+            "High Horsepower",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "White Herb",
+          "ability": "Unburden",
+          "nature": "Jolly",
+          "level": 50,
+          "moves": [
+            "Gunk Shot",
+            "Close Combat",
+            "Fake Out",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daee2bfae988a57e",
+      "title": "Wilfire70's Stuttgart Regional 2027 Top 32 Team",
+      "player": "Kevin Salvetto",
+      "author": "Wilfire70",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "31st",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/daee2bfae988a57e",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 670,
+          "name": "Floette-Eternal-Mega",
+          "item": "Floettite",
+          "ability": "Flower Veil",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 28,
+            "def": 14,
+            "spa": 15,
+            "spe": 9
+          },
+          "moves": [
+            "Moonblast",
+            "Dazzling Gleam",
+            "Calm Mind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 21,
+            "spa": 15,
+            "spd": 1,
+            "spe": 29
+          },
+          "moves": [
+            "Hyper Voice",
+            "Flamethrower",
+            "Tailwind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Mystic Water",
+          "ability": "Adaptability",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 13,
+            "atk": 18,
+            "def": 4,
+            "spd": 9,
+            "spe": 22
+          },
+          "moves": [
+            "Wave Crash",
+            "Aqua Jet",
+            "Last Respects",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Life Orb",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 24,
+            "atk": 32,
+            "spe": 10
+          },
+          "moves": [
+            "Wood Hammer",
+            "Grassy Glide",
+            "High Horsepower",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "Focus Sash",
+          "ability": "Poison Touch",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "atk": 32,
+            "def": 2,
+            "spe": 32
+          },
+          "moves": [
+            "Close Combat",
+            "Dire Claw",
+            "Fake Out",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Chople Berry",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "atk": 18,
+            "def": 11,
+            "spd": 1,
+            "spe": 4
+          },
+          "moves": [
+            "Kowtow Cleave",
+            "Sucker Punch",
+            "Iron Head",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "81047d70100ce0b9",
+      "title": "Huyubare's Stuttgart Regional 2027 Top 64 Team",
+      "player": "Ko Tsukide",
+      "author": "Huyubare_Poke",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "47th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/81047d70100ce0b9",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 6,
+          "name": "Charizard-Mega-Y",
+          "item": "Charizardite Y",
+          "ability": "Blaze",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 16,
+            "def": 24,
+            "spa": 21,
+            "spe": 5
+          },
+          "moves": [
+            "Heat Wave",
+            "Solar Beam",
+            "Weather Ball",
+            "Protect"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 9,
+            "spa": 25,
+            "spe": 32
+          },
+          "moves": [
+            "Draco Meteor",
+            "Hyper Voice",
+            "Fire Blast",
+            "Protect"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Life Orb",
+          "ability": "Adaptability",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "atk": 20,
+            "def": 14,
+            "spe": 32
+          },
+          "moves": [
+            "Wave Crash",
+            "Last Respects",
+            "Aqua Jet",
+            "Protect"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "White Herb",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 12,
+            "atk": 13,
+            "def": 8,
+            "spd": 1,
+            "spe": 32
+          },
+          "moves": [
+            "Close Combat",
+            "Gunk Shot",
+            "Rock Slide",
+            "Protect"
+          ]
+        },
+        {
+          "id": 547,
+          "name": "Whimsicott",
+          "item": "Focus Sash",
+          "ability": "Prankster",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 1,
+            "spa": 32,
+            "spd": 1,
+            "spe": 32
+          },
+          "moves": [
+            "Moonblast",
+            "Encore",
+            "Tailwind",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Chople Berry",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "atk": 25,
+            "def": 7,
+            "spe": 2
+          },
+          "moves": [
+            "Kowtow Cleave",
+            "Iron Head",
+            "Sucker Punch",
+            "Low Kick"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fd768d2b9b4ddc9c",
+      "title": "MichaelderBeste's Stuttgart Regional 2027 Top 128 Team",
+      "player": "Michael Kelsch",
+      "author": "MichaelderBeste",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "72nd",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/fd768d2b9b4ddc9c",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 478,
+          "name": "Froslass-Mega",
+          "item": "Froslassite",
+          "ability": "Cursed Body",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 18,
+            "def": 4,
+            "spa": 20,
+            "spd": 1,
+            "spe": 23
+          },
+          "moves": [
+            "Blizzard",
+            "Shadow Ball",
+            "Aurora Veil",
+            "Protect"
+          ]
+        },
+        {
+          "id": 59,
+          "name": "Arcanine-Hisui",
+          "item": "Focus Sash",
+          "ability": "Rock Head",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 1,
+            "atk": 32,
+            "spd": 1,
+            "spe": 32
+          },
+          "moves": [
+            "Flare Blitz",
+            "Head Smash",
+            "Extreme Speed",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Life Orb",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 18,
+            "atk": 30,
+            "def": 1,
+            "spd": 2,
+            "spe": 15
+          },
+          "moves": [
+            "Wood Hammer",
+            "Grassy Glide",
+            "High Horsepower",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "White Herb",
+          "ability": "Unburden",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 28,
+            "atk": 10,
+            "spd": 4,
+            "spe": 24
+          },
+          "moves": [
+            "Close Combat",
+            "Gunk Shot",
+            "Fake Out",
+            "Protect"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Black Glasses",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 31,
+            "atk": 27,
+            "def": 1,
+            "spd": 6,
+            "spe": 1
+          },
+          "moves": [
+            "Kowtow Cleave",
+            "Iron Head",
+            "Sucker Punch",
+            "Protect"
+          ]
+        },
+        {
+          "id": 445,
+          "name": "Garchomp",
+          "item": "Choice Scarf",
+          "ability": "Rough Skin",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 24,
+            "atk": 10,
+            "def": 4,
+            "spe": 28
+          },
+          "moves": [
+            "Stomping Tantrum",
+            "Dragon Claw",
+            "Rock Slide",
+            "Rock Tomb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0840be187eb5af89",
+      "title": "Kera__99's Stuttgart Regional 2027 Top 128 Team",
+      "player": "Kera__99",
+      "author": "Kera__99",
+      "tournament": "Stuttgart Regional 2027",
+      "placement": "124th",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/0840be187eb5af89",
+      "sourceUrl": "https://victoryroad.pro/2027-stuttgart/",
+      "featured": false,
+      "pokemons": [
+        {
+          "id": 670,
+          "name": "Floette-Eternal-Mega",
+          "item": "Floettite",
+          "ability": "Flower Veil",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 27,
+            "def": 15,
+            "spa": 15,
+            "spe": 9
+          },
+          "moves": [
+            "Protect",
+            "Calm Mind",
+            "Draining Kiss",
+            "Moonblast"
+          ]
+        },
+        {
+          "id": 26,
+          "name": "Raichu-Mega-Y",
+          "item": "Raichunite Y",
+          "ability": "Lightning Rod",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 26,
+            "def": 17,
+            "spe": 23
+          },
+          "moves": [
+            "Protect",
+            "Fake Out",
+            "Focus Blast",
+            "Zap Cannon"
+          ]
+        },
+        {
+          "id": 727,
+          "name": "Incineroar",
+          "item": "Sitrus Berry",
+          "ability": "Intimidate",
+          "nature": "Careful",
+          "level": 50,
+          "evs": {
+            "hp": 30,
+            "def": 13,
+            "spd": 15,
+            "spe": 8
+          },
+          "moves": [
+            "Parting Shot",
+            "Fake Out",
+            "Throat Chop",
+            "Flare Blitz"
+          ]
+        },
+        {
+          "id": 902,
+          "name": "Basculegion",
+          "item": "Focus Sash",
+          "ability": "Adaptability",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "atk": 32,
+            "def": 2,
+            "spe": 32
+          },
+          "moves": [
+            "Liquidation",
+            "Aqua Jet",
+            "Last Respects",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Life Orb",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 24,
+            "atk": 25,
+            "def": 2,
+            "spe": 15
+          },
+          "moves": [
+            "Grassy Glide",
+            "Fake Out",
+            "High Horsepower",
+            "Wood Hammer"
+          ]
+        },
+        {
+          "id": 903,
+          "name": "Sneasler",
+          "item": "White Herb",
+          "ability": "Unburden",
+          "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "hp": 27,
+            "atk": 5,
+            "def": 1,
+            "spd": 15,
+            "spe": 18
+          },
+          "moves": [
+            "Dire Claw",
+            "Fake Out",
+            "Close Combat",
+            "Rock Slide"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c53a2902f1fd00b1",
+      "title": "UB_SLOW's TeraSquare Offline #4 Top 4 Team",
+      "player": "Kaito Arii",
+      "author": "UB_SLOW",
+      "tournament": "TeraSquare Offline #4",
+      "placement": "Top 4",
+      "date": "29 Nov 2026",
+      "format": "Reg M-C",
+      "pokepaste": "https://pokepast.es/c53a2902f1fd00b1",
+      "sourceUrl": "-",
+      "featured": true,
+      "pokemons": [
+        {
+          "id": 26,
+          "name": "Raichu-Mega-Y",
+          "item": "Raichunite Y",
+          "ability": "Lightning Rod",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 20,
+            "def": 20,
+            "spe": 26
+          },
+          "moves": [
+            "Zap Cannon",
+            "Protect",
+            "Fake Out",
+            "Focus Blast"
+          ]
+        },
+        {
+          "id": 373,
+          "name": "Salamence-Mega",
+          "item": "Salamencite",
+          "ability": "Intimidate",
+          "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 13,
+            "spa": 11,
+            "spd": 20,
+            "spe": 21
+          },
+          "moves": [
+            "Hyper Voice",
+            "Flamethrower",
+            "Protect",
+            "Tailwind"
+          ]
+        },
+        {
+          "id": 911,
+          "name": "Skeledirge",
+          "item": "Grassy Seed",
+          "ability": "Unaware",
+          "nature": "Bold",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 20,
+            "spa": 1,
+            "spd": 12,
+            "spe": 1
+          },
+          "moves": [
+            "Torch Song",
+            "Shadow Ball",
+            "Slack Off",
+            "Protect"
+          ]
+        },
+        {
+          "id": 812,
+          "name": "Rillaboom",
+          "item": "Miracle Seed",
+          "ability": "Grassy Surge",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "atk": 25,
+            "def": 5,
+            "spd": 3,
+            "spe": 1
+          },
+          "moves": [
+            "Grassy Glide",
+            "Protect",
+            "Wood Hammer",
+            "Fake Out"
+          ]
+        },
+        {
+          "id": 983,
+          "name": "Kingambit",
+          "item": "Focus Sash",
+          "ability": "Defiant",
+          "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "atk": 32,
+            "def": 1,
+            "spd": 1,
+            "spe": 32
+          },
+          "moves": [
+            "Kowtow Cleave",
+            "Protect",
+            "Iron Head",
+            "Sucker Punch"
+          ]
+        },
+        {
+          "id": 700,
+          "name": "Sylveon",
+          "item": "Fairy Feather",
+          "ability": "Pixilate",
+          "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 19,
+            "def": 30,
+            "spa": 1,
+            "spe": 16
+          },
+          "moves": [
+            "Quick Attack",
+            "Detect",
+            "Hyper Voice",
+            "Hyper Beam"
+          ]
+        }
+      ]
+    },
     {
       "id": "d2f21ac50cd0b986",
       "title": "CoachFiivee's LAIC 2027 Top 16 Team",
@@ -4848,15 +7941,15 @@
       ]
     },
     {
-      "id": "cb961dfd044ef427",
+      "id": "e3f369802d685086",
       "title": "Bruno Quiroga's Buenos Aires SPE 2027 Runner Up Team",
       "player": "Bruno Quiroga",
-      "author": "Bruno",
+      "author": "ZiriuxZ",
       "tournament": "Buenos Aires SPE 2027",
       "placement": "Runner Up",
       "date": "15 Nov 2026",
       "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/cb961dfd044ef427",
+      "pokepaste": "https://pokepast.es/e3f369802d685086",
       "sourceUrl": "https://victoryroad.pro/2027-buenos-aires/",
       "featured": true,
       "pokemons": [
@@ -4866,11 +7959,17 @@
           "item": "Aerodactylite",
           "ability": "Unnerve",
           "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "atk": 32,
+            "spe": 32
+          },
           "moves": [
-            "Dual Wingbeat",
             "Rock Slide",
-            "Protect",
-            "Tailwind"
+            "Dual Wingbeat",
+            "Tailwind",
+            "Protect"
           ]
         },
         {
@@ -4879,11 +7978,19 @@
           "item": "Charizardite Y",
           "ability": "Blaze",
           "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 30,
+            "def": 30,
+            "spa": 1,
+            "spd": 4,
+            "spe": 1
+          },
           "moves": [
             "Heat Wave",
             "Weather Ball",
-            "Protect",
-            "Solar Beam"
+            "Solar Beam",
+            "Protect"
           ]
         },
         {
@@ -4892,11 +7999,17 @@
           "item": "Sitrus Berry",
           "ability": "Armor Tail",
           "nature": "Bold",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 20,
+            "spd": 14
+          },
           "moves": [
+            "Helping Hand",
             "Psychic Noise",
             "Protect",
-            "Trick Room",
-            "Helping Hand"
+            "Trick Room"
           ]
         },
         {
@@ -4905,10 +8018,16 @@
           "item": "Focus Sash",
           "ability": "Defiant",
           "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "atk": 32,
+            "spe": 32
+          },
           "moves": [
             "Kowtow Cleave",
-            "Iron Head",
             "Sucker Punch",
+            "Iron Head",
             "Low Kick"
           ]
         },
@@ -4918,11 +8037,17 @@
           "item": "Fairy Feather",
           "ability": "Pixilate",
           "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 27,
+            "spa": 32,
+            "spe": 7
+          },
           "moves": [
             "Hyper Voice",
+            "Yawn",
             "Moonblast",
-            "Protect",
-            "Yawn"
+            "Detect"
           ]
         },
         {
@@ -4931,11 +8056,17 @@
           "item": "Life Orb",
           "ability": "Rough Skin",
           "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "hp": 6,
+            "atk": 28,
+            "spe": 32
+          },
           "moves": [
-            "Dragon Claw",
             "Stomping Tantrum",
-            "Protect",
-            "Earthquake"
+            "Dragon Claw",
+            "Earthquake",
+            "Protect"
           ]
         }
       ]
@@ -5406,15 +8537,15 @@
       ]
     },
     {
-      "id": "851cd0722decc253",
+      "id": "580024935a6414e9",
       "title": "Luis Roquet's Buenos Aires SPE 2027 Top 8 Team",
       "player": "Luis Roquet",
-      "author": "Aparocks",
+      "author": "ApaRocks",
       "tournament": "Buenos Aires SPE 2027",
       "placement": "8th",
       "date": "15 Nov 2026",
       "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/851cd0722decc253",
+      "pokepaste": "https://pokepast.es/580024935a6414e9",
       "sourceUrl": "https://victoryroad.pro/2027-buenos-aires/",
       "featured": false,
       "pokemons": [
@@ -5424,6 +8555,13 @@
           "item": "Raichunite Y",
           "ability": "Lightning Rod",
           "nature": "Timid",
+          "level": 50,
+          "evs": {
+            "hp": 24,
+            "def": 5,
+            "spd": 5,
+            "spe": 32
+          },
           "moves": [
             "Zap Cannon",
             "Focus Blast",
@@ -5437,6 +8575,13 @@
           "item": "Staraptite",
           "ability": "Intimidate",
           "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "hp": 31,
+            "atk": 1,
+            "spd": 2,
+            "spe": 32
+          },
           "moves": [
             "Close Combat",
             "Brave Bird",
@@ -5450,6 +8595,12 @@
           "item": "Life Orb",
           "ability": "Flash Fire",
           "nature": "Modest",
+          "level": 50,
+          "evs": {
+            "hp": 19,
+            "spa": 25,
+            "spe": 22
+          },
           "moves": [
             "Armor Cannon",
             "Expanding Force",
@@ -5463,6 +8614,12 @@
           "item": "Choice Scarf",
           "ability": "Adaptability",
           "nature": "Jolly",
+          "level": 50,
+          "evs": {
+            "atk": 23,
+            "def": 11,
+            "spe": 32
+          },
           "moves": [
             "Last Respects",
             "Wave Crash",
@@ -5476,6 +8633,12 @@
           "item": "Rocky Helmet",
           "ability": "Psychic Surge",
           "nature": "Relaxed",
+          "level": 50,
+          "evs": {
+            "hp": 32,
+            "def": 32,
+            "spd": 2
+          },
           "moves": [
             "Psychic",
             "Follow Me",
@@ -5487,7 +8650,14 @@
           "id": 983,
           "name": "Kingambit",
           "item": "Focus Sash",
+          "ability": "Defiant",
           "nature": "Adamant",
+          "level": 50,
+          "evs": {
+            "hp": 2,
+            "atk": 32,
+            "spe": 32
+          },
           "moves": [
             "Kowtow Cleave",
             "Sucker Punch",
@@ -5995,99 +9165,6 @@
             "Rock Slide",
             "Dragon Claw",
             "Stomping Tantrum"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "3f1a5003b936e8a9",
-      "title": "Huyubare's VR November Challenge #2 Champion Team",
-      "player": "Ko Tsukide",
-      "author": "Huyubare_Poke",
-      "tournament": "VR November Challenge #2",
-      "placement": "Champion",
-      "date": "15 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/3f1a5003b936e8a9",
-      "sourceUrl": "https://victoryroad.pro/vr-nov26-2/",
-      "featured": true,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Blaze",
-          "nature": "Modest",
-          "moves": [
-            "Heat Wave",
-            "Solar Beam",
-            "Weather Ball",
-            "Protect"
-          ]
-        },
-        {
-          "id": 373,
-          "name": "Salamence-Mega",
-          "item": "Salamencite",
-          "ability": "Intimidate",
-          "nature": "Modest",
-          "moves": [
-            "Hyper Voice",
-            "Draco Meteor",
-            "Fire Blast",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Life Orb",
-          "ability": "Adaptability",
-          "nature": "Jolly",
-          "moves": [
-            "Wave Crash",
-            "Last Respects",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 903,
-          "name": "Sneasler",
-          "item": "White Herb",
-          "ability": "Unburden",
-          "nature": "Adamant",
-          "moves": [
-            "Close Combat",
-            "Gunk Shot",
-            "Rock Slide",
-            "Protect"
-          ]
-        },
-        {
-          "id": 547,
-          "name": "Whimsicott",
-          "item": "Focus Sash",
-          "ability": "Prankster",
-          "nature": "Timid",
-          "moves": [
-            "Moonblast",
-            "Encore",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "moves": [
-            "Kowtow Cleave",
-            "Iron Head",
-            "Sucker Punch",
-            "Low Kick"
           ]
         }
       ]
@@ -10304,3319 +13381,6 @@
             "Aura Sphere",
             "Flamethrower",
             "Protect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "0ef1491caf020ee6",
-      "title": "Brian Fournier's Ranked Season M-7 Top 256 Team",
-      "player": "Brian Fournier",
-      "author": "azunkurone",
-      "tournament": "Ranked Season M-7",
-      "placement": "186th",
-      "date": "5 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/0ef1491caf020ee6",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 282,
-          "name": "Gardevoir-Mega",
-          "item": "Gardevoirite",
-          "ability": "Trace",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 29,
-            "spa": 32,
-            "spe": 5
-          },
-          "moves": [
-            "Hyper Voice",
-            "Expanding Force",
-            "Trick Room",
-            "Protect"
-          ]
-        },
-        {
-          "id": 937,
-          "name": "Ceruledge",
-          "item": "Grassy Seed",
-          "ability": "Flash Fire",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 6,
-            "atk": 25,
-            "def": 2,
-            "spd": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Bitter Blade",
-            "Shadow Sneak",
-            "Swords Dance",
-            "Protect"
-          ]
-        },
-        {
-          "id": 812,
-          "name": "Rillaboom",
-          "item": "Miracle Seed",
-          "ability": "Grassy Surge",
-          "nature": "Brave",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 32,
-            "spd": 2
-          },
-          "moves": [
-            "Wood Hammer",
-            "Grassy Glide",
-            "Fake Out",
-            "U-turn"
-          ]
-        },
-        {
-          "id": 853,
-          "name": "Grapploct",
-          "item": "Black Belt",
-          "ability": "Technician",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 29,
-            "atk": 32,
-            "spd": 5
-          },
-          "moves": [
-            "Storm Throw",
-            "Mach Punch",
-            "Soak",
-            "Detect"
-          ]
-        },
-        {
-          "id": 876,
-          "name": "Indeedee-F",
-          "item": "Psychic Seed",
-          "ability": "Psychic Surge",
-          "nature": "Bold",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 25,
-            "spd": 9
-          },
-          "moves": [
-            "Follow Me",
-            "Helping Hand",
-            "Psychic",
-            "Trick Room"
-          ]
-        },
-        {
-          "id": 1013,
-          "name": "Sinistcha",
-          "item": "Life Orb",
-          "ability": "Hospitality",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 23,
-            "def": 12,
-            "spa": 9,
-            "spd": 22
-          },
-          "moves": [
-            "Matcha Gotcha",
-            "Rage Powder",
-            "Trick Room",
-            "Shadow Ball"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "7ae8b0880ddfb33a",
-      "title": "nunopoken's 2027 Global Challenge II Top 64 Team",
-      "player": "nunopoken",
-      "author": "nunopoken",
-      "tournament": "2027 Global Challenge II",
-      "placement": "35th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/7ae8b0880ddfb33a",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 26,
-          "name": "Raichu-Mega-Y",
-          "item": "Raichunite Y",
-          "ability": "Lightning Rod",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 2,
-            "spd": 3,
-            "spe": 29
-          },
-          "moves": [
-            "Zap Cannon",
-            "Encore",
-            "Fake Out",
-            "Protect"
-          ]
-        },
-        {
-          "id": 373,
-          "name": "Salamence-Mega",
-          "item": "Salamencite",
-          "ability": "Intimidate",
-          "nature": "Hasty",
-          "level": 50,
-          "evs": {
-            "hp": 13,
-            "atk": 1,
-            "spd": 28,
-            "spe": 24
-          },
-          "moves": [
-            "Hyper Voice",
-            "Double-Edge",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Rindo Berry",
-          "ability": "Adaptability",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 13,
-            "atk": 18,
-            "def": 7,
-            "spd": 12,
-            "spe": 16
-          },
-          "moves": [
-            "Wave Crash",
-            "Last Respects",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 15,
-            "def": 16,
-            "spd": 3
-          },
-          "moves": [
-            "Kowtow Cleave",
-            "Iron Head",
-            "Low Kick",
-            "Sucker Punch"
-          ]
-        },
-        {
-          "id": 700,
-          "name": "Sylveon",
-          "item": "Fairy Feather",
-          "ability": "Pixilate",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 23,
-            "def": 6,
-            "spa": 20,
-            "spe": 17
-          },
-          "moves": [
-            "Hyper Voice",
-            "Moonblast",
-            "Quick Attack",
-            "Detect"
-          ]
-        },
-        {
-          "id": 784,
-          "name": "Kommo-o",
-          "item": "Focus Sash",
-          "ability": "Soundproof",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "spa": 32,
-            "spd": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Clanging Scales",
-            "Aura Sphere",
-            "Flamethrower",
-            "Vacuum Wave"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "48e28c74bcbcc71b",
-      "title": "kaki's 2027 Global Challenge II Top 128 Team",
-      "player": "kaki",
-      "author": "kaki__poke",
-      "tournament": "2027 Global Challenge II",
-      "placement": "102nd",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/48e28c74bcbcc71b",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Blaze",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 16,
-            "def": 18,
-            "spe": 32
-          },
-          "moves": [
-            "Heat Wave",
-            "Weather Ball",
-            "Protect",
-            "Ancient Power"
-          ]
-        },
-        {
-          "id": 376,
-          "name": "Metagross-Mega",
-          "item": "Metagrossite",
-          "ability": "Clear Body",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 10,
-            "atk": 31,
-            "spe": 25
-          },
-          "moves": [
-            "Psychic Fangs",
-            "Steel Roller",
-            "Stomping Tantrum",
-            "Bullet Punch"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Focus Sash",
-          "ability": "Adaptability",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "atk": 32,
-            "def": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Liquidation",
-            "Protect",
-            "Last Respects",
-            "Aqua Jet"
-          ]
-        },
-        {
-          "id": 279,
-          "name": "Pelipper",
-          "item": "Choice Scarf",
-          "ability": "Drizzle",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "spa": 32,
-            "spd": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Muddy Water",
-            "Hurricane",
-            "Icy Wind",
-            "Rain Dance"
-          ]
-        },
-        {
-          "id": 1018,
-          "name": "Archaludon",
-          "item": "White Herb",
-          "ability": "Sturdy",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "spa": 32,
-            "spd": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Flash Cannon",
-            "Electro Shot",
-            "Draco Meteor",
-            "Protect"
-          ]
-        },
-        {
-          "id": 445,
-          "name": "Garchomp",
-          "item": "Haban Berry",
-          "ability": "Rough Skin",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Dragon Claw",
-            "Earthquake",
-            "Rock Slide",
-            "Dragon Tail"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "dbc9a5038094c64f",
-      "title": "kakunaka's 2027 Global Challenge II Top 128 Team",
-      "player": "Shinichi Matsuda",
-      "author": "kakunaka_vgc",
-      "tournament": "2027 Global Challenge II",
-      "placement": "103rd",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/dbc9a5038094c64f",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Blaze",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 16,
-            "def": 18,
-            "spe": 32
-          },
-          "moves": [
-            "Heat Wave",
-            "Weather Ball",
-            "Protect",
-            "Ancient Power"
-          ]
-        },
-        {
-          "id": 376,
-          "name": "Metagross-Mega",
-          "item": "Metagrossite",
-          "ability": "Clear Body",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 10,
-            "atk": 31,
-            "spe": 25
-          },
-          "moves": [
-            "Psychic Fangs",
-            "Steel Roller",
-            "Stomping Tantrum",
-            "Bullet Punch"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Focus Sash",
-          "ability": "Adaptability",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "atk": 32,
-            "def": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Liquidation",
-            "Protect",
-            "Last Respects",
-            "Aqua Jet"
-          ]
-        },
-        {
-          "id": 186,
-          "name": "Politoed",
-          "item": "Choice Scarf",
-          "ability": "Drizzle",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "def": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Muddy Water",
-            "Ice Beam",
-            "Rain Dance",
-            "Icy Wind"
-          ]
-        },
-        {
-          "id": 1018,
-          "name": "Archaludon",
-          "item": "White Herb",
-          "ability": "Sturdy",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "spa": 32,
-            "spd": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Flash Cannon",
-            "Electro Shot",
-            "Draco Meteor",
-            "Protect"
-          ]
-        },
-        {
-          "id": 445,
-          "name": "Garchomp",
-          "item": "Haban Berry",
-          "ability": "Rough Skin",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Dragon Claw",
-            "Earthquake",
-            "Rock Slide",
-            "Dragon Tail"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "59629caeb7bafed4",
-      "title": "chappi_1129's 2027 Global Challenge II Top 128 Team",
-      "player": "chappi_1129",
-      "author": "chappi_1129",
-      "tournament": "2027 Global Challenge II",
-      "placement": "111th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/59629caeb7bafed4",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Blaze",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 20,
-            "def": 14,
-            "spa": 12,
-            "spe": 20
-          },
-          "moves": [
-            "Heat Wave",
-            "Ancient Power",
-            "Sunny Day",
-            "Protect"
-          ]
-        },
-        {
-          "id": 373,
-          "name": "Salamence-Mega",
-          "item": "Salamencite",
-          "ability": "Intimidate",
-          "nature": "Hasty",
-          "level": 50,
-          "evs": {
-            "hp": 13,
-            "atk": 1,
-            "spd": 28,
-            "spe": 24
-          },
-          "moves": [
-            "Hyper Voice",
-            "Double-Edge",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Focus Sash",
-          "ability": "Adaptability",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "atk": 32,
-            "def": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Liquidation",
-            "Last Respects",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 876,
-          "name": "Indeedee-F",
-          "item": "Rocky Helmet",
-          "ability": "Synchronize",
-          "nature": "Bold",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 32,
-            "spd": 2
-          },
-          "moves": [
-            "Fake Out",
-            "Psychic",
-            "Follow Me",
-            "Helping Hand"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Life Orb",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 14,
-            "atk": 31,
-            "spe": 21
-          },
-          "moves": [
-            "Kowtow Cleave",
-            "Sucker Punch",
-            "Low Kick",
-            "Swords Dance"
-          ]
-        },
-        {
-          "id": 700,
-          "name": "Sylveon",
-          "item": "Fairy Feather",
-          "ability": "Pixilate",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 13,
-            "spa": 30,
-            "spe": 23
-          },
-          "moves": [
-            "Hyper Voice",
-            "Quick Attack",
-            "Yawn",
-            "Detect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "0b99fb1c9f8a9658",
-      "title": "Leunam's 2027 Global Challenge II Top 128 Team",
-      "player": "Manuel Barea",
-      "author": "manuelbarea98",
-      "tournament": "2027 Global Challenge II",
-      "placement": "118th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/0b99fb1c9f8a9658",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Blaze",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 20,
-            "def": 16,
-            "spa": 11,
-            "spe": 19
-          },
-          "moves": [
-            "Heat Wave",
-            "Weather Ball",
-            "Solar Beam",
-            "Protect"
-          ]
-        },
-        {
-          "id": 560,
-          "name": "Scrafty-Mega",
-          "item": "Scraftinite",
-          "ability": "Intimidate",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 19,
-            "atk": 32,
-            "spe": 15
-          },
-          "moves": [
-            "Knock Off",
-            "Close Combat",
-            "Fake Out",
-            "Detect"
-          ]
-        },
-        {
-          "id": 970,
-          "name": "Glimmora",
-          "item": "Focus Sash",
-          "ability": "Toxic Debris",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "spa": 32,
-            "spd": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Power Gem",
-            "Sludge Bomb",
-            "Earth Power",
-            "Spiky Shield"
-          ]
-        },
-        {
-          "id": 547,
-          "name": "Whimsicott",
-          "item": "Occa Berry",
-          "ability": "Prankster",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "spa": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Moonblast",
-            "Encore",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 681,
-          "name": "Aegislash",
-          "item": "Kasib Berry",
-          "ability": "Stance Change",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 27,
-            "atk": 32,
-            "spe": 7
-          },
-          "moves": [
-            "Poltergeist",
-            "Iron Head",
-            "Wide Guard",
-            "King's Shield"
-          ]
-        },
-        {
-          "id": 445,
-          "name": "Garchomp",
-          "item": "Life Orb",
-          "ability": "Rough Skin",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Dragon Claw",
-            "Earthquake",
-            "Rock Slide",
-            "Protect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "892396eb5199bb6f",
-      "title": "charge_poke's 2027 Global Challenge II Top 128 Team",
-      "player": "charge_poke",
-      "author": "charge_poke",
-      "tournament": "2027 Global Challenge II",
-      "placement": "121st",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/892396eb5199bb6f",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Blaze",
-          "nature": "Calm",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 9,
-            "spd": 7,
-            "spe": 18
-          },
-          "moves": [
-            "Heat Wave",
-            "Weather Ball",
-            "Solar Beam",
-            "Protect"
-          ]
-        },
-        {
-          "id": 149,
-          "name": "Dragonite-Mega",
-          "item": "Dragoninite",
-          "ability": "Inner Focus",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Dragon Pulse",
-            "Heat Wave",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Kasib Berry",
-          "ability": "Adaptability",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 4,
-            "atk": 18,
-            "def": 20,
-            "spd": 8,
-            "spe": 16
-          },
-          "moves": [
-            "Last Respects",
-            "Wave Crash",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 903,
-          "name": "Sneasler",
-          "item": "Focus Sash",
-          "ability": "Poison Touch",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "atk": 32,
-            "def": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Dire Claw",
-            "Close Combat",
-            "Protect",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 19,
-            "def": 14,
-            "spe": 1
-          },
-          "moves": [
-            "Kowtow Cleave",
-            "Sucker Punch",
-            "Iron Head",
-            "Protect"
-          ]
-        },
-        {
-          "id": 445,
-          "name": "Garchomp",
-          "item": "Choice Scarf",
-          "ability": "Rough Skin",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "atk": 32,
-            "def": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Earthquake",
-            "Stomping Tantrum",
-            "Dragon Claw",
-            "Rock Slide"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "45947b24aee9e8f7",
-      "title": "st_chame's 2027 Global Challenge II Top 256 Team",
-      "player": "st_chame",
-      "author": "st_chame",
-      "tournament": "2027 Global Challenge II",
-      "placement": "162nd",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/45947b24aee9e8f7",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Solar Power",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 14,
-            "def": 20,
-            "spe": 32
-          },
-          "moves": [
-            "Heat Wave",
-            "Weather Ball",
-            "Helping Hand",
-            "Protect"
-          ]
-        },
-        {
-          "id": 373,
-          "name": "Salamence-Mega",
-          "item": "Salamencite",
-          "ability": "Intimidate",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "def": 1,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Hyper Voice",
-            "Flamethrower",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 903,
-          "name": "Sneasler",
-          "item": "Psychic Seed",
-          "ability": "Unburden",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "atk": 32,
-            "def": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Dire Claw",
-            "Close Combat",
-            "Rock Slide",
-            "Protect"
-          ]
-        },
-        {
-          "id": 876,
-          "name": "Indeedee",
-          "item": "Choice Scarf",
-          "ability": "Psychic Surge",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Expanding Force",
-            "Psychic",
-            "Trick Room",
-            "Imprison"
-          ]
-        },
-        {
-          "id": 547,
-          "name": "Whimsicott",
-          "item": "Life Orb",
-          "ability": "Chlorophyll",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Moonblast",
-            "Psychic",
-            "Tailwind",
-            "Sunny Day"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Focus Sash",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "atk": 32,
-            "spd": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Protect",
-            "Sucker Punch",
-            "Kowtow Cleave",
-            "Low Kick"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "44d3125b2faa0540",
-      "title": "aqril15's 2027 Global Challenge II Top 256 Team",
-      "player": "aqril15",
-      "author": "aqril15",
-      "tournament": "2027 Global Challenge II",
-      "placement": "177th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/44d3125b2faa0540",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 9,
-          "name": "Blastoise-Mega",
-          "item": "Blastoisinite",
-          "ability": "Rain Dish",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Water Spout",
-            "Terrain Pulse",
-            "Shell Smash",
-            "Protect"
-          ]
-        },
-        {
-          "id": 282,
-          "name": "Gardevoir-Mega",
-          "item": "Gardevoirite",
-          "ability": "Trace",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 8,
-            "def": 1,
-            "spa": 25,
-            "spe": 32
-          },
-          "moves": [
-            "Hyper Voice",
-            "Expanding Force",
-            "Aura Sphere",
-            "Protect"
-          ]
-        },
-        {
-          "id": 727,
-          "name": "Incineroar",
-          "item": "Charcoal",
-          "ability": "Intimidate",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 5,
-            "def": 8,
-            "spd": 10,
-            "spe": 11
-          },
-          "moves": [
-            "Flare Blitz",
-            "Roar",
-            "Fake Out",
-            "Parting Shot"
-          ]
-        },
-        {
-          "id": 903,
-          "name": "Sneasler",
-          "item": "Psychic Seed",
-          "ability": "Unburden",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Dire Claw",
-            "Close Combat",
-            "Rock Tomb",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 876,
-          "name": "Indeedee-F",
-          "item": "Sitrus Berry",
-          "ability": "Psychic Surge",
-          "nature": "Bold",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 32,
-            "spd": 2
-          },
-          "moves": [
-            "Follow Me",
-            "Helping Hand",
-            "Psychic",
-            "Trick Room"
-          ]
-        },
-        {
-          "id": 635,
-          "name": "Hydreigon",
-          "item": "Focus Sash",
-          "ability": "Levitate",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Draco Meteor",
-            "Dark Pulse",
-            "Snarl",
-            "Tailwind"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "1bc6c8f9982f3190",
-      "title": "mariruri's Ranked Season M-7 Top 4 Team",
-      "player": "mariruri",
-      "author": "mariruripokemo2",
-      "tournament": "Ranked Season M-7",
-      "placement": "3rd",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/1bc6c8f9982f3190",
-      "sourceUrl": "-",
-      "featured": true,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Solar Power",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 6,
-            "def": 18,
-            "spa": 10,
-            "spe": 32
-          },
-          "moves": [
-            "Heat Wave",
-            "Weather Ball",
-            "Ancient Power",
-            "Protect"
-          ]
-        },
-        {
-          "id": 670,
-          "name": "Floette-Eternal-Mega",
-          "item": "Floettite",
-          "ability": "Flower Veil",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 18,
-            "def": 22,
-            "spa": 17,
-            "spe": 9
-          },
-          "moves": [
-            "Moonblast",
-            "Dazzling Gleam",
-            "Light of Ruin",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Colbur Berry",
-          "ability": "Adaptability",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 6,
-            "atk": 26,
-            "def": 4,
-            "spd": 15,
-            "spe": 15
-          },
-          "moves": [
-            "Wave Crash",
-            "Last Respects",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 547,
-          "name": "Whimsicott",
-          "item": "Focus Sash",
-          "ability": "Prankster",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "def": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Moonblast",
-            "Tailwind",
-            "Encore",
-            "Protect"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 25,
-            "def": 3,
-            "spd": 6
-          },
-          "moves": [
-            "Kowtow Cleave",
-            "Iron Head",
-            "Low Kick",
-            "Sucker Punch"
-          ]
-        },
-        {
-          "id": 445,
-          "name": "Garchomp",
-          "item": "Life Orb",
-          "ability": "Rough Skin",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 6,
-            "atk": 27,
-            "def": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Dragon Claw",
-            "Earthquake",
-            "Rock Slide",
-            "Protect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "4388d7ba95f9fd09",
-      "title": "online's Ranked Season M-7 Top 4 Team",
-      "player": "online",
-      "author": "online_poke",
-      "tournament": "Ranked Season M-7",
-      "placement": "4th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/4388d7ba95f9fd09",
-      "sourceUrl": "-",
-      "featured": true,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Blaze",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 9,
-            "spa": 3,
-            "spe": 22
-          },
-          "moves": [
-            "Heat Wave",
-            "Solar Beam",
-            "Weather Ball",
-            "Protect"
-          ]
-        },
-        {
-          "id": 260,
-          "name": "Swampert-Mega",
-          "item": "Swampertite",
-          "ability": "Damp",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 8,
-            "atk": 32,
-            "spe": 26
-          },
-          "moves": [
-            "Wave Crash",
-            "High Horsepower",
-            "Knock Off",
-            "Protect"
-          ]
-        },
-        {
-          "id": 936,
-          "name": "Armarouge",
-          "item": "Focus Sash",
-          "ability": "Weak Armor",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Armor Cannon",
-            "Expanding Force",
-            "Aura Sphere",
-            "Protect"
-          ]
-        },
-        {
-          "id": 279,
-          "name": "Pelipper",
-          "item": "Choice Scarf",
-          "ability": "Drizzle",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Muddy Water",
-            "Hurricane",
-            "Icy Wind",
-            "Tailwind"
-          ]
-        },
-        {
-          "id": 876,
-          "name": "Indeedee-F",
-          "item": "Rocky Helmet",
-          "ability": "Psychic Surge",
-          "nature": "Relaxed",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 32,
-            "spd": 2
-          },
-          "moves": [
-            "Psychic",
-            "Follow Me",
-            "Trick Room",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 1018,
-          "name": "Archaludon",
-          "item": "Magnet",
-          "ability": "Sturdy",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Flash Cannon",
-            "Dragon Pulse",
-            "Electro Shot",
-            "Protect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "3adc4ed0a6283ba3",
-      "title": "kim0227poke's Ranked Season M-7 Top 8 Team",
-      "player": "Yuto Kimura",
-      "author": "kim0227poke",
-      "tournament": "Ranked Season M-7",
-      "placement": "7th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/3adc4ed0a6283ba3",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 398,
-          "name": "Staraptor-Mega",
-          "item": "Staraptite",
-          "ability": "Intimidate",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 15,
-            "atk": 22,
-            "spe": 29
-          },
-          "moves": [
-            "Brave Bird",
-            "Close Combat",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Life Orb",
-          "ability": "Adaptability",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 4,
-            "atk": 28,
-            "def": 8,
-            "spd": 5,
-            "spe": 21
-          },
-          "moves": [
-            "Wave Crash",
-            "Last Respects",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 26,
-          "name": "Raichu",
-          "item": "Focus Sash",
-          "ability": "Lightning Rod",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Electroweb",
-            "Charm",
-            "Encore",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 876,
-          "name": "Indeedee-F",
-          "item": "Sitrus Berry",
-          "ability": "Psychic Surge",
-          "nature": "Calm",
-          "level": 50,
-          "evs": {
-            "hp": 31,
-            "def": 3,
-            "spd": 32
-          },
-          "moves": [
-            "Psychic",
-            "Follow Me",
-            "Helping Hand",
-            "Trick Room"
-          ]
-        },
-        {
-          "id": 981,
-          "name": "Farigiraf",
-          "item": "Psychic Seed",
-          "ability": "Armor Tail",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 3,
-            "def": 6,
-            "spa": 30,
-            "spd": 11,
-            "spe": 16
-          },
-          "moves": [
-            "Expanding Force",
-            "Hyper Voice",
-            "Nasty Plot",
-            "Protect"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 19,
-            "def": 7,
-            "spe": 8
-          },
-          "moves": [
-            "Kowtow Cleave",
-            "Iron Head",
-            "Sucker Punch",
-            "Low Kick"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "948388e56de85be3",
-      "title": "spy_anya11's Ranked Season M-7 Top 16 Team",
-      "player": "spy_anya11",
-      "author": "SPY_Anya11",
-      "tournament": "Ranked Season M-7",
-      "placement": "13th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/948388e56de85be3",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 670,
-          "name": "Floette-Eternal-Mega",
-          "item": "Floettite",
-          "ability": "Flower Veil",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 27,
-            "def": 22,
-            "spa": 15,
-            "spe": 2
-          },
-          "moves": [
-            "Moonblast",
-            "Dazzling Gleam",
-            "Calm Mind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 445,
-          "name": "Garchomp-Mega-Z",
-          "item": "Garchompite Z",
-          "ability": "Rough Skin",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 12,
-            "def": 2,
-            "spa": 21,
-            "spe": 31
-          },
-          "moves": [
-            "Dragon Pulse",
-            "Earth Power",
-            "Power Gem",
-            "Protect"
-          ]
-        },
-        {
-          "id": 727,
-          "name": "Incineroar",
-          "item": "Sitrus Berry",
-          "ability": "Intimidate",
-          "nature": "Impish",
-          "level": 50,
-          "evs": {
-            "hp": 31,
-            "def": 16,
-            "spd": 19
-          },
-          "moves": [
-            "Flare Blitz",
-            "Throat Chop",
-            "Parting Shot",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 812,
-          "name": "Rillaboom",
-          "item": "Grassy Seed",
-          "ability": "Grassy Surge",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 24,
-            "atk": 32,
-            "def": 8,
-            "spd": 1,
-            "spe": 1
-          },
-          "moves": [
-            "Wood Hammer",
-            "Grassy Glide",
-            "High Horsepower",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 903,
-          "name": "Sneasler",
-          "item": "Focus Sash",
-          "ability": "Poison Touch",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Poison Jab",
-            "Close Combat",
-            "Fake Out",
-            "Protect"
-          ]
-        },
-        {
-          "id": 681,
-          "name": "Aegislash",
-          "item": "Occa Berry",
-          "ability": "Stance Change",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 23,
-            "atk": 32,
-            "spe": 11
-          },
-          "moves": [
-            "Iron Head",
-            "Shadow Sneak",
-            "Psycho Cut",
-            "King's Shield"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "46144a75df2f90e7",
-      "title": "mochi56562's Ranked Season M-7 Top 32 Team",
-      "player": "mochi56562",
-      "author": "mochi56562",
-      "tournament": "Ranked Season M-7",
-      "placement": "19th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/46144a75df2f90e7",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 26,
-          "name": "Raichu-Mega-Y",
-          "item": "Raichunite Y",
-          "ability": "Lightning Rod",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 22,
-            "spd": 3,
-            "spe": 9
-          },
-          "moves": [
-            "Zap Cannon",
-            "Focus Blast",
-            "Encore",
-            "Protect"
-          ]
-        },
-        {
-          "id": 373,
-          "name": "Salamence-Mega",
-          "item": "Salamencite",
-          "ability": "Intimidate",
-          "nature": "Hasty",
-          "level": 50,
-          "evs": {
-            "hp": 15,
-            "spd": 28,
-            "spe": 23
-          },
-          "moves": [
-            "Double-Edge",
-            "Hyper Voice",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Colbur Berry",
-          "ability": "Adaptability",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 4,
-            "atk": 18,
-            "def": 17,
-            "spd": 6,
-            "spe": 21
-          },
-          "moves": [
-            "Wave Crash",
-            "Last Respects",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 903,
-          "name": "Sneasler",
-          "item": "Focus Sash",
-          "ability": "Poison Touch",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Fake Out",
-            "Close Combat",
-            "Dire Claw",
-            "Protect"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 15,
-            "def": 3,
-            "spd": 2,
-            "spe": 14
-          },
-          "moves": [
-            "Iron Head",
-            "Kowtow Cleave",
-            "Sucker Punch",
-            "Low Kick"
-          ]
-        },
-        {
-          "id": 700,
-          "name": "Sylveon",
-          "item": "Fairy Feather",
-          "ability": "Pixilate",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 19,
-            "def": 20,
-            "spa": 20,
-            "spe": 7
-          },
-          "moves": [
-            "Hyper Voice",
-            "Quick Attack",
-            "Yawn",
-            "Detect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "29622c4a83d3222e",
-      "title": "hyt192837's Ranked Season M-7 Top 32 Team",
-      "player": "hyt192837",
-      "author": "hyt192837",
-      "tournament": "Ranked Season M-7",
-      "placement": "22nd",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/29622c4a83d3222e",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 670,
-          "name": "Floette-Eternal-Mega",
-          "item": "Floettite",
-          "ability": "Flower Veil",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 28,
-            "def": 11,
-            "spa": 5,
-            "spe": 22
-          },
-          "moves": [
-            "Calm Mind",
-            "Moonblast",
-            "Protect",
-            "Dazzling Gleam"
-          ]
-        },
-        {
-          "id": 937,
-          "name": "Ceruledge",
-          "item": "Grassy Seed",
-          "ability": "Flash Fire",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 11,
-            "atk": 15,
-            "def": 8,
-            "spe": 32
-          },
-          "moves": [
-            "Shadow Sneak",
-            "Bitter Blade",
-            "Swords Dance",
-            "Protect"
-          ]
-        },
-        {
-          "id": 727,
-          "name": "Incineroar",
-          "item": "Chople Berry",
-          "ability": "Intimidate",
-          "nature": "Impish",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 10,
-            "spe": 24
-          },
-          "moves": [
-            "Flare Blitz",
-            "Snarl",
-            "Fake Out",
-            "Parting Shot"
-          ]
-        },
-        {
-          "id": 350,
-          "name": "Milotic",
-          "item": "Leftovers",
-          "ability": "Competitive",
-          "nature": "Calm",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 27,
-            "spd": 5,
-            "spe": 2
-          },
-          "moves": [
-            "Hypnosis",
-            "Protect",
-            "Coil",
-            "Muddy Water"
-          ]
-        },
-        {
-          "id": 812,
-          "name": "Rillaboom",
-          "item": "Miracle Seed",
-          "ability": "Grassy Surge",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 18,
-            "atk": 7,
-            "def": 4,
-            "spd": 5,
-            "spe": 32
-          },
-          "moves": [
-            "Drum Beating",
-            "Grassy Glide",
-            "High Horsepower",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 38,
-          "name": "Ninetales-Alola",
-          "item": "Choice Scarf",
-          "ability": "Snow Warning",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 9,
-            "spa": 29,
-            "spe": 28
-          },
-          "moves": [
-            "Blizzard",
-            "Freeze-Dry",
-            "Icy Wind",
-            "Aurora Veil"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "e23405fc7e923c8f",
-      "title": "yunuponnu's Ranked Season M-7 Top 32 Team",
-      "player": "Fumiaki Suwa",
-      "author": "yunuponnu",
-      "tournament": "Ranked Season M-7",
-      "placement": "28th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/e23405fc7e923c8f",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 149,
-          "name": "Dragonite-Mega",
-          "item": "Dragoninite",
-          "ability": "Multiscale",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "def": 1,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Dragon Pulse",
-            "Heat Wave",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 670,
-          "name": "Floette-Eternal-Mega",
-          "item": "Floettite",
-          "ability": "Flower Veil",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 14,
-            "spa": 5,
-            "spe": 15
-          },
-          "moves": [
-            "Moonblast",
-            "Dazzling Gleam",
-            "Light of Ruin",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Colbur Berry",
-          "ability": "Adaptability",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 6,
-            "atk": 28,
-            "def": 19,
-            "spd": 5,
-            "spe": 8
-          },
-          "moves": [
-            "Wave Crash",
-            "Last Respects",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 903,
-          "name": "Sneasler",
-          "item": "Focus Sash",
-          "ability": "Poison Touch",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "atk": 32,
-            "def": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Close Combat",
-            "Dire Claw",
-            "Coaching",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 15,
-            "def": 1,
-            "spd": 18
-          },
-          "moves": [
-            "Kowtow Cleave",
-            "Iron Head",
-            "Sucker Punch",
-            "Protect"
-          ]
-        },
-        {
-          "id": 445,
-          "name": "Garchomp",
-          "item": "Choice Scarf",
-          "ability": "Rough Skin",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "atk": 32,
-            "def": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Dragon Claw",
-            "Stomping Tantrum",
-            "Earthquake",
-            "Rock Slide"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "989685de8f2a7d1a",
-      "title": "Etsukocccc's Ranked Season M-7 Top 64 Team",
-      "player": "Etsukocccc",
-      "author": "Etsukocccc",
-      "tournament": "Ranked Season M-7",
-      "placement": "39th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/989685de8f2a7d1a",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Solar Power",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 13,
-            "def": 21,
-            "spa": 11,
-            "spe": 21
-          },
-          "moves": [
-            "Heat Wave",
-            "Solar Beam",
-            "Weather Ball",
-            "Protect"
-          ]
-        },
-        {
-          "id": 670,
-          "name": "Floette-Eternal-Mega",
-          "item": "Floettite",
-          "ability": "Flower Veil",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 15,
-            "spa": 15,
-            "spe": 4
-          },
-          "moves": [
-            "Dazzling Gleam",
-            "Light of Ruin",
-            "Moonblast",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Life Orb",
-          "ability": "Adaptability",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 12,
-            "atk": 28,
-            "def": 5,
-            "spd": 2,
-            "spe": 19
-          },
-          "moves": [
-            "Wave Crash",
-            "Last Respects",
-            "Protect",
-            "Aqua Jet"
-          ]
-        },
-        {
-          "id": 547,
-          "name": "Whimsicott",
-          "item": "Focus Sash",
-          "ability": "Prankster",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "def": 1,
-            "spa": 32,
-            "spd": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Moonblast",
-            "Endeavor",
-            "Tailwind",
-            "Encore"
-          ]
-        },
-        {
-          "id": 981,
-          "name": "Farigiraf",
-          "item": "Sitrus Berry",
-          "ability": "Armor Tail",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 15,
-            "def": 21,
-            "spa": 11,
-            "spd": 12,
-            "spe": 7
-          },
-          "moves": [
-            "Expanding Force",
-            "Imprison",
-            "Trick Room",
-            "Hyper Voice"
-          ]
-        },
-        {
-          "id": 445,
-          "name": "Garchomp",
-          "item": "Soft Sand",
-          "ability": "Rough Skin",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 20,
-            "def": 11,
-            "spd": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Stomping Tantrum",
-            "Earthquake",
-            "Rock Tomb",
-            "Protect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "c82abe4d36de7c75",
-      "title": "Xena's Ranked Season M-7 Top 64 Team",
-      "player": "Xena",
-      "author": "xenagaming248",
-      "tournament": "Ranked Season M-7",
-      "placement": "41st",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/c82abe4d36de7c75",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 26,
-          "name": "Raichu-Mega-Y",
-          "item": "Raichunite Y",
-          "ability": "Lightning Rod",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 26,
-            "def": 3,
-            "spd": 8,
-            "spe": 29
-          },
-          "moves": [
-            "Zap Cannon",
-            "Encore",
-            "Fake Out",
-            "Protect"
-          ]
-        },
-        {
-          "id": 373,
-          "name": "Salamence-Mega",
-          "item": "Salamencite",
-          "ability": "Intimidate",
-          "nature": "Hasty",
-          "level": 50,
-          "evs": {
-            "hp": 15,
-            "spd": 31,
-            "spe": 20
-          },
-          "moves": [
-            "Hyper Voice",
-            "Double-Edge",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Sitrus Berry",
-          "ability": "Adaptability",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 13,
-            "atk": 18,
-            "def": 7,
-            "spd": 18,
-            "spe": 10
-          },
-          "moves": [
-            "Wave Crash",
-            "Last Respects",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 15,
-            "def": 2,
-            "spe": 17
-          },
-          "moves": [
-            "Kowtow Cleave",
-            "Iron Head",
-            "Sucker Punch",
-            "Low Kick"
-          ]
-        },
-        {
-          "id": 700,
-          "name": "Sylveon",
-          "item": "Fairy Feather",
-          "ability": "Pixilate",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 19,
-            "def": 19,
-            "spa": 20,
-            "spe": 8
-          },
-          "moves": [
-            "Hyper Voice",
-            "Hyper Beam",
-            "Quick Attack",
-            "Detect"
-          ]
-        },
-        {
-          "id": 784,
-          "name": "Kommo-o",
-          "item": "Focus Sash",
-          "ability": "Overcoat",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "def": 1,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Aura Sphere",
-            "Clanging Scales",
-            "Flamethrower",
-            "Vacuum Wave"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "31cee632984b9ed4",
-      "title": "Kae-ru's Ranked Season M-7 Top 64 Team",
-      "player": "Hirofumi Kimura",
-      "author": "hirosipoke",
-      "tournament": "Ranked Season M-7",
-      "placement": "45th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/31cee632984b9ed4",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 94,
-          "name": "Gengar-Mega",
-          "item": "Gengarite",
-          "ability": "Cursed Body",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "spd": 25,
-            "spe": 9
-          },
-          "moves": [
-            "Protect",
-            "Substitute",
-            "Perish Song",
-            "Shadow Ball"
-          ]
-        },
-        {
-          "id": 260,
-          "name": "Swampert-Mega",
-          "item": "Swampertite",
-          "ability": "Damp",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 30,
-            "atk": 11,
-            "def": 14,
-            "spe": 11
-          },
-          "moves": [
-            "Ice Punch",
-            "High Horsepower",
-            "Wave Crash",
-            "Protect"
-          ]
-        },
-        {
-          "id": 727,
-          "name": "Incineroar",
-          "item": "Chople Berry",
-          "ability": "Intimidate",
-          "nature": "Sassy",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 14,
-            "spd": 20
-          },
-          "moves": [
-            "Fake Out",
-            "Flare Blitz",
-            "Parting Shot",
-            "Protect"
-          ]
-        },
-        {
-          "id": 186,
-          "name": "Politoed",
-          "item": "Sitrus Berry",
-          "ability": "Drizzle",
-          "nature": "Calm",
-          "level": 50,
-          "evs": {
-            "hp": 31,
-            "def": 25,
-            "spd": 10
-          },
-          "moves": [
-            "Weather Ball",
-            "Protect",
-            "Hypnosis",
-            "Perish Song"
-          ]
-        },
-        {
-          "id": 812,
-          "name": "Rillaboom",
-          "item": "Occa Berry",
-          "ability": "Grassy Surge",
-          "nature": "Careful",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 3,
-            "spd": 30,
-            "spe": 1
-          },
-          "moves": [
-            "Grassy Glide",
-            "Protect",
-            "Fake Out",
-            "U-turn"
-          ]
-        },
-        {
-          "id": 1018,
-          "name": "Archaludon",
-          "item": "Leftovers",
-          "ability": "Stamina",
-          "nature": "Calm",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 2,
-            "spa": 1,
-            "spd": 31
-          },
-          "moves": [
-            "Protect",
-            "Snarl",
-            "Dragon Pulse",
-            "Electro Shot"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "f6aa5dd2c6e1c9af",
-      "title": "Jhin's Ranked Season M-7 Top 64 Team",
-      "player": "Jhin",
-      "author": "jhin0213",
-      "tournament": "Ranked Season M-7",
-      "placement": "56th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/f6aa5dd2c6e1c9af",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 214,
-          "name": "Heracross-Mega",
-          "item": "Heracronite",
-          "ability": "Moxie",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Close Combat",
-            "Bullet Seed",
-            "Rock Blast",
-            "Detect"
-          ]
-        },
-        {
-          "id": 727,
-          "name": "Incineroar",
-          "item": "Life Orb",
-          "ability": "Intimidate",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 19,
-            "atk": 32,
-            "spe": 15
-          },
-          "moves": [
-            "Flare Blitz",
-            "Close Combat",
-            "Darkest Lariat",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 970,
-          "name": "Glimmora",
-          "item": "Focus Sash",
-          "ability": "Toxic Debris",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "spa": 32,
-            "spd": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Sludge Bomb",
-            "Power Gem",
-            "Earth Power",
-            "Spiky Shield"
-          ]
-        },
-        {
-          "id": 547,
-          "name": "Whimsicott",
-          "item": "Fairy Feather",
-          "ability": "Prankster",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Moonblast",
-            "Tailwind",
-            "Encore",
-            "Protect"
-          ]
-        },
-        {
-          "id": 981,
-          "name": "Farigiraf",
-          "item": "Sitrus Berry",
-          "ability": "Armor Tail",
-          "nature": "Relaxed",
-          "level": 50,
-          "evs": {
-            "hp": 27,
-            "def": 20,
-            "spd": 19
-          },
-          "moves": [
-            "Expanding Force",
-            "Hyper Voice",
-            "Trick Room",
-            "Imprison"
-          ]
-        },
-        {
-          "id": 780,
-          "name": "Drampa",
-          "item": "Expert Belt",
-          "ability": "Cloud Nine",
-          "nature": "Quiet",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "spa": 32,
-            "spd": 2
-          },
-          "moves": [
-            "Protect",
-            "Dragon Pulse",
-            "Earth Power",
-            "Flamethrower"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "5e1375228f870f8e",
-      "title": "lix12_poke's Ranked Season M-7 Top 128 Team",
-      "player": "lix12_poke",
-      "author": "lix12_poke",
-      "tournament": "Ranked Season M-7",
-      "placement": "68th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/5e1375228f870f8e",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 142,
-          "name": "Aerodactyl-Mega",
-          "item": "Aerodactylite",
-          "ability": "Unnerve",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Rock Slide",
-            "Dual Wingbeat",
-            "Tickle",
-            "Wide Guard"
-          ]
-        },
-        {
-          "id": 768,
-          "name": "Golisopod-Mega",
-          "item": "Golisopite",
-          "ability": "Emergency Exit",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 31,
-            "atk": 32,
-            "spd": 2,
-            "spe": 1
-          },
-          "moves": [
-            "Leech Life",
-            "Iron Head",
-            "Sucker Punch",
-            "Protect"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion-F",
-          "item": "Life Orb",
-          "ability": "Swift Swim",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "def": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Muddy Water",
-            "Shadow Ball",
-            "Ice Beam",
-            "Protect"
-          ]
-        },
-        {
-          "id": 279,
-          "name": "Pelipper",
-          "item": "Choice Scarf",
-          "ability": "Drizzle",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Muddy Water",
-            "Hurricane",
-            "Ice Beam",
-            "Rain Dance"
-          ]
-        },
-        {
-          "id": 903,
-          "name": "Sneasler",
-          "item": "Focus Sash",
-          "ability": "Unburden",
-          "nature": "Naive",
-          "level": 50,
-          "evs": {
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Dire Claw",
-            "Close Combat",
-            "Coaching",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 1018,
-          "name": "Archaludon",
-          "item": "Leftovers",
-          "ability": "Stamina",
-          "nature": "Calm",
-          "level": 50,
-          "evs": {
-            "hp": 30,
-            "def": 1,
-            "spd": 19,
-            "spe": 16
-          },
-          "moves": [
-            "Dragon Pulse",
-            "Electro Shot",
-            "Snarl",
-            "Protect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "7a173f084017da3e",
-      "title": "dodoriosiriru's Ranked Season M-7 Top 128 Team",
-      "player": "Hijito Kihara",
-      "author": "dodoriosiriru",
-      "tournament": "Ranked Season M-7",
-      "placement": "80th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/7a173f084017da3e",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 780,
-          "name": "Drampa-Mega",
-          "item": "Drampanite",
-          "ability": "Cloud Nine",
-          "nature": "Quiet",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 1,
-            "spa": 32,
-            "spd": 1
-          },
-          "moves": [
-            "Dragon Pulse",
-            "Earth Power",
-            "Thunderbolt",
-            "Flamethrower"
-          ]
-        },
-        {
-          "id": 376,
-          "name": "Metagross-Mega",
-          "item": "Metagrossite",
-          "ability": "Clear Body",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 9,
-            "atk": 25,
-            "spe": 32
-          },
-          "moves": [
-            "Bullet Punch",
-            "Steel Roller",
-            "Psychic Fangs",
-            "Stomping Tantrum"
-          ]
-        },
-        {
-          "id": 199,
-          "name": "Slowking",
-          "item": "Life Orb",
-          "ability": "Regenerator",
-          "nature": "Quiet",
-          "level": 50,
-          "evs": {
-            "hp": 29,
-            "def": 5,
-            "spa": 32
-          },
-          "moves": [
-            "Expanding Force",
-            "Scald",
-            "Flamethrower",
-            "Trick Room"
-          ]
-        },
-        {
-          "id": 970,
-          "name": "Glimmora",
-          "item": "Focus Sash",
-          "ability": "Toxic Debris",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "def": 1,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Power Gem",
-            "Sludge Bomb",
-            "Earth Power",
-            "Spiky Shield"
-          ]
-        },
-        {
-          "id": 853,
-          "name": "Grapploct",
-          "item": "Black Belt",
-          "ability": "Technician",
-          "nature": "Brave",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 32,
-            "spd": 2
-          },
-          "moves": [
-            "Storm Throw",
-            "Mach Punch",
-            "Sucker Punch",
-            "Detect"
-          ]
-        },
-        {
-          "id": 876,
-          "name": "Indeedee-F",
-          "item": "Rocky Helmet",
-          "ability": "Psychic Surge",
-          "nature": "Relaxed",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 32,
-            "spd": 2
-          },
-          "moves": [
-            "Psychic",
-            "Follow Me",
-            "Helping Hand",
-            "Trick Room"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "67f08636933cc99e",
-      "title": "pikatrod2's Ranked Season M-7 Top 128 Team",
-      "player": "pikatrod2",
-      "author": "pikatrod2",
-      "tournament": "Ranked Season M-7",
-      "placement": "96th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/67f08636933cc99e",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 398,
-          "name": "Staraptor-Mega",
-          "item": "Staraptite",
-          "ability": "Intimidate",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 9,
-            "spe": 25
-          },
-          "moves": [
-            "Protect",
-            "Roost",
-            "Close Combat",
-            "Brave Bird"
-          ]
-        },
-        {
-          "id": 248,
-          "name": "Tyranitar-Mega",
-          "item": "Tyranitarite",
-          "ability": "Sand Stream",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 5,
-            "atk": 32,
-            "spe": 29
-          },
-          "moves": [
-            "Knock Off",
-            "Rock Slide",
-            "High Horsepower",
-            "Protect"
-          ]
-        },
-        {
-          "id": 936,
-          "name": "Armarouge",
-          "item": "Life Orb",
-          "ability": "Flash Fire",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 9,
-            "def": 1,
-            "spa": 31,
-            "spd": 1,
-            "spe": 24
-          },
-          "moves": [
-            "Expanding Force",
-            "Armor Cannon",
-            "Protect",
-            "Psyshock"
-          ]
-        },
-        {
-          "id": 876,
-          "name": "Indeedee-F",
-          "item": "Sitrus Berry",
-          "ability": "Psychic Surge",
-          "nature": "Relaxed",
-          "level": 50,
-          "evs": {
-            "hp": 31,
-            "def": 25,
-            "spd": 10
-          },
-          "moves": [
-            "Mystical Fire",
-            "Trick Room",
-            "Heal Pulse",
-            "Follow Me"
-          ]
-        },
-        {
-          "id": 547,
-          "name": "Whimsicott",
-          "item": "Focus Sash",
-          "ability": "Prankster",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "spa": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Moonblast",
-            "Tailwind",
-            "Charm",
-            "Light Screen"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 15,
-            "spd": 8,
-            "spe": 11
-          },
-          "moves": [
-            "Kowtow Cleave",
-            "Iron Head",
-            "Low Kick",
-            "Protect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "a95e286e432ad84d",
-      "title": "kurohanolu's Ranked Season M-7 Top 128 Team",
-      "player": "Yuta Takahashi",
-      "author": "kurohanolu",
-      "tournament": "Ranked Season M-7",
-      "placement": "114th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/a95e286e432ad84d",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 26,
-          "name": "Raichu-Mega-Y",
-          "item": "Raichunite Y",
-          "ability": "Lightning Rod",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 2,
-            "spd": 3,
-            "spe": 29
-          },
-          "moves": [
-            "Zap Cannon",
-            "Encore",
-            "Fake Out",
-            "Protect"
-          ]
-        },
-        {
-          "id": 373,
-          "name": "Salamence-Mega",
-          "item": "Salamencite",
-          "ability": "Intimidate",
-          "nature": "Hasty",
-          "level": 50,
-          "evs": {
-            "hp": 15,
-            "spd": 31,
-            "spe": 20
-          },
-          "moves": [
-            "Hyper Voice",
-            "Double-Edge",
-            "Tailwind",
-            "Protect"
-          ]
-        },
-        {
-          "id": 727,
-          "name": "Incineroar",
-          "item": "Life Orb",
-          "ability": "Intimidate",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "hp": 2,
-            "atk": 32,
-            "spe": 32
-          },
-          "moves": [
-            "Fake Out",
-            "Flare Blitz",
-            "Darkest Lariat",
-            "Close Combat"
-          ]
-        },
-        {
-          "id": 902,
-          "name": "Basculegion",
-          "item": "Focus Sash",
-          "ability": "Adaptability",
-          "nature": "Jolly",
-          "level": 50,
-          "evs": {
-            "atk": 32,
-            "def": 2,
-            "spe": 32
-          },
-          "moves": [
-            "Liquidation",
-            "Last Respects",
-            "Aqua Jet",
-            "Protect"
-          ]
-        },
-        {
-          "id": 983,
-          "name": "Kingambit",
-          "item": "Chople Berry",
-          "ability": "Defiant",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "atk": 15,
-            "def": 2,
-            "spe": 17
-          },
-          "moves": [
-            "Kowtow Cleave",
-            "Iron Head",
-            "Low Kick",
-            "Sucker Punch"
-          ]
-        },
-        {
-          "id": 700,
-          "name": "Sylveon",
-          "item": "Fairy Feather",
-          "ability": "Pixilate",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 11,
-            "def": 22,
-            "spa": 20,
-            "spe": 13
-          },
-          "moves": [
-            "Hyper Voice",
-            "Hyper Beam",
-            "Quick Attack",
-            "Detect"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "004183fa887c2f04",
-      "title": "ChyrWill's Ranked Season M-7 Top 256 Team",
-      "player": "Chyr Wei",
-      "author": "ChyrWill",
-      "tournament": "Ranked Season M-7",
-      "placement": "135th",
-      "date": "4 Nov 2026",
-      "format": "Reg M-C",
-      "pokepaste": "https://pokepast.es/004183fa887c2f04",
-      "sourceUrl": "-",
-      "featured": false,
-      "pokemons": [
-        {
-          "id": 6,
-          "name": "Charizard-Mega-Y",
-          "item": "Charizardite Y",
-          "ability": "Blaze",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 23,
-            "def": 19,
-            "spa": 5,
-            "spe": 19
-          },
-          "moves": [
-            "Heat Wave",
-            "Weather Ball",
-            "Ancient Power",
-            "Protect"
-          ]
-        },
-        {
-          "id": 26,
-          "name": "Raichu-Mega-Y",
-          "item": "Raichunite Y",
-          "ability": "Lightning Rod",
-          "nature": "Timid",
-          "level": 50,
-          "evs": {
-            "hp": 30,
-            "def": 10,
-            "spe": 26
-          },
-          "moves": [
-            "Zap Cannon",
-            "Focus Blast",
-            "Protect",
-            "Fake Out"
-          ]
-        },
-        {
-          "id": 727,
-          "name": "Incineroar",
-          "item": "Sitrus Berry",
-          "ability": "Intimidate",
-          "nature": "Careful",
-          "level": 50,
-          "evs": {
-            "hp": 32,
-            "def": 16,
-            "spd": 16,
-            "spe": 2
-          },
-          "moves": [
-            "Parting Shot",
-            "Throat Chop",
-            "Fake Out",
-            "Flare Blitz"
-          ]
-        },
-        {
-          "id": 3,
-          "name": "Venusaur",
-          "item": "Focus Sash",
-          "ability": "Chlorophyll",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 1,
-            "spa": 32,
-            "spd": 1,
-            "spe": 32
-          },
-          "moves": [
-            "Leaf Storm",
-            "Sludge Bomb",
-            "Sleep Powder",
-            "Protect"
-          ]
-        },
-        {
-          "id": 700,
-          "name": "Sylveon",
-          "item": "Fairy Feather",
-          "ability": "Pixilate",
-          "nature": "Modest",
-          "level": 50,
-          "evs": {
-            "hp": 13,
-            "def": 23,
-            "spa": 20,
-            "spe": 10
-          },
-          "moves": [
-            "Hyper Voice",
-            "Hyper Beam",
-            "Yawn",
-            "Detect"
-          ]
-        },
-        {
-          "id": 445,
-          "name": "Garchomp",
-          "item": "Choice Scarf",
-          "ability": "Rough Skin",
-          "nature": "Adamant",
-          "level": 50,
-          "evs": {
-            "hp": 24,
-            "atk": 20,
-            "spe": 22
-          },
-          "moves": [
-            "Earthquake",
-            "Rock Slide",
-            "Stomping Tantrum",
-            "Dragon Claw"
           ]
         }
       ]
