@@ -229,7 +229,7 @@ describe('render-meta: existence, indexing and the content AI crawlers read', ()
             expect(status, path).toBe(200);
             expect(robots(html), path).toContain('max-image-preview:large');
         }
-        for (const path of ['/profile', '/pt/battles/abc', '/teams', '/favorites', '/admin']) {
+        for (const path of ['/profile', '/pt/battles/abc', '/teams', '/favorites', '/admin', '/wrapped', '/pt/wrapped']) {
             const { html, status } = build(path);
             expect(status, path).toBe(200);
             expect(robots(html), path).toBe('noindex, follow');
