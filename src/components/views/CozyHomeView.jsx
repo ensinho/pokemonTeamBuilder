@@ -80,6 +80,8 @@ const CenterToday = lazy(() => import('../home/CenterToday').then((m) => ({ defa
 const BadgeHero = lazy(() => import('../home/BadgeHero').then((m) => ({ default: m.BadgeHero })));
 // The streak sheet opens from the greeting's flame: its own chunk, fetched on the tap.
 const StreakSheet = lazy(() => import('../rewards/StreakSheet').then((m) => ({ default: m.StreakSheet })));
+// PokemonBuilder Wrapped's invitation: in its own chunk, it draws nothing out of season (Dec 1 → Jan 15).
+const WrappedInvite = lazy(() => import('../wrapped/WrappedInvite').then((m) => ({ default: m.WrappedInvite })));
 
 /**
  * The cozy Home (2026-10-06 proposal), rebuilt as an app's Today on
@@ -1028,6 +1030,12 @@ export function CozyHomeView({
             onOpenStreak={() => setIsStreakOpen(true)}
         />
     );
+    // The year's story, for every trainer, while the season is open (utils/wrapped.js).
+    const wrappedInvite = (
+        <Suspense fallback={null}>
+            <WrappedInvite onOpen={() => navigate('/wrapped')} />
+        </Suspense>
+    );
     const mimeMiniCard = (
         <DailyMimeMiniCard onOpen={() => navigate('/games?view=mime')} />
     );
@@ -1062,6 +1070,7 @@ export function CozyHomeView({
                 <div className="cozy-main">
                     {greeting}
                     {isPhone && checkinWeek}
+                    {wrappedInvite}
                     {hero}
                     {isPhone ? (
                         <>

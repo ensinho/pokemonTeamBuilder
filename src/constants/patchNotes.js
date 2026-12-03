@@ -33,6 +33,27 @@ export const RELEASES = [
     {
         version: PATCH_NOTES_VERSION,
         month: '2026-12',
+        thanks: false,
+        // PokemonBuilder Wrapped (2026-12-03): the trainer's year as a story,
+        // told by the mascot, ending on a poster to share (docs/modules/wrapped.md).
+        notes: [
+            {
+                key: 'wrapped',
+                featured: true,
+                icon: 'sparkles',
+                visual: 'wrapped',
+                title: 'patchNotes.v130WrappedTitle',
+                description: 'patchNotes.v130WrappedDesc',
+                cta: 'patchNotes.v130WrappedCta',
+                path: '/wrapped',
+            },
+            // Fixed rule (Enzo, 2026-11-11): every release asks for support.
+            { key: 'buy-me-a-coffee', icon: 'coffee', title: 'patchNotes.supportTitle', description: 'patchNotes.supportShort', cta: 'patchNotes.supportCta', href: SUPPORT_URL, prominent: true },
+        ],
+    },
+    {
+        version: '1.29.0',
+        month: '2026-12',
         // Heartfelt apology from Enzo (work + university schedule) with an
         // interactive worried-yet-happy mascot greeting the community back.
         thanks: 'patchNotes.v129Thanks',

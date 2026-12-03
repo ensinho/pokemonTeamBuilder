@@ -46,6 +46,8 @@ measures first.
 | `receipt_open` | the mascot's receipt is opened (2026-11-17) | `mode` (morning · day), `news` / `played` |
 | `receipt_post` | the day's receipt is posted to the Diário | `played` |
 | `receipt_share` | the day's receipt leaves as an image | `channel` (`save`, `download`, `instagram`, `instagram_web`, `x`, `x_web`) |
+| `wrapped_open` | PokemonBuilder Wrapped's story starts (2026-12-03) | `slides`, `archetype` |
+| `wrapped_share` | the year's poster leaves as an image or a link | `channel` (`save`, `download`, `instagram`, `instagram_web`, `x`, `x_web`, `link`), `format` (story · post), `archetype` |
 | `island_open` / `island_go` | the island is opened / taken to its game | `kind` (battle · quiz · puzzle · receipt) |
 | `mime_ask` | the quiz's mime is asked for (once a run) | `list` |
 | `poke_send` | a dozing friend is poked from the meadow | — |
