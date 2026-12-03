@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T04:47:41.988Z",
+  "generatedAt": "2026-12-03T09:15:35.987Z",
   "source": "https://pkmn.github.io/smogon/data/",
   "formats": [
     "Champions VGC",
@@ -9621,12 +9621,15 @@
       "overview": "",
       "sets": [
         {
-          "name": "Fast Attacker",
+          "name": "Physical Attacker",
           "item": "life-orb",
           "itemAlts": [],
           "ability": "skill-link",
           "nature": "jolly",
-          "tera": [],
+          "tera": [
+            "ghost",
+            "normal"
+          ],
           "moves": [
             [
               "fake-out"
@@ -9659,7 +9662,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Aipom's high Speed and wide coverage make it a threatening physical wallbreaker and late-game cleaner that can dish out powerful but sometimes unreliable Fury Swipes. Fake Out lets Aipom revenge kill foes, including Choice Scarf users, and chip targets into range of its other attacks. Knock Off threatens Ghost-types…",
           "source": "Little Cup"
         }
       ]
@@ -20007,7 +20010,7 @@
     "392": {
       "name": "Infernape",
       "gen": "RU",
-      "overview": "Infernape is a flexible Pokemon capable of performing a variety of different roles, taking advantage of its high Speed and equal ability to hit with physical or special attacks. This unpredictability can create opportunities, as its different sets have different checks: For example, Hippowdon is a perfect answer to…",
+      "overview": "Notice: This analysis is outdated and may be misinformative in regards to the SV RU metagame.\nInfernape is a flexible Pokemon capable of performing a variety of different roles, taking advantage of its high Speed and equal ability to hit with physical or special attacks. This unpredictability can create opportunities,…",
       "sets": [
         {
           "name": "Nasty Plot",
@@ -20351,35 +20354,42 @@
           "source": "UU"
         },
         {
-          "name": "Offensive",
+          "name": "Specially Defensive",
           "item": "leftovers",
           "itemAlts": [],
           "ability": "competitive",
-          "nature": "modest",
+          "nature": "calm",
           "tera": [
-            "fairy"
+            "fairy",
+            "ghost",
+            "dragon"
           ],
           "moves": [
             [
-              "surf"
-            ],
-            [
+              "surf",
               "ice-beam"
             ],
             [
-              "grass-knot"
+              "roost"
             ],
             [
-              "roost"
+              "stealth-rock",
+              "flip-turn"
+            ],
+            [
+              "flip-turn",
+              "ice-beam",
+              "knock-off",
+              "haze"
             ]
           ],
           "evs": {
-            "hp": 72,
+            "hp": 252,
             "attack": 0,
-            "defense": 72,
-            "special-attack": 148,
-            "special-defense": 0,
-            "speed": 216
+            "defense": 4,
+            "special-attack": 0,
+            "special-defense": 252,
+            "speed": 0
           },
           "ivs": {
             "hp": 31,
@@ -20390,7 +20400,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Offensive Empoleon is uniquely equipped to provide teams with a strong defensive and offensive presence given its natural bulk and exceptional coverage. Its Water / Steel typing and Special Defense is valuable in a metagame with strong Choice Scarf users such as Basculegion-F, Gardevoir, and Gengar threatening to use…",
+          "description": "Specially defensive Empoleon is among the best utility Pokemon in the metagame for its capacity to counter most special attackers, establish entry hazards, remove items, and phaze setup attempts. Surf ensures Empoleon threatens Water weak Pokemon like Rhyperior and Entei. Ice Beam gives Empoleon coverage to hit the…",
           "source": "RU"
         }
       ]
@@ -35487,7 +35497,7 @@
     "652": {
       "name": "Chesnaught",
       "gen": "OU",
-      "overview": "Chesnaught is a premier physical wall and Spikes setter in RU. With its great bulk and typing that naturally checks threats like Krookodile, Bisharp, and Rhyperior, it can consistently find opportunities to set up entry hazards and chip away at the opposing team itself. With utility moves like Knock Off and Leech…",
+      "overview": "Chesnaught is a premier physical wall and Spikes setter in RU. With its great bulk and typing that naturally checks threats like Krookodile, Bisharp, and Rhyperior, it can consistently find opportunities to set up entry hazards and chip away at the opposing team itself. With utility moves like Knock Off and Spikes,…",
       "sets": [
         {
           "name": "Defensive",
@@ -35600,17 +35610,16 @@
               "knock-off"
             ],
             [
-              "synthesis",
-              "leech-seed"
+              "synthesis"
             ]
           ],
           "evs": {
             "hp": 252,
             "attack": 0,
-            "defense": 204,
+            "defense": 252,
             "special-attack": 0,
-            "special-defense": 0,
-            "speed": 52
+            "special-defense": 4,
+            "speed": 0
           },
           "ivs": {
             "hp": 31,
