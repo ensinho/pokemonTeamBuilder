@@ -216,6 +216,8 @@ const QuizView = lazy(() => import('./views/QuizView').then((m) => ({ default: m
 const JourneysView = lazy(() => import('./views/JourneysView').then((m) => ({ default: m.JourneysView })));
 const TierListView = lazy(() => import('./views/TierListView').then((m) => ({ default: m.TierListView })));
 const GamesView = lazy(() => loadGamesView().then((m) => ({ default: m.GamesView })));
+// PokemonBuilder Wrapped (2026-12-03): the year as a full-screen story over the shell.
+const WrappedView = lazy(() => import('./views/WrappedView').then((m) => ({ default: m.WrappedView })));
 const PokedexView = lazy(() => loadPokedexView().then((m) => ({ default: m.PokedexView })));
 const ProfileView = lazy(() => import('./views/ProfileView').then((m) => ({ default: m.ProfileView })));
 const FriendsView = lazy(() => import('./views/FriendsView').then((m) => ({ default: m.FriendsView })));
@@ -2299,6 +2301,7 @@ export default function AppLayout() {
                                     <Route path="/challenge" element={<ChampionChallengeView />} />
                                     <Route path="/tier-list" element={<TierListView />} />
                                     <Route path="/games" element={<GamesView />} />
+                                    <Route path="/wrapped" element={<WrappedView />} />
                                     {/* Saved Teams now lives as a tab inside /favorites. */}
                                     <Route path="/teams" element={<Navigate to="/favorites?tab=teams" replace />} />
                                     <Route path="/teams/:id" element={

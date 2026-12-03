@@ -1,0 +1,75 @@
+/* The Home's invitation to PokemonBuilder Wrapped (components/wrapped/WrappedInvite.jsx).
+   A piece of the story's night on the Home, only in the season (Dec 1 → Jan 15):
+   the brand's ground, a pool of Volt, the mascot holding out a present. One
+   surface, its own border; nothing inside it draws another. */
+
+.wrapped-invite {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    overflow: hidden;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-xl);
+    background: var(--intro-ground);
+    color: var(--mascot-white);
+}
+.wrapped-invite__night {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(50% 120% at 12% 60%, color-mix(in oklab, var(--intro-volt) 55%, transparent), transparent 70%),
+        radial-gradient(30% 90% at 100% 0%, color-mix(in oklab, var(--brand-live) 22%, transparent), transparent 70%),
+        radial-gradient(color-mix(in srgb, var(--mascot-white) 9%, transparent) 1px, transparent 1.5px) 0 0 / var(--space-5) var(--space-5);
+}
+.wrapped-invite__mascot {
+    width: 5.5rem;
+    margin-block: calc(-1 * var(--space-2));
+}
+.wrapped-invite__mascot .mascot { width: 100%; height: auto; }
+.wrapped-invite__copy { display: grid; gap: var(--space-1); min-width: 0; }
+.wrapped-invite__kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brand-gold);
+}
+.wrapped-invite__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+.wrapped-invite__line {
+    margin: 0;
+    color: var(--intro-muted);
+    font-size: 0.9375rem;
+}
+.wrapped-invite__actions {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+}
+.wrapped-invite .wrapped-invite__hide { color: var(--intro-muted); }
+
+@media (max-width: 47.99rem) {
+    .wrapped-invite {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: var(--space-4);
+    }
+    .wrapped-invite__mascot { width: 4.5rem; }
+    .wrapped-invite__title { font-size: 1.125rem; }
+    .wrapped-invite__actions {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+    }
+}
