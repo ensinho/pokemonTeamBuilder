@@ -70,6 +70,7 @@ was approved by Enzo on 2026-11-06 ("nossa eu amei").
 | Global search, no results | shrugs (shake once per query) |
 | Daily check-in result | hops, or **evolves** on a level up (the games' white silhouette) |
 | Pokémon detail (desktop hero, the phone's Dados tab) | **the professor** (2026-11-13): `ensinando` (pointer up, `hat="professor"` = mortarboard + glasses, passed by name so it wins over costume and season) beside the Pokédex entry in a speech bubble — `components/pokedex/ProfessorEntry.jsx`; interactive (looks, hops), never the stage |
+| PokemonBuilder Wrapped (`/wrapped`, 2026-12-03) | one `playground stage` mascot for the whole story: mood, pose and one-shot per slide from `utils/wrapped.js`, a line per slide, poke lines; the Home's invitation holds out a present (`segurandoPresente`) — [wrapped.md](./wrapped.md) |
 | Profile → Aparência → Mascote | the playground, eight moods, the tone picker, the reactions switch |
 | Toasts / connection | the stage mascot hops on success, says oops on error; offline/online toasts |
 | Instagram reels (outside the app) | the host of every video: a mood, a pose and a short line per scene, drawn from this rig through `scripts/social/mascot-bundle.mjs` (`social_media.md`) |
