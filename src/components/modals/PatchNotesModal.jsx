@@ -219,6 +219,25 @@ const MascotShiftVisual = ({ language }) => {
     );
 };
 
+// 1.30.0 — PokemonBuilder Wrapped: a slice of the story's night — the
+// segments, the year in gold, the mascot holding out the present.
+const WrappedVisual = () => (
+    <div className="relative flex h-full min-h-[13rem] w-full items-center justify-center gap-6 overflow-hidden p-4" style={{ background: 'var(--intro-ground)', color: 'var(--mascot-white)' }} aria-hidden="true">
+        <span className="absolute inset-x-4 top-3 flex gap-1">
+            {[1, 1, 1, 0.5, 0, 0].map((fill, i) => (
+                <span key={i} className="h-1 flex-1 overflow-hidden rounded-full" style={{ background: 'color-mix(in srgb, var(--mascot-white) 26%, transparent)' }}>
+                    <span className="block h-full origin-left" style={{ background: 'var(--mascot-white)', transform: `scaleX(${fill})` }} />
+                </span>
+            ))}
+        </span>
+        <span className="flex flex-col gap-1">
+            <span className="font-mono text-2xs font-bold uppercase tracking-widest" style={{ color: 'var(--intro-muted)' }}>Wrapped</span>
+            <span className="font-mono text-5xl font-bold leading-none" style={{ color: 'var(--brand-gold)' }}>2026</span>
+        </span>
+        <Mascot size="xl" mood="animado" pose="segurandoPresente" framing="body" seasonal={false} className="shrink-0" />
+    </div>
+);
+
 const GamesDayVisual = ({ language }) => (
     <div className="flex h-[9.5rem] items-center justify-center gap-4 bg-bg p-3" aria-hidden="true">
         {GAMES_DAY.map(([pt, en, caught]) => (
@@ -946,6 +965,7 @@ const NOTE_ICONS = {
 };
 
 const NOTE_VISUALS = {
+    wrapped: WrappedVisual,
     boxesDex: BoxesDexVisual,
     gamesDay: GamesDayVisual,
     mascotShift: MascotShiftVisual,
