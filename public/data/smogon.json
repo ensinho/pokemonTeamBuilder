@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T09:15:35.987Z",
+  "generatedAt": "2026-12-04T16:10:17.877Z",
   "source": "https://pkmn.github.io/smogon/data/",
   "formats": [
     "Champions VGC",
@@ -17069,8 +17069,7 @@
               "scale-shot"
             ],
             [
-              "u-turn",
-              "stone-edge"
+              "u-turn"
             ]
           ],
           "evs": {
@@ -17109,8 +17108,7 @@
             ],
             [
               "outrage",
-              "dragon-claw",
-              "stone-edge"
+              "dragon-claw"
             ],
             [
               "first-impression"
@@ -17136,7 +17134,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Flygon's access to STAB Earthquake along with U-turn, strong priority, and defensive utility from its Ground and Electric immunities make it a potent wallbreaker in the tier. Outrage hits Ground-resistant foes such as Chesnaught and Talonflame hard. Dragon Claw can be used for a safer option that doesn't lock Flygon…",
+          "description": "Flygon's access to STAB Earthquake along with U-turn, strong priority, and defensive utility from its Ground and Electric immunities make it a potent wallbreaker in the tier. Outrage hits Ground-resistant foes such as Chesnaught and Wo-Chien hard. Dragon Claw can be used for a safer option that doesn't lock Flygon in.…",
           "source": "RU"
         },
         {
@@ -17159,10 +17157,9 @@
               "earthquake"
             ],
             [
-              "stone-edge"
+              "scale-shot"
             ],
             [
-              "scale-shot",
               "fire-punch"
             ]
           ],
@@ -17183,7 +17180,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Dragon Dance Flygon is able to utilize its fantastic STAB combination and good defensive utility to serve as a devastating setup sweeper. Stone Edge allows it to take out Flying-types like Talonflame. Scale Shot hits Grass-types like Chesnaught hard and helps Flygon to sweep by further boosting its Speed. Fire Punch,…",
+          "description": "Dragon Dance Flygon is able to utilize its fantastic STAB combination and good defensive utility to serve as a devastating setup sweeper. Scale Shot hits Grass-types like Chesnaught hard and helps Flygon to sweep by further boosting its Speed. Fire Punch threatens Grass-types and hits certain targets like Chesnaught…",
           "source": "RU"
         },
         {
@@ -17193,7 +17190,7 @@
           "ability": "",
           "nature": "jolly",
           "tera": [
-            "steel",
+            "ground",
             "dragon"
           ],
           "moves": [
@@ -17227,7 +17224,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Choice Scarf Flygon utilizes its strong STAB attacks to be a powerful offensive threat and late-game cleaner. Stone Edge threatens Flying-types like Talonflame and Gyarados for super effective damage. U-turn allows Flygon to maintain momentum and pivot out of defensive switch-ins like Slowbro and Chesnaught. A Choice…",
+          "description": "Choice Scarf Flygon utilizes its strong STAB attacks to be a powerful offensive threat and late-game cleaner. Stone Edge threatens Flying-types like Tornadus and Yanmega for super effective damage. U-turn allows Flygon to maintain momentum and pivot out of defensive switch-ins like Slowbro and Chesnaught. A Choice…",
           "source": "RU"
         }
       ]
@@ -24476,10 +24473,10 @@
     "469": {
       "name": "Yanmega",
       "gen": "RU",
-      "overview": "Yanmega finds a niche on Bug teams thanks to Tinted Lens, which turns Yanmega into a fantastic wallbreaker. This lets Yanmega deal with Steel-types such as Archaludon that would otherwise pose a threat to Bug teams. However, Yanmega is held back by its typing, mediocre general bulk, and a middling Speed tier. It thus…",
+      "overview": "Yanmega makes a name for itself as a mainstay thanks to being blessed with two offensively potent abilities in Speed Boost and Tinted Lens, which are both complemented by its solid Special Attack stat. Speed Boost lets Yanmega act as a powerful late-game sweeper with Throat Spray, allowing it to threaten most hyper…",
       "sets": [
         {
-          "name": "Speed Boost Sweeper",
+          "name": "Throat Spray",
           "item": "throat-spray",
           "itemAlts": [],
           "ability": "",
@@ -24493,8 +24490,7 @@
             ],
             [
               "air-slash",
-              "psychic-noise",
-              "giga-drain"
+              "psychic-noise"
             ],
             [
               "shadow-ball"
@@ -24520,12 +24516,56 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Set Details\nThe triple threat of Throat Spray, Bug Buzz, and Speed Boost enables Yanmega to swiftly set up and sweep weakened teams. Air Slash is typically preferred as a secondary STAB move, with its flinch chance potentially letting Yanmega survive unfavorable matchups against the likes of Mimikyu and Noivern.…",
           "source": "RU"
         },
         {
-          "name": "Tinted Lens Wallbreaker",
+          "name": "Choice Specs",
           "item": "choice-specs",
+          "itemAlts": [],
+          "ability": "tinted-lens",
+          "nature": "timid",
+          "tera": [
+            "bug"
+          ],
+          "moves": [
+            [
+              "bug-buzz"
+            ],
+            [
+              "u-turn"
+            ],
+            [
+              "air-slash"
+            ],
+            [
+              "giga-drain",
+              "psychic-noise"
+            ]
+          ],
+          "evs": {
+            "hp": 0,
+            "attack": 0,
+            "defense": 4,
+            "special-attack": 252,
+            "special-defense": 0,
+            "speed": 252
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Set Details\nOutfitted with Choice Specs and Tinted Lens, Yanmega becomes one of RU's premier wallbreakers. Choice Specs gives Yanmega the ability to 2HKO the vast majority of the metagame, with only special walls like Blissey and defensive Hisuian Goodra being able to take more than two hits. U-turn lets Yanmega pivot…",
+          "source": "RU"
+        },
+        {
+          "name": "Choice Scarf",
+          "item": "choice-scarf",
           "itemAlts": [],
           "ability": "tinted-lens",
           "nature": "timid",
@@ -24564,7 +24604,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Set Details\nWhen combined with Tinted Lens, Choice Scarf turns Yanmega into a deadly pivot that can dispatch slower Choice Scarf users, like Krookodile and Gallade, as well as Shell Smash Torterra. Choice Scarf also lets Yanmega outspeed and 2HKO traditional offensive switch-ins to its other sets, such as Entei,…",
           "source": "RU"
         },
         {
