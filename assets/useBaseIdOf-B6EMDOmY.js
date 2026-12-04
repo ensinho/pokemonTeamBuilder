@@ -1,1 +1,0 @@
-import{r as s}from"./react-vendor-D1jwkorh.js";import{em as f,en as n}from"./index-Bbi5EhdF.js";function d(){const[t,r]=s.useState(()=>f().baseIdOf);return s.useEffect(()=>{let e=!0;return n().then(a=>{e&&r(()=>a.baseIdOf)}),()=>{e=!1}},[]),t}export{d as u};
