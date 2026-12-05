@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T16:10:17.877Z",
+  "generatedAt": "2026-12-05T16:28:48.963Z",
   "source": "https://pkmn.github.io/smogon/data/",
   "formats": [
     "Champions VGC",
@@ -22341,28 +22341,28 @@
           "source": "PU"
         },
         {
-          "name": "Calm Mind",
-          "item": "heavy-duty-boots",
-          "itemAlts": [
-            "leftovers"
-          ],
-          "ability": "",
+          "name": "Physical Wall",
+          "item": "leftovers",
+          "itemAlts": [],
+          "ability": "infiltrator",
           "nature": "bold",
           "tera": [
-            "dark",
-            "fairy"
+            "poison"
           ],
           "moves": [
             [
-              "calm-mind"
+              "foul-play"
             ],
             [
-              "dark-pulse"
+              "will-o-wisp"
             ],
             [
+              "pain-split",
               "rest"
             ],
             [
+              "hex",
+              "toxic",
               "sleep-talk"
             ]
           ],
@@ -22370,100 +22370,13 @@
             "hp": 252,
             "attack": 0,
             "defense": 252,
-            "special-attack": 4,
-            "special-defense": 0,
-            "speed": 0
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
-          "source": "PU"
-        },
-        {
-          "name": "Nasty Plot",
-          "item": "heavy-duty-boots",
-          "itemAlts": [],
-          "ability": "",
-          "nature": "modest",
-          "tera": [
-            "dark"
-          ],
-          "moves": [
-            [
-              "nasty-plot"
-            ],
-            [
-              "dark-pulse"
-            ],
-            [
-              "will-o-wisp",
-              "shadow-ball"
-            ],
-            [
-              "pain-split"
-            ]
-          ],
-          "evs": {
-            "hp": 252,
-            "attack": 0,
-            "defense": 0,
-            "special-attack": 52,
-            "special-defense": 0,
-            "speed": 204
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
-          "source": "PU"
-        },
-        {
-          "name": "Utility",
-          "item": "heavy-duty-boots",
-          "itemAlts": [],
-          "ability": "pressure",
-          "nature": "adamant",
-          "tera": [
-            "dark"
-          ],
-          "moves": [
-            [
-              "will-o-wisp"
-            ],
-            [
-              "foul-play"
-            ],
-            [
-              "pain-split"
-            ],
-            [
-              "shadow-sneak"
-            ]
-          ],
-          "evs": {
-            "hp": 252,
-            "attack": 252,
-            "defense": 4,
             "special-attack": 0,
-            "special-defense": 0,
+            "special-defense": 4,
             "speed": 0
           },
           "ivs": {
             "hp": 31,
-            "attack": 31,
+            "attack": 0,
             "defense": 31,
             "special-attack": 31,
             "special-defense": 31,
@@ -22471,7 +22384,7 @@
           },
           "level": null,
           "description": "",
-          "source": "PU"
+          "source": "ZU"
         }
       ]
     },
@@ -24993,29 +24906,26 @@
           "source": "OU"
         },
         {
-          "name": "Stealth Rock",
-          "item": "focus-sash",
-          "itemAlts": [
-            "loaded-dice"
-          ],
-          "ability": "oblivious",
-          "nature": "jolly",
+          "name": "Substitute",
+          "item": "leftovers",
+          "itemAlts": [],
+          "ability": "thick-fat",
+          "nature": "adamant",
           "tera": [
-            "ghost"
+            "grass"
           ],
           "moves": [
             [
-              "stealth-rock"
+              "substitute"
             ],
             [
               "earthquake"
             ],
             [
-              "icicle-crash",
-              "icicle-spear"
+              "icicle-crash"
             ],
             [
-              "ice-shard"
+              "trailblaze"
             ]
           ],
           "evs": {
@@ -25035,8 +24945,8 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
-          "source": "OU"
+          "description": "Mamoswine functions as an excellent wallbreaker thanks to its nearly unwallable Ice / Ground STAB combination and high base Attack, allowing it to break through common threats such as Hydrapple, Heatran, Toxapex, and Skeledirge. Ice Shard is a reliable priority move that allows Mamoswine to bypass its below average…",
+          "source": "UU"
         }
       ]
     },
@@ -42673,52 +42583,6 @@
             "defense": 4,
             "special-attack": 0,
             "special-defense": 0,
-            "speed": 252
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
-          "source": "PU"
-        },
-        {
-          "name": "Choice",
-          "item": "choice-scarf",
-          "itemAlts": [
-            "choice-band"
-          ],
-          "ability": "defiant",
-          "nature": "jolly",
-          "tera": [
-            "fighting",
-            "dark"
-          ],
-          "moves": [
-            [
-              "close-combat"
-            ],
-            [
-              "knock-off"
-            ],
-            [
-              "earthquake"
-            ],
-            [
-              "u-turn"
-            ]
-          ],
-          "evs": {
-            "hp": 0,
-            "attack": 252,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 4,
             "speed": 252
           },
           "ivs": {
@@ -62597,7 +62461,7 @@
     "1003": {
       "name": "Ting-Lu",
       "gen": "VGC 2025",
-      "overview": "With an incredible typing, fantastic bulk, and an amazing ability in Vessel of Ruin, Ting-Lu is one of the best special walls in the tier, being able to check threats like Darkrai, Raging Bolt, Gholdengo, and Iron Moth while possessing immense natural physical bulk to take on even Pokemon like non-Low Kick Kingambit…",
+      "overview": "Thanks to its naturally high base stats and Vessel of Ruin, Ting-Lu is a powerful wall, able to tank most attacks in the format and retaliate with solid damage. Additionally, thanks to its deep supportive movepool with options like Sand Tomb and more niche moves like Taunt, Ting-Lu works as a great bulky supportive…",
       "sets": [
         {
           "name": "Bulky Support",
@@ -62642,55 +62506,6 @@
           "level": null,
           "description": "Set Details\nTing-Lu serves as a support member to its team, able to mitigate incoming special damage with Snarl and Vessel of Ruin while chipping foes with Ruination and Sand Tomb. Its high bulk allows it to stay on the field for a long time, letting it spread more damage and protect its teammates with Vessel of Ruin…",
           "source": "VGC 2025"
-        },
-        {
-          "name": "Support",
-          "item": "assault-vest",
-          "itemAlts": [
-            "rocky-helmet"
-          ],
-          "ability": "",
-          "nature": "adamant",
-          "tera": [
-            "poison"
-          ],
-          "moves": [
-            [
-              "ruination",
-              "taunt"
-            ],
-            [
-              "throat-chop",
-              "snarl"
-            ],
-            [
-              "stomping-tantrum",
-              "sand-tomb"
-            ],
-            [
-              "heavy-slam",
-              "protect"
-            ]
-          ],
-          "evs": {
-            "hp": 84,
-            "attack": 132,
-            "defense": 60,
-            "special-attack": 0,
-            "special-defense": 228,
-            "speed": 4
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Ting-Lu finds its niche as a bulky support Pokemon due to Vessel of Ruin, impressive defenses, and great natural typing. It is able to slow down powerful special attackers like Terapagos with Snarl and use its typing to have a positive matchup against Calyrex-S, Miraidon, and Raging Bolt. Ruination provides constant…",
-          "source": "VGC 2024"
         },
         {
           "name": "Sand Tomb Support",
@@ -62778,6 +62593,49 @@
           },
           "level": null,
           "description": "Heavy Slam allows Ting-Lu to OHKO Flutter Mane, while Ruination and Body Press provide consistent damage. Alternatively, Throat Chop can be used as a reliable Dark-Type STAB move that can also prevent Parting Shot from Incineroar and Hyper Voice from Ursaluna-B.\nTing-Lu uses Assault Vest to bolster its special bulk.…",
+          "source": "VGC 2024"
+        },
+        {
+          "name": "Bulky Attacker",
+          "item": "clear-amulet",
+          "itemAlts": [],
+          "ability": "",
+          "nature": "adamant",
+          "tera": [
+            "poison"
+          ],
+          "moves": [
+            [
+              "earthquake"
+            ],
+            [
+              "throat-chop"
+            ],
+            [
+              "tera-blast"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 244,
+            "attack": 100,
+            "defense": 20,
+            "special-attack": 0,
+            "special-defense": 100,
+            "speed": 44
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Clear Amulet Ting-Lu aims to be a tank, sitting in front of many Pokemon such as Landorus and Raging Bolt while firing back with strong attacks, trading damage well with them while racking up damage throughout the course of a battle.\nEarthquake is used for strong spread damage, synergizing well with Clear Amulet…",
           "source": "VGC 2024"
         }
       ]
