@@ -85,7 +85,7 @@ export const GUIDES = {
                 { q: 'Is PokemonBuilder free?', a: 'Yes. Every tool on the site is free and works in the browser, on a phone or a computer, with nothing to install. You can save teams without an account; an account keeps them across your devices.' },
                 { q: 'Does it work on a phone?', a: "Yes. The whole site works in a phone's browser, and it can be installed as an app from the browser menu." },
                 { q: 'Can I use it for the games on Nintendo Switch?', a: 'Yes, to plan the team: build and check it here, test it on Pokémon Showdown with the export, then enter the sets in the game by hand. The site does not connect to the console.' },
-                { q: 'Where does the usage data come from?', a: "From Smogon's monthly statistics of Pokémon Showdown battles, merged with results from Limitless tournaments for VGC. Tournament teams come from VGCPastes. The datasets are refreshed every day." },
+                { q: 'Where does the usage data come from?', a: "From Smogon's monthly statistics of Pokémon Showdown battles, merged with results from Limitless tournaments for VGC. Tournament teams come from VGCPastes. The datasets are refreshed about every two weeks." },
                 { q: 'Is the site in Portuguese?', a: 'Yes. Every page exists in English and in Portuguese, and you can switch the language at any time.' },
             ],
         },
@@ -152,7 +152,7 @@ export const GUIDES = {
                 { q: 'O PokemonBuilder é grátis?', a: 'Sim. Todas as ferramentas do site são grátis e funcionam no navegador, no celular ou no computador, sem instalar nada. Dá para salvar times sem conta; com uma conta eles ficam em todos os seus aparelhos.' },
                 { q: 'Funciona no celular?', a: 'Sim. O site inteiro funciona no navegador do celular e pode ser instalado como aplicativo pelo menu do navegador.' },
                 { q: 'Dá para usar com os jogos do Nintendo Switch?', a: 'Sim, para planejar o time: monte e confira aqui, teste no Pokémon Showdown com a exportação e depois cadastre os sets no jogo à mão. O site não se conecta ao console.' },
-                { q: 'De onde vêm os dados de uso?', a: 'Das estatísticas mensais do Smogon sobre as batalhas do Pokémon Showdown, junto com os resultados dos torneios do Limitless no VGC. Os times de torneio vêm do VGCPastes. Os dados são atualizados todo dia.' },
+                { q: 'De onde vêm os dados de uso?', a: 'Das estatísticas mensais do Smogon sobre as batalhas do Pokémon Showdown, junto com os resultados dos torneios do Limitless no VGC. Os times de torneio vêm do VGCPastes. Os dados são atualizados a cada 15 dias, mais ou menos.' },
                 { q: 'O site é em português?', a: 'Sim. Todas as páginas existem em português e em inglês, e você pode trocar o idioma a qualquer momento.' },
             ],
         },
@@ -204,7 +204,7 @@ export const GUIDES = {
                 {
                     heading: 'How current is the data?',
                     paragraphs: [
-                        'The tournament teams and the usage data are refreshed every day, and the pages say which regulation they count. When a new regulation starts the meta changes, so check that a team was built for the regulation you will play.',
+                        'The tournament teams and the usage data are refreshed about every two weeks, and the pages say which regulation they count. When a new regulation starts the meta changes, so check that a team was built for the regulation you will play.',
                     ],
                 },
             ],
@@ -259,7 +259,7 @@ export const GUIDES = {
                 {
                     heading: 'Os dados estão atualizados?',
                     paragraphs: [
-                        'Os times de torneio e os dados de uso são atualizados todo dia, e as páginas dizem qual regulamento contam. Quando começa um regulamento novo o meta muda, então confira se o time foi montado para o regulamento que você vai jogar.',
+                        'Os times de torneio e os dados de uso são atualizados a cada 15 dias, mais ou menos, e as páginas dizem qual regulamento contam. Quando começa um regulamento novo o meta muda, então confira se o time foi montado para o regulamento que você vai jogar.',
                     ],
                 },
             ],

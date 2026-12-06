@@ -5,9 +5,12 @@ name: Refresh competitive data
 # something rebuilds them. This workflow does that on a schedule so the live meta
 # stays current without a manual deploy.
 #
-# Cadence: daily. Smogon usage stats refresh roughly monthly (the build auto-picks
-# the latest available month), but VGCPastes tournament teams change more often, so
-# a daily rebuild keeps both fresh. Also runnable on demand from the Actions tab.
+# Cadence: twice a month (the 1st and the 16th) — about every 15 days. It used to be
+# daily, but every run commits to `main`, every commit is a Vercel deploy, and every
+# deploy empties the CDN cache, so the daily run doubled the CDN misses (2026-12-06).
+# Smogon usage refreshes roughly monthly (the build auto-picks the latest month);
+# VGCPastes teams lag by up to two weeks at worst. Run it on demand from the Actions
+# tab when a big tournament or a new month of usage lands.
 #
 # THE APP HAS TWO DEPLOY TARGETS AND THIS JOB ONLY REACHES ONE OF THEM DIRECTLY.
 # Publishing `dist/` covers GitHub Pages. The live domain is Vercel, which builds
@@ -20,7 +23,7 @@ name: Refresh competitive data
 
 on:
   schedule:
-    - cron: '30 7 * * *' # 07:30 UTC daily
+    - cron: '30 7 1,16 * *' # 07:30 UTC on the 1st and the 16th (~every 15 days)
   workflow_dispatch: {}
 
 # Allow the deploy action to push the built site to the gh-pages branch.

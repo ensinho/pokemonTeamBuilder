@@ -624,12 +624,12 @@ export default {
         bestTeams: {
             source: 'Os times vêm do VGCPastes, um repositório mantido pela comunidade com os times usados em torneios de VGC, cada um com os sets completos.',
             counted: 'Esta página conta os {{total}} times de {{format}}, o regulamento em que a maioria dos times recentes foi registrada, em {{events}} torneios. Os times são ordenados pela colocação; os Pokémon mais usados e as duplas contam em quantos desses times eles aparecem.',
-            freshness: 'Os dados são atualizados todo dia (última atualização: {{date}}). Um time registrado mostra o que o jogador levou, não como foi cada partida; leia os padrões mais do que um time sozinho.',
+            freshness: 'Os dados são atualizados a cada 15 dias, mais ou menos (última atualização: {{date}}). Um time registrado mostra o que o jogador levou, não como foi cada partida; leia os padrões mais do que um time sozinho.',
         },
         meta: {
             ladder: 'O uso no ladder vem das estatísticas mensais do Smogon sobre as batalhas do Pokémon Showdown: {{battles}} partidas de {{format}} em {{month}}. O filtro de rating mantém só as partidas de jogadores com aquele rating ou mais, o que fica mais perto de como os bons jogadores montam.',
             tournaments: 'Nos regulamentos de VGC entram também os resultados dos torneios do Limitless: eles trazem a taxa de vitória e o ranking de Torneios. A aba Times comuns usa os times de torneio do VGCPastes.',
-            freshness: 'Os dados são atualizados todo dia; o Smogon publica as estatísticas do ladder uma vez por mês.',
+            freshness: 'Os dados são atualizados a cada 15 dias, mais ou menos; o Smogon publica as estatísticas do ladder uma vez por mês.',
         },
         guideLink: 'Como escolher um time com estes dados',
     },
