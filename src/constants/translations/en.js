@@ -639,12 +639,12 @@ export default {
         bestTeams: {
             source: 'The teams come from VGCPastes, a community-maintained repository of the teams players used at VGC tournaments, each one with its full sets.',
             counted: 'This page counts the {{total}} teams of {{format}}, the regulation most of the recent teams were registered in, across {{events}} tournaments. Teams are ordered by placing; the most used Pokémon and the pairs count how many of those teams carry them.',
-            freshness: 'The dataset is refreshed every day (last update: {{date}}). A team list shows what a player brought, not how each game went, so read the patterns more than any single team.',
+            freshness: 'The dataset is refreshed about every two weeks (last update: {{date}}). A team list shows what a player brought, not how each game went, so read the patterns more than any single team.',
         },
         meta: {
             ladder: "Ladder usage comes from Smogon's monthly statistics of Pokémon Showdown battles: {{battles}} games of {{format}} in {{month}}. The rating filter keeps only the games of players at or above that rating, which is closer to how strong players build.",
             tournaments: 'For VGC regulations, results from Limitless tournaments are merged in: they add win rates and the Tournaments ranking. The Common teams tab uses the tournament teams from VGCPastes.',
-            freshness: 'The datasets are refreshed every day; Smogon publishes the ladder statistics once a month.',
+            freshness: 'The datasets are refreshed about every two weeks; Smogon publishes the ladder statistics once a month.',
         },
         guideLink: 'How to choose a team using this data',
     },

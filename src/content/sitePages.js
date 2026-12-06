@@ -62,7 +62,7 @@ export const SITE_PAGES = {
                     heading: 'Where does the data come from?',
                     paragraphs: [
                         'Pokémon, moves, abilities and items come from PokéAPI and from Pokémon Showdown\'s own data. Ladder usage comes from Smogon\'s monthly statistics of Pokémon Showdown battles; for VGC regulations, results from Limitless tournaments are merged in. Tournament teams come from VGCPastes, a community-maintained repository. Sets come from Smogon.',
-                        'The datasets are refreshed every day, and the pages that show them say where their numbers come from and when they were last updated.',
+                        'The datasets are refreshed about every two weeks, and the pages that show them say where their numbers come from and when they were last updated.',
                     ],
                     links: [{ to: '/methodology', label: 'How the analysis works' }, { to: '/meta', label: 'Meta & usage' }],
                 },
@@ -110,7 +110,7 @@ export const SITE_PAGES = {
                     heading: 'De onde vêm os dados?',
                     paragraphs: [
                         'Pokémon, golpes, habilidades e itens vêm da PokéAPI e dos dados do próprio Pokémon Showdown. O uso no ladder vem das estatísticas mensais do Smogon sobre as batalhas do Pokémon Showdown; nos regulamentos de VGC entram também os resultados dos torneios do Limitless. Os times de torneio vêm do VGCPastes, um repositório mantido pela comunidade. Os sets vêm do Smogon.',
-                        'Os dados são atualizados todo dia, e as páginas que os mostram dizem de onde vêm os números e quando foram atualizados.',
+                        'Os dados são atualizados a cada 15 dias, mais ou menos, e as páginas que os mostram dizem de onde vêm os números e quando foram atualizados.',
                     ],
                     links: [{ to: '/methodology', label: 'Como a análise funciona' }, { to: '/meta', label: 'Meta e uso' }],
                 },
