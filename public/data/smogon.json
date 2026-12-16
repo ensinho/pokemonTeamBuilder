@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T16:28:48.963Z",
+  "generatedAt": "2026-12-16T18:10:30.837Z",
   "source": "https://pkmn.github.io/smogon/data/",
   "formats": [
     "Champions VGC",
@@ -746,7 +746,7 @@
       "overview": "",
       "sets": [
         {
-          "name": "Bird Jesus (Normal)",
+          "name": "Bird Jesus (Offensive Utility) (Normal)",
           "item": "pidgeotite",
           "itemAlts": [],
           "ability": "tangled-feet",
@@ -845,42 +845,41 @@
       "overview": "",
       "sets": [
         {
-          "name": "Utility Support",
-          "item": "raichunite-x",
+          "name": "Fast Utility",
+          "item": "raichunite-y",
           "itemAlts": [],
           "ability": "lightning-rod",
-          "nature": "jolly",
+          "nature": "timid",
           "tera": [],
           "moves": [
             [
               "fake-out"
             ],
             [
-              "volt-switch"
+              "zap-cannon"
             ],
             [
-              "volt-tackle"
+              "focus-blast"
             ],
             [
-              "feint",
               "protect"
             ]
           ],
           "evs": {
-            "hp": 220,
+            "hp": 228,
             "attack": 0,
-            "defense": 70,
+            "defense": 102,
             "special-attack": 0,
             "special-defense": 0,
-            "speed": 220
+            "speed": 180
           },
           "sp": {
-            "hp": 28,
+            "hp": 29,
             "attack": 0,
-            "defense": 10,
+            "defense": 14,
             "special-attack": 0,
             "special-defense": 0,
-            "speed": 28
+            "speed": 23
           },
           "ivs": {
             "hp": 31,
@@ -891,7 +890,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Mega Raichu X electrifies Regulation M-C as a strong utility Pokemon, providing lots of support in and out of its Mega Evolution. It boasts high Speed and supplies Fake Out and pivoting support while having Volt Tackle to burst through Electric-weak Pokemon like Mega Charizard Y, both Basculegion formes, and Pelipper.…",
+          "description": "Mega Raichu Y amps up Regulation M-C with lightning-fast support and damage! Its high Speed gives it the fastest Fake Out in the game among meta threats to support its partners, while it also provides strong damage and speed control with a 100% accurate Zap Cannon, able to OHKO popular Pokemon like both Basculegion…",
           "source": "Champions VGC"
         },
         {
@@ -944,6 +943,56 @@
           "source": "Champions VGC"
         },
         {
+          "name": "Utility Support",
+          "item": "raichunite-x",
+          "itemAlts": [],
+          "ability": "lightning-rod",
+          "nature": "jolly",
+          "tera": [],
+          "moves": [
+            [
+              "fake-out"
+            ],
+            [
+              "volt-switch"
+            ],
+            [
+              "volt-tackle"
+            ],
+            [
+              "feint",
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 220,
+            "attack": 0,
+            "defense": 70,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 220
+          },
+          "sp": {
+            "hp": 28,
+            "attack": 0,
+            "defense": 10,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 28
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Mega Raichu X electrifies Regulation M-C as a strong utility Pokemon, providing lots of support in and out of its Mega Evolution. It boasts high Speed and supplies Fake Out and pivoting support while having Volt Tackle to burst through Electric-weak Pokemon like Mega Charizard Y, both Basculegion formes, and Pelipper.…",
+          "source": "Champions VGC"
+        },
+        {
           "name": "The Rat (Paralysis Spreader)",
           "item": "raichunite-y",
           "itemAlts": [],
@@ -992,50 +1041,6 @@
           "level": null,
           "description": "Mega Raichu Y is a fast but frail paralysis spreader that uses No Guard to fire off Zap Cannon and Focus Blast with perfect accuracy. Zap Cannon notably OHKOes bulky Primarina and severely dents Gholdengo while paralyzing most foes that survive, such as Mega Floette, often allowing Mega Raichu Y to outspeed and finish…",
           "source": "Champions BSS"
-        },
-        {
-          "name": "Nasty Plot",
-          "item": "life-orb",
-          "itemAlts": [],
-          "ability": "",
-          "nature": "timid",
-          "tera": [
-            "fairy"
-          ],
-          "moves": [
-            [
-              "nasty-plot"
-            ],
-            [
-              "thunderbolt",
-              "volt-switch"
-            ],
-            [
-              "psyshock"
-            ],
-            [
-              "draining-kiss"
-            ]
-          ],
-          "evs": {
-            "hp": 0,
-            "attack": 0,
-            "defense": 0,
-            "special-attack": 252,
-            "special-defense": 4,
-            "speed": 252
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 0,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
-          "source": "ZU"
         }
       ]
     },
@@ -2562,7 +2567,8 @@
             ],
             [
               "assurance",
-              "ice-punch"
+              "ice-punch",
+              "stone-edge"
             ]
           ],
           "evs": {
@@ -2582,7 +2588,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Mankey is one of the most powerful Choice Scarf users in Little Cup thanks to its high Speed, which allows it to outpace or tie with the entire unboosted metagame. This allows Mankey to beat other common Choice Scarf users such as Magnemite, Mudbray, and Gothita. U-turn allows it to greatly capitalize on the switches…",
+          "description": "Mankey is a niche Choice Scarf user in Little Cup that utilizes its high Speed to outpace the entire unboosted metagame, as well as other common Choice Scarf users such as Gothita and Hisuian Growlithe and Adamant Meinfoo. U-turn allows Mankey to greatly capitalize on the switches it forces. Earthquake is a powerful…",
           "source": "Little Cup"
         }
       ]
@@ -5116,14 +5122,11 @@
           "source": "PU"
         },
         {
-          "name": "Unburden Sweeper",
-          "item": "psychic-seed",
-          "itemAlts": [
-            "electric-seed",
-            "white-herb"
-          ],
-          "ability": "unburden",
-          "nature": "adamant",
+          "name": "Swords Dance",
+          "item": "heavy-duty-boots",
+          "itemAlts": [],
+          "ability": "limber",
+          "nature": "jolly",
           "tera": [
             "dark",
             "fire"
@@ -5133,7 +5136,8 @@
               "swords-dance"
             ],
             [
-              "close-combat"
+              "close-combat",
+              "high-jump-kick"
             ],
             [
               "knock-off"
@@ -7553,10 +7557,10 @@
           "evs": {
             "hp": 0,
             "attack": 252,
-            "defense": 0,
+            "defense": 4,
             "special-attack": 0,
             "special-defense": 252,
-            "speed": 4
+            "speed": 0
           },
           "ivs": {
             "hp": 31,
@@ -8043,7 +8047,7 @@
           "source": "Doubles OU"
         },
         {
-          "name": "Defensive",
+          "name": "Physically Defensive",
           "item": "heavy-duty-boots",
           "itemAlts": [],
           "ability": "flame-body",
@@ -8085,7 +8089,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Moltres is an excellent defensive Pokemon, using its typing and ability to punish a multitude of physical attackers in the tier, threatening a burn with Flame Body to stop pivoting from U-turn or reliably walling the likes of Zamazenta lacking Stone Edge, Kingambit, Rillaboom, and most Dragonite and Great Tusk sets.…",
+          "description": "Moltres is an excellent physically defensive Pokemon, using its typing and ability to punish a multitude of physical attackers in the tier, threatening a burn with Flame Body to stop pivoting from U-turn or reliably walling the likes of Zamazenta lacking Stone Edge, Kingambit, Rillaboom, and most Dragonite and Great…",
           "source": "OU"
         }
       ]
@@ -10786,7 +10790,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Snubbull fills a valuable role in Little Cup as a reliable Fighting- and Dark-type check through the combination of its pure Fairy typing and ability in Intimidate, allowing it to check common offensive threats such as Mienfoo, Timburr, and Vullaby. Psychic Fangs allows Snubbull to hit Poison-types like Gastly and…",
+          "description": "Snubbull fills a valuable role in Little Cup as a reliable Fighting- check through the combination of its pure Fairy typing and ability in Intimidate, allowing it to check common offensive threats such as Mienfoo and Timburr. Psychic Fangs allows Snubbull to hit Poison-types like Foongus and Koffing that otherwise…",
           "source": "Little Cup"
         }
       ]
@@ -11897,7 +11901,7 @@
       "overview": "",
       "sets": [
         {
-          "name": "Defensive",
+          "name": "Specially Defensive",
           "item": "eviolite",
           "itemAlts": [],
           "ability": "cursed-body",
@@ -11936,7 +11940,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Galarian Corsola walls Choice Specs Kyurem, Nidoking, Mega Diancie, and Mega Charizard Y with its Eviolite-boosted defenses and provides much-needed entry hazards in Stealth Rock for Ghost teams. Night Shade provides Galarian Corsola with a reliable form of damage to threaten these special attackers. Paired with…",
+          "description": "Galarian Corsola walls Choice Specs Kyurem, Nidoking, and Mega Charizard Y with its Eviolite-boosted defenses and provides much-needed entry hazards in Stealth Rock for Ghost teams. Night Shade provides Galarian Corsola with a reliable form of damage to threaten these special attackers. Paired with Whirlpool, it has…",
           "source": "Nat Dex Mono"
         }
       ]
@@ -13142,7 +13146,7 @@
             [
               "stealth-rock",
               "shadow-ball",
-              "flamethrower"
+              "thunder-wave"
             ]
           ],
           "evs": {
@@ -13162,7 +13166,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "With its staggering special bulk, Blissey is the greatest wall to most special attackers in the tier. Thanks to Natural Cure, it also acts as a solid status absorber, preventing the likes of Pecharunt's Malignant Chain, Galarian Slowking's Toxic, and Dragapult's Will-O-Wisp from ruining it permanently. Calm Mind gives…",
+          "description": "",
           "source": "OU"
         },
         {
@@ -14754,7 +14758,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Swampert has a good niche in UU thanks to its access to a pivot move in Flip Turn, entry hazards, and a unique typing that allows it to check foes like Revavroom, Heatran, Tyranitar, and Hisuian Arcanine. Stealth Rock enables Swampert to chip down foes switching in for teammates to take advantage of. Knock Off is a…",
           "source": "UU"
         }
       ]
@@ -15462,7 +15466,7 @@
           "item": "toxic-orb",
           "itemAlts": [],
           "ability": "poison-heal",
-          "nature": "serious",
+          "nature": "adamant",
           "tera": [
             "steel",
             "normal"
@@ -15556,7 +15560,7 @@
       "overview": "",
       "sets": [
         {
-          "name": "Dual Status (Ghost)",
+          "name": "Wonder Guard Pivot (Ghost)",
           "item": "heavy-duty-boots",
           "itemAlts": [
             "focus-sash"
@@ -18173,6 +18177,58 @@
       "overview": "Metagross serves as a good defensive Pokemon on balance teams thanks to its great defenses that are bolstered even further by Assault Vest, its good ability, and its nice defensive typing against foes like Raging Bolt and Iron Crown. Its access to coverage and high Attack stat make it appreciated as an offensive…",
       "sets": [
         {
+          "name": "Fast Attacker",
+          "item": "metagrossite",
+          "itemAlts": [],
+          "ability": "",
+          "nature": "jolly",
+          "tera": [],
+          "moves": [
+            [
+              "steel-roller",
+              "iron-head"
+            ],
+            [
+              "psychic-fangs"
+            ],
+            [
+              "stomping-tantrum",
+              "ice-punch",
+              "body-press"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 0,
+            "attack": 164,
+            "defense": 126,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 220
+          },
+          "sp": {
+            "hp": 0,
+            "attack": 21,
+            "defense": 17,
+            "special-attack": 0,
+            "special-defense": 0,
+            "speed": 28
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Mega Metagross is one of the strongest physical attackers of Regulation M-C, with incredible physical bulk as well as Tough Claws, which allows Mega Metagross to deal heavy single-target damage with its STAB attacks. Additionally, its solid special bulk naturally lets it survive Earth Power from Mega Garchomp Z, Heat…",
+          "source": "Champions VGC"
+        },
+        {
           "name": "Fast Sweeper",
           "item": "metagrossite",
           "itemAlts": [],
@@ -18318,58 +18374,6 @@
           "level": null,
           "description": "Mega Metagross is one of the strongest Mega Evolutions in Regulation M-B. Its excellent power, solid natural bulk, great defensive typing, and bevy of coverage options make it a juggernaut capable of winning one-on-one matchups against most relevant Pokemon.\nPsychic Fangs: Beyond being its most reliable STAB move,…",
           "source": "Champions BSS"
-        },
-        {
-          "name": "All-out Attacker",
-          "item": "metagrossite",
-          "itemAlts": [],
-          "ability": "",
-          "nature": "jolly",
-          "tera": [],
-          "moves": [
-            [
-              "psychic-fangs"
-            ],
-            [
-              "meteor-mash"
-            ],
-            [
-              "earthquake",
-              "bullet-punch",
-              "ice-punch"
-            ],
-            [
-              "thunder-punch",
-              "ice-punch"
-            ]
-          ],
-          "evs": {
-            "hp": 0,
-            "attack": 252,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 6,
-            "speed": 252
-          },
-          "sp": {
-            "hp": 0,
-            "attack": 32,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 2,
-            "speed": 32
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Mega Metagross works as an amazing wallbreaker and cleaner in the tier thanks to its high Attack stat, ability Tough Claws, and diverse movepool. Psychic Fangs allows Mega Metagross to 2HKO common defensive Pokemon like Rotom-Wash and Toxapex, as well as threatening an OHKO on Volcarona at the cost of a potential burn…",
-          "source": "Champions OU"
         }
       ]
     },
@@ -20655,7 +20659,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Choice Scarf Cranidos is a second-rate revenge-killer with a massive Attack stat. Cranidos threatens to 2HKO the entire tier with its coverage, notably Zen Headbutt for the Poison-types and Mienfoo, Fire Punch for Tinkatink and Alolan Sandshrew, either Rock Slide or Head Smash for Vullaby and general damage, and…",
+          "description": "Choice Scarf Cranidos is a second-rate revenge-killer with a massive Attack stat. Cranidos threatens to 2HKO the entire tier with its coverage, notably Zen Headbutt for the Poison-types and Mienfoo, Fire Punch for Tinkatink and Alolan Sandshrew, either Rock Slide or Head Smash for Flying-types such as Wingull and…",
           "source": "Little Cup"
         }
       ]
@@ -21358,55 +21362,6 @@
       "overview": "",
       "sets": [
         {
-          "name": "Unburden Sweeper",
-          "item": "psychic-seed",
-          "itemAlts": [
-            "electric-seed"
-          ],
-          "ability": "unburden",
-          "nature": "modest",
-          "tera": [
-            "fairy",
-            "electric",
-            "poison"
-          ],
-          "moves": [
-            [
-              "calm-mind"
-            ],
-            [
-              "shadow-ball"
-            ],
-            [
-              "strength-sap"
-            ],
-            [
-              "air-slash",
-              "thunderbolt",
-              "stored-power"
-            ]
-          ],
-          "evs": {
-            "hp": 0,
-            "attack": 0,
-            "defense": 0,
-            "special-attack": 252,
-            "special-defense": 4,
-            "speed": 252
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 0,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
-          "source": "ZU"
-        },
-        {
           "name": "Defog",
           "item": "heavy-duty-boots",
           "itemAlts": [],
@@ -21873,7 +21828,7 @@
     "435": {
       "name": "Skuntank",
       "gen": "PU",
-      "overview": "",
+      "overview": "Skuntank stands out as a premier Pokemon in the ZU metagame thanks to a great typing providing an excellent matchup versus tier staples Mesprit and Venusaur. It fits on most team structures while acting as a physical blanket check due to Aftermath alongside Rocky Helmet, priority Sucker Punch, and solid bulk. This…",
       "sets": [
         {
           "name": "Utility",
@@ -21926,9 +21881,8 @@
         },
         {
           "name": "Offensive Utility",
-          "item": "heavy-duty-boots",
+          "item": "rocky-helmet",
           "itemAlts": [
-            "rocky-helmet",
             "black-glasses"
           ],
           "ability": "aftermath",
@@ -21953,9 +21907,9 @@
           "evs": {
             "hp": 0,
             "attack": 252,
-            "defense": 0,
+            "defense": 4,
             "special-attack": 0,
-            "special-defense": 4,
+            "special-defense": 0,
             "speed": 252
           },
           "ivs": {
@@ -21967,7 +21921,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Skuntank acts as a stallbreaker using Knock Off and Taunt to force progress on teams while leveraging good bulk to find entry on Pokemon such as Venusaur. Knock Off is Skuntank's best move, removing items from checks such as Regirock, Sandslash, and opposing Skuntank while threatening Pokemon such as Mesprit and…",
           "source": "ZU"
         },
         {
@@ -22947,9 +22901,58 @@
     },
     "450": {
       "name": "Hippowdon",
-      "gen": "Champions BSS",
+      "gen": "Champions VGC",
       "overview": "This Pokemon has been updated for the Regulation M-B metagame! Expect rapid changes as the metagame is still evolving.",
       "sets": [
+        {
+          "name": "Bulky Support",
+          "item": "leftovers",
+          "itemAlts": [],
+          "ability": "",
+          "nature": "careful",
+          "tera": [],
+          "moves": [
+            [
+              "high-horsepower"
+            ],
+            [
+              "stone-edge"
+            ],
+            [
+              "yawn"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 38,
+            "special-attack": 0,
+            "special-defense": 220,
+            "speed": 0
+          },
+          "sp": {
+            "hp": 32,
+            "attack": 0,
+            "defense": 6,
+            "special-attack": 0,
+            "special-defense": 28,
+            "speed": 0
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Hippowdon boasts positive matchups against metagame staples like Mega Charizard Y, Mega Raichu Y, and Sneasler, and it positively trades damage with Pokemon like Gholdengo, Incineroar, and Kingambit. Its bulk enables it to spend time on the field and threaten foes with Yawn. It fits on Perish Song teams to get quick…",
+          "source": "Champions VGC"
+        },
         {
           "name": "Stealth Rock",
           "item": "sitrus-berry",
@@ -23100,54 +23103,6 @@
           "level": null,
           "description": "Hippowdon remains a solid Stealth Rock setter, distinguishing itself from Ting-Lu with access to Yawn and consistent recovery.\nSand Stream: The passive damage caused from Sandstorm is excellent for breaking Focus Sashes and Multiscale on Dragonite, but be careful, as the same applies to your own team if Hippowdon…",
           "source": "Battle Stadium"
-        },
-        {
-          "name": "Tank",
-          "item": "leftovers",
-          "itemAlts": [
-            "smooth-rock"
-          ],
-          "ability": "",
-          "nature": "impish",
-          "tera": [
-            "water",
-            "rock"
-          ],
-          "moves": [
-            [
-              "stealth-rock",
-              "whirlwind"
-            ],
-            [
-              "ice-fang",
-              "whirlwind"
-            ],
-            [
-              "earthquake"
-            ],
-            [
-              "slack-off"
-            ]
-          ],
-          "evs": {
-            "hp": 248,
-            "attack": 0,
-            "defense": 112,
-            "special-attack": 0,
-            "special-defense": 148,
-            "speed": 0
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Hippowdon's natural mixed bulk and access to recovery allow it to be a useful defensive piece of sand balance teams, checking numerous threats such as Excadrill, Thundurus-T, and Okidogi. Hippowdon is also an effective Stealth Rock setter, especially due to its matchup against the most common entry hazard removal in…",
-          "source": "UU"
         }
       ]
     },
@@ -23204,7 +23159,7 @@
     "454": {
       "name": "Toxicroak",
       "gen": "RU",
-      "overview": "Toxicroak stands out for having the rare combination of Dry Skin and a great typing both offensively and defensively, which makes it the premier switch-in to Water-types like Vaporeon, Milotic, Paldean Tauros-W, Basculegion, and Inteleon. Toxicroak is also less susceptible to being revenge killed after it has set up;…",
+      "overview": "With a unique offensive typing and access to Swords Dance, Toxicroak can function as a decent, albeit relatively niche, wallbreaker on rain builds. Its STAB options coming off its high natural Attack can help break through typical rain answers such as Empoleon, Hisuian Goodra, and Chesnaught, while Sucker Punch can…",
       "sets": [
         {
           "name": "Swords Dance",
@@ -23246,7 +23201,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Set Details\nToxicroak utilizes Swords Dance coupled with its high Attack in order to become a threatening wallbreaker that is able to decompose bulkier teams effectively. Sucker Punch allows Toxicroak to circumvent its low Speed by threatening faster foes such as Mew, Gengar, and Jirachi. An Adamant nature is…",
           "source": "RU"
         },
         {
@@ -26050,7 +26005,7 @@
           "itemAlts": [
             "choice-specs"
           ],
-          "ability": "telepathy",
+          "ability": "good-as-gold",
           "nature": "timid",
           "tera": [
             "dragon",
@@ -29298,7 +29253,7 @@
           "item": "life-orb",
           "itemAlts": [],
           "ability": "",
-          "nature": "modest",
+          "nature": "timid",
           "tera": [
             "poison",
             "fairy",
@@ -29436,7 +29391,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Krookodile finds a niche for itself in the UU metagame with its access to Stealth Rock + Knock Off as well as Intimidate, allowing it to have great utility by disturbing foes' items and wearing down the opposing team. Taunt allows it to stop Pokemon such as Donphan, Skarmory, and Hippowdon from setting their own entry…",
           "source": "UU"
         },
         {
@@ -31675,10 +31630,10 @@
           "evs": {
             "hp": 252,
             "attack": 0,
-            "defense": 0,
+            "defense": 4,
             "special-attack": 0,
             "special-defense": 252,
-            "speed": 4
+            "speed": 0
           },
           "ivs": {
             "hp": 31,
@@ -32708,7 +32663,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Pawniard is a solid defensive Pokemon with the potential to win games. Swords Dance can be used against Pokemon such as on Vullaby, Gastly, and Snubbull. Sucker Punch is a strong STAB priority move that allows Pawniard to hit foes that would otherwise outspeed it such as Gastly and Snivy. Tera Flying lets Pawniard…",
+          "description": "Pawniard is a solid defensive Pokemon with the potential to win games. Swords Dance can be used to setup against Pokemon such as Gothita or Foongus after Sleep Clause is active. Sucker Punch is a strong STAB priority move that allows Pawniard to hit foes that would otherwise outspeed it such as Elekid and Wingull.…",
           "source": "Little Cup"
         },
         {
@@ -32751,7 +32706,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Pawniard is a solid utility Pokemon, pairing its excellent typing that allows it to check common Pokemon like Vullaby with its useful support options in Stealth Rock and Thunder Wave. Thunder Wave keeps Pawniard from being too passive, and it combines well with Iron Head to paraflinch opposing Pokemon. Iron Head lets…",
+          "description": "Pawniard's excellent defensive typing allows it to switch into the STAB moves of Pokemon like Doduo and Glimmet and set Stealth Rock. Thunder Wave keeps Pawniard from being too passive, and it combines well with Iron Head to paraflinch opposing Pokemon. Iron Head also lets Pawniard hit both Mienfoo and Stunky for…",
           "source": "Little Cup"
         }
       ]
@@ -36548,7 +36503,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Pyroar is a potent wallbreaker that leverages its high Special Attack, excellent Speed tier, and Fire- and Normal-type STAB combination to pressure both offensive and defensive teams. Taunt prevents defensive Pokemon such as Regirock and Mesprit from setting Stealth Rock, blocks Defog from Drifblim, and denies…",
           "source": "ZU"
         }
       ]
@@ -40126,9 +40081,60 @@
     },
     "730": {
       "name": "Primarina",
-      "gen": "VGC 2025",
-      "overview": "",
+      "gen": "Champions VGC",
+      "overview": "Even with Rillaboom being so prominent, Primarina still threatens a solid portion of the metagame thanks to its typing, high Special Attack stat, and decent bulk. Primarina's Water typing gives it an edge over other Fairy-types. Sylveon and Floette are both weak to Steel and can't threaten Fairy-resistant foes, while…",
       "sets": [
+        {
+          "name": "Offensive",
+          "item": "leftovers",
+          "itemAlts": [
+            "life-orb"
+          ],
+          "ability": "liquid-voice",
+          "nature": "modest",
+          "tera": [],
+          "moves": [
+            [
+              "calm-mind"
+            ],
+            [
+              "hyper-voice"
+            ],
+            [
+              "moonblast"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 252,
+            "attack": 0,
+            "defense": 0,
+            "special-attack": 252,
+            "special-defense": 6,
+            "speed": 0
+          },
+          "sp": {
+            "hp": 32,
+            "attack": 0,
+            "defense": 0,
+            "special-attack": 32,
+            "special-defense": 2,
+            "speed": 0
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Primarina's good offensive and defensive typing lets it threaten and resist attacks from popular Pokemon such as Incineroar, Mega Charizard Y, Mega Salamence, Garchomp, Kommo-o, and Mega Staraptor. Its great offensive ability turns Hyper Voice into a powerful spread move with STAB, and Moonblast is a powerful…",
+          "source": "Champions VGC"
+        },
         {
           "name": "Bulky Attacker",
           "item": "throat-spray",
@@ -40258,59 +40264,6 @@
               "substitute",
               "encore",
               "draining-kiss"
-            ]
-          ],
-          "evs": {
-            "hp": 78,
-            "attack": 0,
-            "defense": 0,
-            "special-attack": 252,
-            "special-defense": 0,
-            "speed": 180
-          },
-          "sp": {
-            "hp": 11,
-            "attack": 0,
-            "defense": 0,
-            "special-attack": 32,
-            "special-defense": 0,
-            "speed": 23
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
-          "source": "Champions OU"
-        },
-        {
-          "name": "Offensive Pivot",
-          "item": "sitrus-berry",
-          "itemAlts": [
-            "fairy-feather",
-            "mystic-water"
-          ],
-          "ability": "",
-          "nature": "modest",
-          "tera": [],
-          "moves": [
-            [
-              "surf"
-            ],
-            [
-              "moonblast"
-            ],
-            [
-              "flip-turn"
-            ],
-            [
-              "psychic-noise",
-              "encore"
             ]
           ],
           "evs": {
@@ -40732,7 +40685,7 @@
           "source": "RU"
         },
         {
-          "name": "Offensive Quiver Dance",
+          "name": "Maximum HP Quiver Dance",
           "item": "heavy-duty-boots",
           "itemAlts": [],
           "ability": "",
@@ -40758,10 +40711,10 @@
             ]
           ],
           "evs": {
-            "hp": 0,
+            "hp": 252,
             "attack": 0,
             "defense": 0,
-            "special-attack": 252,
+            "special-attack": 0,
             "special-defense": 4,
             "speed": 252
           },
@@ -42055,7 +42008,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Salandit is a strong special attacker due to its solid offensive typing combination and respectable 18 Speed, outpacing and maiming balance pieces like Mienfoo, Vullaby, and Mudbray with its powerful moves in Fire Blast and Sludge Wave. For checks that Salandit does not immediately threaten with its STAB attacks, such…",
+          "description": "Salandit is a strong special attacker due to its solid offensive typing combination and respectable 18 Speed, outpacing and maiming balance pieces like Mienfoo, and Mudbray with its powerful moves in Fire Blast and Sludge Wave. For checks that Salandit does not immediately threaten with its STAB attacks, such as…",
           "source": "Little Cup"
         }
       ]
@@ -47385,7 +47338,7 @@
           "source": "OU"
         },
         {
-          "name": "Rain Menace",
+          "name": "Rain Sweeper",
           "item": "choice-band",
           "itemAlts": [
             "mystic-water"
@@ -47426,7 +47379,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Barraskewda is one of UU's premier rain sweepers, as few Pokemon want to deal with its rain-boosted attacks. Close Combat is valuable coverage, being able to OHKO Hydreigon and Greninja and 2HKO Gastrodon and Rotom-Wash with Stealth Rock. Aqua Jet is used outside of rain to pick off Pokemon with poor physical bulk…",
           "source": "UU"
         },
         {
@@ -48352,51 +48305,6 @@
           "level": null,
           "description": "",
           "source": "NU"
-        },
-        {
-          "name": "Terrain Setter",
-          "item": "terrain-extender",
-          "itemAlts": [],
-          "ability": "electric-surge",
-          "nature": "bold",
-          "tera": [
-            "water"
-          ],
-          "moves": [
-            [
-              "discharge"
-            ],
-            [
-              "scald"
-            ],
-            [
-              "spikes",
-              "toxic-spikes"
-            ],
-            [
-              "memento",
-              "recover"
-            ]
-          ],
-          "evs": {
-            "hp": 252,
-            "attack": 0,
-            "defense": 252,
-            "special-attack": 0,
-            "special-defense": 4,
-            "speed": 0
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 0,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
-          "source": "ZU"
         }
       ]
     },
@@ -49729,9 +49637,9 @@
           "ability": "",
           "nature": "jolly",
           "tera": [
+            "steel",
             "fire",
-            "dark",
-            "steel"
+            "dark"
           ],
           "moves": [
             [
@@ -49741,13 +49649,14 @@
               "body-press"
             ],
             [
-              "crunch"
+              "crunch",
+              "heavy-slam"
             ],
             [
-              "roar",
-              "rest",
               "substitute",
-              "heavy-slam"
+              "heavy-slam",
+              "roar",
+              "rest"
             ]
           ],
           "evs": {
@@ -49767,7 +49676,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Zamazenta presents itself as both a defensive backbone and an offensive sweeper with the combination of Iron Defense and Body Press, utilizing its massive bulk and Speed to threaten physical attackers like Kingambit, Ogerpon-W, and Great Tusk. Crunch is required in order to deal damage to Ghost-types like Gholdengo,…",
+          "description": "Zamazenta presents itself as both a defensive backbone and an offensive sweeper with the combination of Iron Defense and Body Press, utilizing its massive bulk and Speed to threaten physical attackers like Kingambit, Ogerpon-W, and Great Tusk. Crunch is used in order to deal damage to Ghost-types like Gholdengo,…",
           "source": "OU"
         },
         {
@@ -52116,7 +52025,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Overqwil is a ferocious wallbreaker that utilizes its ability Swift Swim in rain to outspeed the entire unboosted RU metagame. Rain-boosted Liquidation allows Overqwil to hit Pokemon such as Krookodile and Rhyperior for super effective damage, both of which would otherwise check it. Swords Dance allows Overqwil to…",
+          "description": "Overqwil is a ferocious wallbreaker that utilizes its ability Swift Swim in rain to outspeed the entire unboosted RU metagame except Regieleki. Rain-boosted Liquidation allows Overqwil to hit Pokemon such as Krookodile and Rhyperior for super effective damage, both of which would otherwise check it. Swords Dance…",
           "source": "RU"
         },
         {
@@ -52789,10 +52698,12 @@
               "torch-song"
             ],
             [
-              "hex"
+              "hex",
+              "shadow-ball"
             ],
             [
-              "will-o-wisp"
+              "will-o-wisp",
+              "roar"
             ],
             [
               "slack-off"
@@ -52823,7 +52734,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "With its combination of a unique defensive typing, well-rounded stats, and an amazing ability in Unaware, Skeledirge functions as a valuable defensive piece that can stop dangerous sweepers, like Volcarona, Ceruledge, and Mega Floette. Torch Song is a valuable part of Skeledirge's kit, allowing it to reverse sweeps on…",
           "source": "Champions OU"
         },
         {
@@ -53464,11 +53375,9 @@
           "source": "Champions VGC"
         },
         {
-          "name": "Offensive",
+          "name": "Wallbreaker",
           "item": "life-orb",
-          "itemAlts": [
-            "leppa-berry"
-          ],
+          "itemAlts": [],
           "ability": "iron-fist",
           "nature": "jolly",
           "tera": [],
@@ -53483,8 +53392,7 @@
               "ice-punch"
             ],
             [
-              "mach-punch",
-              "revival-blessing"
+              "mach-punch"
             ]
           ],
           "evs": {
@@ -53512,7 +53420,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Life Orb elevates Pawmot's wallbreaking power to new heights. Double Shock is an incredibly powerful move, scoring a guaranteed OHKO on Corviknight and having a good chance to OHKO specially defensive Galarian Slowking after Stealth Rock. Ice Punch targets various threats weak to it, such as Garchomp and Mega…",
           "source": "Champions OU"
         },
         {
@@ -57029,7 +56937,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Cyclizar's high Speed, unique typing, and access to U-turn give it a niche as a fast Regenerator pivot. Knock Off allows Cyclizar to remove crucial items such as Heavy-Duty Boots on Skeledirge and Mandibuzz as well as Rocky Helmet on Skarmory, disrupting their ability to function as walls effectively. Dragon Tail is…",
           "source": "UU"
         },
         {
@@ -57382,6 +57290,55 @@
       "overview": "Glimmora is a strong offensive threat with access to a good STAB combination and the powerful move Meteor Beam, which, when used with the Power Herb, can melt many targets, such as Assault Vest Entei and Incineroar. With Toxic Debris and signature move Mortal Spin, Glimmora can punish physical attackers and passive…",
       "sets": [
         {
+          "name": "Life Orb",
+          "item": "life-orb",
+          "itemAlts": [],
+          "ability": "",
+          "nature": "modest",
+          "tera": [],
+          "moves": [
+            [
+              "power-gem"
+            ],
+            [
+              "sludge-bomb"
+            ],
+            [
+              "earth-power"
+            ],
+            [
+              "spiky-shield"
+            ]
+          ],
+          "evs": {
+            "hp": 6,
+            "attack": 0,
+            "defense": 0,
+            "special-attack": 252,
+            "special-defense": 0,
+            "speed": 252
+          },
+          "sp": {
+            "hp": 2,
+            "attack": 0,
+            "defense": 0,
+            "special-attack": 32,
+            "special-defense": 0,
+            "speed": 32
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Glimmora's unique offensive typing allows it to match up phenomenally both offensively and defensively into a large portion of the metagame, being able to threaten Fire-types such as Mega Charizard Y and Incineroar with Power Gem and Fairy-types such as Mega Floette and Sylveon with Sludge Bomb while resisting their…",
+          "source": "Champions VGC"
+        },
+        {
           "name": "Fast Attacker",
           "item": "glimmoranite",
           "itemAlts": [],
@@ -57522,51 +57479,6 @@
           },
           "level": null,
           "description": "Meteor Beam's power against most neutral targets is devastating. The Special Attack boost allows Glimmora to output offensive pressure with Sludge Bomb even after Power Herb is consumed.\nEarth Power is used as coverage for the Steel-types that resist Glimmora's STAB combination. Energy Ball is also an option to…",
-          "source": "VGC 2024"
-        },
-        {
-          "name": "Bulky Attacker",
-          "item": "assault-vest",
-          "itemAlts": [],
-          "ability": "",
-          "nature": "modest",
-          "tera": [
-            "grass",
-            "water"
-          ],
-          "moves": [
-            [
-              "power-gem"
-            ],
-            [
-              "sludge-bomb"
-            ],
-            [
-              "earth-power",
-              "energy-ball"
-            ],
-            [
-              "mortal-spin"
-            ]
-          ],
-          "evs": {
-            "hp": 116,
-            "attack": 0,
-            "defense": 20,
-            "special-attack": 124,
-            "special-defense": 236,
-            "speed": 12
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Both Earth Power and Energy Ball are fine options, but Energy Ball can do more damage against neutral targets if Glimmora Terastallizes into a Grass type.\nMortal Spin is used as the final move for a more consistent method to spread poison than Toxic Debris.\nThe Assault Vest gives Glimmora much more longevity, as it…",
           "source": "VGC 2024"
         }
       ]
@@ -59184,8 +59096,63 @@
     "983": {
       "name": "Kingambit",
       "gen": "Champions VGC",
-      "overview": "This Pokemon has been updated for the Regulation M-B metagame! Expect rapid changes as the metagame is still evolving.",
+      "overview": "Kingambit leverages its good offensive and defensive typing to win the damage trade against Pokemon on almost all team structures. Kingambit excels in board states where it can survive once or twice to attack at the end of the turn and then use Sucker Punch to finish off weakened foes or spread chip damage before…",
       "sets": [
+        {
+          "name": "Physical Attacker",
+          "item": "life-orb",
+          "itemAlts": [
+            "black-glasses",
+            "chople-berry",
+            "focus-sash"
+          ],
+          "ability": "",
+          "nature": "adamant",
+          "tera": [],
+          "moves": [
+            [
+              "kowtow-cleave"
+            ],
+            [
+              "sucker-punch"
+            ],
+            [
+              "iron-head",
+              "swords-dance"
+            ],
+            [
+              "protect",
+              "low-kick"
+            ]
+          ],
+          "evs": {
+            "hp": 252,
+            "attack": 252,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 6,
+            "speed": 0
+          },
+          "sp": {
+            "hp": 32,
+            "attack": 32,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 2,
+            "speed": 0
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Kingambit's high Attack and strong STAB moves allow it to threaten most metagame Pokemon for significant damage while picking additional good matchups through its item.\nIron Head is a strong coverage option for attacking sets, while Swords Dance allows Kingambit to function as a setup sweeper. Typically, Kingambit…",
+          "source": "Champions VGC"
+        },
         {
           "name": "Bulky Attacker",
           "item": "black-glasses",
@@ -59332,51 +59299,6 @@
           "level": null,
           "description": "Assault Vest Kingambit is great at taking strong hits while hitting back hard thanks to its high Attack stat. Its typing works amazing defensively thanks to the lack of good Ground- and Fighting-types, which is even better considering Assault Vest Kingambit works well as a bulky switch-in to many metagame staples such…",
           "source": "VGC 2025"
-        },
-        {
-          "name": "Assault Vest",
-          "item": "assault-vest",
-          "itemAlts": [],
-          "ability": "",
-          "nature": "adamant",
-          "tera": [
-            "fairy",
-            "fire"
-          ],
-          "moves": [
-            [
-              "kowtow-cleave"
-            ],
-            [
-              "sucker-punch"
-            ],
-            [
-              "iron-head"
-            ],
-            [
-              "tera-blast",
-              "low-kick"
-            ]
-          ],
-          "evs": {
-            "hp": 244,
-            "attack": 196,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 68,
-            "speed": 0
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Kingambit is a slow attacker that uses its good bulk and typing to tank hits from Pokemon like Calyrex-S, Lunala, and Terapagos, then respond with Dark- and Steel-type STAB attacks. Sucker Punch gives Kingambit a priority attack that it can use to get around its low Speed and that threatens Pokemon like the Calyrex…",
-          "source": "VGC 2024"
         }
       ]
     },
