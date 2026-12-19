@@ -10,12 +10,14 @@ const call = (body) => callAuthedApi(CHALLENGE_ENDPOINT, body, { serverErrorMess
 
 export const challengeApi = {
     /** The screen's data: the day, the run to show, the streak. Also wakes the function. */
-    state: ({ championId } = {}) => call({ action: 'state', championId }),
-    start: ({ championId, practice = false, team, trainerName }) => call({ action: 'start', championId, practice, team, trainerName }),
+    state: ({ championId, gameType } = {}) => call({ action: 'state', championId, gameType }),
+    start: ({ championId, gameType = 'singles', practice = false, team, trainerName }) => call({
+        action: 'start', championId, gameType, practice, team, trainerName,
+    }),
     choose: ({ runId, turn, choice }) => call({ action: 'choose', runId, turn, choice }),
     forfeit: ({ runId }) => call({ action: 'forfeit', runId }),
     /** Account deletion: off every day's ranking (the client may not write it). */
     forget: () => call({ action: 'forget' }),
     /** "Como venceu": a podium run's win-chance curve (numbers only). */
-    report: ({ championId, board, uid, dayKey }) => call({ action: 'report', championId, board, uid, dayKey }),
+    report: ({ championId, board, uid, dayKey, gameType = 'singles' }) => call({ action: 'report', championId, board, uid, dayKey, gameType }),
 };

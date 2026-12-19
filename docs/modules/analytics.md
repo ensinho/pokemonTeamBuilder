@@ -32,7 +32,8 @@ measures first.
 | `forum_post` / `forum_reply` | `useForumStore.sendMessage` (2026-11-06) | `kind` (text · team · puzzle · challenge · invite) |
 | `forum_react` | a battle-text reaction set | `kind` (super · crit · weak · confused), `target` (post · comment) |
 | `forum_answer_accepted` | Pergunte ao Professor: an answer accepted | — |
-| `challenge_finish` | any Champion run ends | `champion`, `board`, `result`, `practice` |
+| `challenge_start` | a Champion run starts (2026-12-19) | `champion`, `board`, `practice`, `rematch` (the result's one-tap rematch), `game_type` (`singles`/`doubles`, F4) |
+| `challenge_finish` | any Champion run ends | `champion`, `board`, `game_type`, `result`, `practice`, `turns`, `seals` (how many the win earned), `wait_p50` / `wait_p95` / `waits` (tap → server answer per turn, ms — `utils/battlePace.js`) |
 | `challenge_share` | a Champion result posted to the Diário do dia | `champion`, `board` |
 | `puzzle_finish` | a PokéPuzzle ends | `mode`, `won`, `guesses`, `hints` |
 | `tierlist_export` | a tier list or chart is exported as an image | `template`, `placed` |
@@ -57,7 +58,7 @@ measures first.
 | `quiz_finish` | a quiz run completed | `mode` (generation · category), `total` |
 | `quiz_duel_share` | a quiz duel link shared or copied | `found`, `total` |
 | `friend_request` | a friend request sent | — |
-| `battle_created` | a friend challenge sent | `mode`, `kind` |
+| `battle_created` | a friend challenge sent | `mode`, `kind`, `game_type` (`singles`/`doubles`, 2026-12-19) |
 | `checkin` | the daily check-in | `streak` |
 | `team_first_pokemon` | `useActiveTeamStore.handleAddPokemon` on an empty team | `pokemon_id` |
 | `team_saved` | `handleSaveTeam` success | `size` |

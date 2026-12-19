@@ -112,6 +112,11 @@
     color: var(--brand-live-text);
 }
 
+/* Two a side: the mark takes the primary, so a double battle reads at a glance. */
+.battle-card__vs-mark.is-doubles {
+    color: var(--color-primary);
+}
+
 .battle-card__vs > .battle-card__avatar:last-child {
     margin-left: calc(var(--space-2) * -1);
 }

@@ -18,6 +18,7 @@ import { useAuthStore } from '../../../store/useAuthStore';
 import { readLastBattleTeam, useBattlesStore } from '../../../store/useBattlesStore';
 import { useForumStore } from '../../../store/useForumStore';
 import { toast } from '../../../store/useToastStore';
+import { gameTypeOf } from '../../../utils/battle';
 import { readMyRequest } from '../../../utils/battleProtocol';
 import { readBattleField } from '../../../utils/battleState';
 import { faintedSpecies, trainerSpriteUrl } from '../../../utils/challengeView';
@@ -397,6 +398,7 @@ export function BattleDetailView() {
             onClose={() => setRematchOpen(false)}
             friend={friend}
             userId={userId}
+            initialGameType={gameTypeOf(battle)}
             onStartChallenge={async (target, options) => {
                 const id = await challengeFriend(target, options);
                 if (id) navigate(`/battles/${id}`);

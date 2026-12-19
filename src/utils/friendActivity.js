@@ -2,7 +2,7 @@
  * Friend activity (2026-11-09, "Atividade dos amigos"): one timeline built
  * from documents the app can already read — nothing new is stored for it.
  *
- *   - the Champion boards   `public/data/challengeRanks/{day}[_blue]` (world-readable)
+ *   - the Champion boards   `public/data/challengeRanks/{day}[_blue|_steven]` (world-readable)
  *   - the PokéPuzzle rows   `public/data/puzzleDays/{day}/players/{uid}` (signed-in)
  *   - the Diário do dia     `forumTopics/diary-{day}/messages` (public)
  *   - forum topics          the topics listener the app already holds
@@ -11,8 +11,9 @@
  * Pure functions over plain data, so the wording, order and limits are tested
  * without Firestore. Views never re-derive an event — they word `kind`.
  */
+import { CHAMPION_IDS } from './challengeChampions';
 
-export const CHAMPIONS = ['cynthia', 'blue'];
+export const CHAMPIONS = CHAMPION_IDS;
 export const STREAK_MILESTONES = [7, 14, 30, 50, 100, 150, 200, 365, 500, 1000];
 export const ACTIVITY_LIMIT = 30;
 const NEW_FRIEND_DAYS = 7;

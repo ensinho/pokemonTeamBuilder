@@ -3,7 +3,7 @@ import { Dex, Teams } from '@pkmn/sim';
 
 import { BANNED_MOVES } from './constants.js';
 import { createMatch, apply, owes, requestOf } from './engine.js';
-import { CYNTHIA_POOL } from './pool.js';
+import { CYNTHIA_POOL, POOLS } from './pool.js';
 import { DIFFICULTIES } from './rotation.js';
 
 /** Moves a species (or anything it evolved from) can learn, in any generation. */
@@ -18,7 +18,7 @@ const learnable = (name) => {
 // Renegade Platinum changes a few sets on purpose; these are the only liberties.
 const RENEGADE_LIBERTIES = new Set(['Togekiss:moonblast', 'Lucario:ability:adaptability']);
 
-const allVariants = CYNTHIA_POOL.flatMap((entry) => Object.entries(entry.variants)
+const variantsOf = (pool) => pool.flatMap((entry) => Object.entries(entry.variants)
     .map(([key, variant]) => ({ entry, key, variant, set: Teams.import(variant.showdownText)[0] })));
 
 describe("Cynthia's pool", () => {
@@ -31,6 +31,12 @@ describe("Cynthia's pool", () => {
         expect(CYNTHIA_POOL.filter((entry) => entry.tier === 'frequent')).toHaveLength(5);
         expect(CYNTHIA_POOL.filter((entry) => entry.tier === 'occasional')).toHaveLength(4);
     });
+});
+
+// Every champion's sets, not only Cynthia's: Blue's and Steven's are mostly
+// our design, which is exactly where an unlearnable move slips in.
+describe.each(Object.keys(POOLS))('%s\'s pool', (championId) => {
+    const allVariants = variantsOf(POOLS[championId]);
 
     it.each(allVariants.map((v) => [`${v.entry.species}/${v.key}`, v]))('%s is a real, legal set with a source', (_, { entry, key, variant, set }) => {
         expect(variant.source).toBeTruthy();
@@ -42,12 +48,12 @@ describe("Cynthia's pool", () => {
             const move = Dex.moves.get(name);
             expect(move.exists, name).toBe(true);
             expect(BANNED_MOVES).not.toContain(move.id);
-            if (!(key === 'rematch' && RENEGADE_LIBERTIES.has(`${entry.species}:${move.id}`))) {
+            if (!(championId === 'cynthia' && key === 'rematch' && RENEGADE_LIBERTIES.has(`${entry.species}:${move.id}`))) {
                 expect(moves.has(move.id), `${entry.species} learns ${name}`).toBe(true);
             }
         }
         const abilities = Object.values(Dex.species.get(set.species).abilities);
-        if (!(key === 'rematch' && RENEGADE_LIBERTIES.has(`${entry.species}:ability:${Dex.toID(set.ability)}`))) {
+        if (!(championId === 'cynthia' && key === 'rematch' && RENEGADE_LIBERTIES.has(`${entry.species}:ability:${Dex.toID(set.ability)}`))) {
             expect(abilities).toContain(set.ability);
         }
         if (set.item) expect(Dex.items.get(set.item).exists).toBe(true);

@@ -109,6 +109,24 @@ describe('dialogue', () => {
         expect(events.map((e) => e.key)).toEqual(['challenge.blue.intro']);
     });
 
+    it("greets Steven's Mega as his ace, and speaks when it Mega Evolves, naming the stone", () => {
+        const steven = { said: ['challenge.steven.intro'], aceSpecies: 'Metagross', championName: 'Steven', championId: 'steven' };
+        const turn = [
+            '|faint|p2a: Spiritomb', '|switch|p2a: Metagross|Metagross, L50|100/100', '|turn|2',
+            '|detailschange|p2a: Metagross|Metagross-Mega, L50', '|-mega|p2a: Metagross|Metagross|Metagrossite', '|move|p2a: Metagross|Meteor Mash|p1a: Pelipper',
+        ];
+        const { events } = dialogueEvents(opening, turn, steven);
+        expect(events.filter((e) => ['challenge.steven.ace', 'challenge.steven.mega'].includes(e.key))).toEqual([
+            { key: 'challenge.steven.ace', params: { species: 'Metagross' }, at: 1 },
+            { key: 'challenge.steven.mega', params: { species: 'Metagross', stone: 'Metagrossite' }, at: 4 },
+        ]);
+        // A Mega that comes back in (dragged out by Roar) is still the ace.
+        const back = dialogueEvents([], ['|switch|p2a: Charizard|Charizard-Mega-X, L50|100/100'], { ...steven, said: [], aceSpecies: 'Charizard' });
+        expect(back.events.map((e) => e.key)).toContain('challenge.steven.ace');
+        // The player's own Mega is not the champion's line.
+        expect(dialogueEvents(opening, ['|-mega|p1a: Pelipper|Pelipper|Pelipperite'], steven).events).toEqual([]);
+    });
+
     it('notices the battle turning', () => {
         const { events } = dialogueEvents(opening, ['|turn|2'], { ...ctx, said: [DIALOGUE_KEYS.intro], winProb: { before: 0.7, after: 0.4 } });
         expect(events.map((e) => e.key)).toEqual([DIALOGUE_KEYS.turned]);

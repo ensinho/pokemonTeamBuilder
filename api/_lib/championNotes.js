@@ -4,11 +4,11 @@
 // A note is data, not prose: the client words it in the reader's language
 // (forum/ChampionNote.jsx), so one document serves both.
 
-import { CHAMPION_IDS } from './challenge/constants.js';
+import { CHAMPION_IDS, CHAMPIONS } from './challenge/constants.js';
 import { dayKeyAt, isoWeekOf, previousDayKey } from './challenge/day.js';
 
-const CHAMPION_AVATAR = { cynthia: 445, blue: 6 };
-const CHAMPION_NAME = { cynthia: 'Cynthia', blue: 'Blue' };
+// Each champion's ace as their forum avatar (Steven's is Sunday's Metagross).
+const CHAMPION_AVATAR = { cynthia: 445, blue: 6, steven: 376 };
 
 /** What a champion says about a day's ranking — numbers only, or null with nobody playing. */
 export function championNoteOf(ranks, championId) {
@@ -72,7 +72,7 @@ export async function runDiaryCron({ db, appId, now = Date.now() }) {
             text: '',
             createdAt: nowIso,
             createdBy: 'system',
-            creatorName: CHAMPION_NAME[championId] || championId,
+            creatorName: CHAMPIONS[championId]?.name || championId,
             creatorAvatar: CHAMPION_AVATAR[championId] || 445,
             creatorAvatarIsShiny: false,
             championNote: note,

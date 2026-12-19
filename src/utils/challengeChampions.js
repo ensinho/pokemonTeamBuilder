@@ -4,9 +4,9 @@
  * `CHAMPIONS` in `api/_lib/challenge/constants.js`; their sets stay there.
  * The art is `CHAMPION_ART` in `challengeArt.js`, inside the route's chunk.
  */
-export const CHAMPION_IDS = ['cynthia', 'blue'];
+export const CHAMPION_IDS = ['cynthia', 'blue', 'steven'];
 export const DEFAULT_CHAMPION = 'cynthia';
-export const CHAMPION_NAMES = { cynthia: 'Cynthia', blue: 'Blue' };
+export const CHAMPION_NAMES = { cynthia: 'Cynthia', blue: 'Blue', steven: 'Steven' };
 
 export const isChampion = (id) => CHAMPION_IDS.includes(id);
 

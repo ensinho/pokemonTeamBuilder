@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-    Clock, Crown, FastForward, Flame, GalleryHorizontal, Music, Swords, Trophy, Volume2, VolumeX,
+    Clock, Crown, FastForward, Flame, GalleryHorizontal, Hammer, Music, Swords, Trophy, Volume2, VolumeX,
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
@@ -20,9 +20,12 @@ import { useAuthStore } from '../../../store/useAuthStore';
 import { useChampionChallengeStore } from '../../../store/useChampionChallengeStore';
 import { toast } from '../../../store/useToastStore';
 import { buildChallengeShare } from '../../../utils/challengeShare';
+import { canChallengeInDoubles } from '../../../utils/battle';
+import { counterTeamLink } from '../../../utils/challengeBoards';
 import { useForumStore } from '../../../store/useForumStore';
 import { track } from '../../../services/analytics';
 import { championArt } from '../../../utils/challengeArt';
+import { megaDisplayName } from '../../../hooks/useMegaStones';
 import { CHAMPION_IDS, CHAMPION_NAMES, difficultyLabel as championDifficulty, isChampion } from '../../../utils/challengeChampions';
 import { championRoster, railTeams, timeUntil } from '../../../utils/challengeView';
 import { CHAMPION_ROOM } from '../../../utils/arenaMap';
@@ -38,6 +41,7 @@ import { DsConsole } from './ds/DsConsole';
 import { DsChampionHint, DsResult, DsSignInGate } from './ds/DsPanels';
 import { DsBlackout, DsHallOfFame, DsPowerOff, DsPowerOn } from './ds/DsMoments';
 import { NextGameCard } from '../../NextGameCard';
+import { nearMiss } from '../../../utils/nearMiss';
 import { DsPoketch } from './ds/DsPoketch';
 import { DsTeamPicker } from './ds/DsTeamPicker';
 import { DsVersusLazy } from './ds/DsVersusLazy';
@@ -84,8 +88,19 @@ export function ChampionChallengeView() {
     // Read before the battle ends, so the result can tell what it just earned.
     useChallengeRecord(userId, isAnonymous);
     const challenge = useChampionChallenge();
-    const { load, reset, start, choose, forfeit, selectChampion } = challenge;
-    const { championId } = challenge;
+    const { load, reset, start, choose, forfeit, selectChampion, selectGameType } = challenge;
+    const { championId, gameType } = challenge;
+    // Champions in doubles (F4) open with the friend battles' doubles (utils/battle.js).
+    const isAdmin = useAuthStore((s) => s.isAdmin);
+    const specialBadge = useAuthStore((s) => s.specialBadge);
+    const doublesOpen = canChallengeInDoubles({ isAdmin, specialBadge });
+    useEffect(() => {
+        if (!doublesOpen && gameType === 'doubles') selectGameType('singles');
+    }, [doublesOpen, gameType, selectGameType]);
+    // The Time do dia of the game type on screen: doubles has its own six.
+    const dailyMembers = useMemo(() => (gameType === 'doubles'
+        ? challenge.day?.doublesTeam?.members
+        : challenge.day?.dailyTeam?.members) || [], [gameType, challenge.day]);
     const art = championArt(championId);
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     // One screen on a desktop (Black & White's single-screen battle), two on a phone.
@@ -233,7 +248,7 @@ export function ChampionChallengeView() {
     const practice = useMemo(() => ({ daily: dailyDone, free: freeDone }), [dailyDone, freeDone]);
     const officialDone = dailyDone || freeDone;
 
-    const dialogue = useMemo(() => {
+    const baseDialogue = useMemo(() => {
         // "I am Cynthia, the Champion" is gendered in Portuguese: each champion has their own.
         const greet = t(championId === 'cynthia' ? 'challenge.arena.greet1' : `challenge.champions.${championId}.arena.greet1`, { name: championName });
         if (isAnonymous) return [greet, t('challenge.arena.guest')];
@@ -244,9 +259,17 @@ export function ChampionChallengeView() {
         }
         return [greet, t('challenge.arena.greet2')];
     }, [isAnonymous, practice, officialDone, championId, championName, t]);
+    // A champion with a Mega of the day (Steven) names it right after the first line.
+    const dayMega = challenge.day?.mega || null;
+    const dialogue = useMemo(() => (dayMega
+        ? [baseDialogue[0], t(`challenge.champions.${championId}.arena.mega`, { mega: megaDisplayName(dayMega.forme), stone: dayMega.stone }), ...baseDialogue.slice(1)]
+        : baseDialogue), [baseDialogue, dayMega, championId, t]);
 
     // Who you beat today: a ✓ on their plate in the room.
     const beaten = useMemo(() => (challenge.champions || []).filter((c) => c.won).map((c) => c.id), [challenge.champions]);
+    // The Megas of the day, by champion: drawn beside their trainer before the walk.
+    const megas = useMemo(() => Object.fromEntries((challenge.champions || [])
+        .filter((c) => c.mega?.forme).map((c) => [c.id, c.mega.forme])), [challenge.champions]);
 
     // Another champion waiting: for a trainer who has beaten this one (ever) and
     // hasn't played the other today.
@@ -285,9 +308,12 @@ export function ChampionChallengeView() {
 
     const handleDialogueDone = useCallback(() => setStage(isAnonymous ? 'gate' : 'pick'), [isAnonymous]);
 
-    const handleStart = async (team, isPractice) => {
-        const ok = await start({ practice: isPractice, team, trainerName: trainerDisplayName() });
+    // The team the last battle started with: the rematch reuses it in one tap.
+    const lastTeamRef = useRef(null);
+    const handleStart = async (team, isPractice, { rematch = false, gameType: asType } = {}) => {
+        const ok = await start({ practice: isPractice, team, trainerName: trainerDisplayName(), rematch, gameType: asType });
         if (!ok) return;
+        lastTeamRef.current = team;
         useAuthStore.getState().markJourney('challengePlayed');
         // Only a battle started here plays its opening; a resumed one picks up where it was.
         setStartedRunId(useChampionChallengeStore.getState().run?.runId || null);
@@ -314,7 +340,9 @@ export function ChampionChallengeView() {
     const championBadges = useMemo(() => [
         { icon: 'crown', label: championTitle },
         ...(difficultyLabel ? [{ icon: 'chevrons', label: difficultyLabel }] : []),
-    ], [difficultyLabel, championTitle]);
+        // A double battle says so on the VS card, where the walk ends.
+        ...(gameType === 'doubles' ? [{ icon: 'swords', label: t('battle.doubles') }] : []),
+    ], [difficultyLabel, championTitle, gameType, t]);
     const versusMe = useVersusSide(userId, {
         name: trainerDisplayName(),
         tag: t('battle.stage.you'),
@@ -380,6 +408,15 @@ export function ChampionChallengeView() {
         setStage('arena');
         setMoment(reducedMotion ? null : 'powerOn');
     }, [reducedMotion]);
+    // "Face Blue" from a win's result: back to the room, then straight to them.
+    const walkToRef = useRef(null);
+    useEffect(() => {
+        if (stage !== 'arena' || !walkToRef.current) return undefined;
+        const id = walkToRef.current;
+        walkToRef.current = null;
+        const timer = window.setTimeout(() => arenaInput.current?.skip?.(id), reducedMotion ? 0 : 700);
+        return () => window.clearTimeout(timer);
+    }, [stage, reducedMotion]);
     let momentNode = null;
     if (moment === 'powerOn') momentNode = <DsPowerOn origin={irisOrigin(CHAMPION_ROOM)} onDone={() => setMoment(null)} />;
     else if (moment === 'powerOff') momentNode = <DsPowerOff onDone={backToRoom} />;
@@ -508,6 +545,9 @@ export function ChampionChallengeView() {
         <ChallengeRankingSheet
             ranksByChampion={challenge.ranksByChampion}
             championId={championId}
+            gameType={gameType}
+            showDoubles={doublesOpen}
+            officialsByGameType={challenge.officialsByGameType}
             note={difficultyLabel}
             defaultBoard={defaultBoard}
             stats={recordStats}
@@ -516,7 +556,17 @@ export function ChampionChallengeView() {
         />
     );
     const ranksRail = railsOn && (
-        <ChallengeRanking key={championId} ranksByChampion={challenge.ranksByChampion} championId={championId} defaultBoard={defaultBoard} stats={recordStats} onOpenRecap={weeklyRecap.hasRecap ? openRecap : null} />
+        <ChallengeRanking
+            key={championId}
+            ranksByChampion={challenge.ranksByChampion}
+            championId={championId}
+            gameType={gameType}
+            showDoubles={doublesOpen}
+            officialsByGameType={challenge.officialsByGameType}
+            defaultBoard={defaultBoard}
+            stats={recordStats}
+            onOpenRecap={weeklyRecap.hasRecap ? openRecap : null}
+        />
     );
     const recapDialog = (
         <>
@@ -554,6 +604,7 @@ export function ChampionChallengeView() {
                     championName={championName}
                     championId={championId}
                     beaten={beaten}
+                    megas={megas}
                     inputRef={arenaInput}
                     reducedMotion={reducedMotion}
                     startAtChampion
@@ -589,22 +640,34 @@ export function ChampionChallengeView() {
                     setIsSharing(false);
                 }
             };
+            // A rematch is always practice: this battle already used its board's official.
+            const run = challenge.run;
+            const rematchTeam = run.teamSource === 'daily' ? { source: 'daily' } : (lastTeamRef.current?.source === 'saved' ? lastTeamRef.current : null);
+            const leave = () => {
+                setNextRises(false);
+                if (reducedMotion) backToRoom();
+                else setMoment('powerOff');
+            };
+            const near = run.status === 'lost' ? nearMiss(run.lines || [], { teamSize: challenge.day?.lineup?.length || 6 }) : null;
             const result = (
                 <DsResult
                     run={challenge.run}
                     stats={challenge.stats}
                     inputRef={screenInput}
+                    onRematch={rematchTeam && !isAnonymous ? () => handleStart(rematchTeam, true, { rematch: true, gameType: challenge.run?.gameType }) : null}
+                    next={nextChampion ? { name: nextChampion.name, onGo: () => { walkToRef.current = nextChampion.id; leave(); } } : null}
+                    nearMissLine={near ? t(near.key, near.params) : null}
                     onPractice={() => setStage('pick')}
                     onShare={challenge.run.practice ? undefined : share}
                     isSharing={isSharing}
                     // Back to the room — where another champion may be waiting.
-                    onBack={() => {
-                        setNextRises(false);
-                        if (reducedMotion) setStage('arena');
-                        else setMoment('powerOff');
-                    }}
+                    onBack={leave}
                     // The comic strip and a friend's duel (social-heart C5) live in the result, not the bar.
                     extras={[
+                        // Beaten by the Mega of the day: a team built against it (F2 · B5).
+                        ...(run.status === 'lost' && challenge.day?.mega?.stone
+                            ? [{ id: 'counter', icon: <Hammer aria-hidden="true" />, label: t('challenge.result.counter', { mega: megaDisplayName(challenge.day.mega.forme) }), onClick: () => navigate(counterTeamLink(challenge.day.mega.stone, championId)) }]
+                            : []),
                         ...(challenge.run?.lines?.length > 0
                             ? [{ id: 'strip', icon: <GalleryHorizontal aria-hidden="true" />, label: t('challenge.strip.chip'), onClick: () => setShowStrip(true) }]
                             : []),
@@ -685,7 +748,7 @@ export function ChampionChallengeView() {
     const atChampion = stage === 'pick' || stage === 'gate' || stage === 'transition';
     let bottom = (
         <DsPoketch
-            team={(challenge.day?.dailyTeam?.members || []).map((m) => ({ species: m.species }))}
+            team={dailyMembers.map((m) => ({ species: m.species }))}
             foe={dossier}
             championName={championName}
             nextResetAt={nextResetAt}
@@ -710,7 +773,9 @@ export function ChampionChallengeView() {
         bottom = (
             <DsTeamPicker
                 savedTeams={savedTeams}
-                dailyMembers={challenge.day?.dailyTeam?.members || []}
+                dailyMembers={dailyMembers}
+                gameType={doublesOpen ? gameType : null}
+                onGameType={doublesOpen ? selectGameType : null}
                 practice={practice}
                 championName={championName}
                 isStarting={challenge.isStarting}
@@ -731,6 +796,7 @@ export function ChampionChallengeView() {
                 championName={championName}
                 championId={championId}
                 beaten={beaten}
+                megas={megas}
                 inputRef={arenaInput}
                 onArrive={handleArrive}
                 onDialogueDone={handleDialogueDone}
@@ -756,7 +822,7 @@ export function ChampionChallengeView() {
                     rails={railsWith(railsOn && (
                         <ChallengeTeamsRail
                             title={t('challenge.rail.dailyTeam')}
-                            mine={(challenge.day?.dailyTeam?.members || []).map((m) => ({ species: m.species }))}
+                            mine={dailyMembers.map((m) => ({ species: m.species }))}
                             foe={dossier}
                             championName={championName}
                         />

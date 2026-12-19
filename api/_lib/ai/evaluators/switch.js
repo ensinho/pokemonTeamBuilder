@@ -1,3 +1,4 @@
+import { isAce } from '../ace.js';
 import { hpPctOf } from '../estimate.js';
 
 /**
@@ -41,9 +42,9 @@ export const evaluateSwitch = (ctx, option) => {
     const { me, foe, profile, personality, memory, est, threatMoves } = ctx;
     const incoming = me.side.pokemon[option.slot];
     if (!incoming || incoming.fainted) return { score: -Infinity, reason: 'unavailable' };
-    if (me.species.name === personality.aceSpecies) return { score: -Infinity, reason: 'the ace stays' };
-    const othersStanding = me.side.pokemon.filter((mon) => !mon.fainted && mon !== me && mon.species.name !== personality.aceSpecies).length;
-    if (incoming.species.name === personality.aceSpecies && othersStanding > 0) return { score: -Infinity, reason: 'the ace comes last' };
+    if (isAce(me, personality)) return { score: -Infinity, reason: 'the ace stays' };
+    const othersStanding = me.side.pokemon.filter((mon) => !mon.fainted && mon !== me && !isAce(mon, personality)).length;
+    if (isAce(incoming, personality) && othersStanding > 0) return { score: -Infinity, reason: 'the ace comes last' };
     if (memory.myVoluntarySwitches >= profile.switching.max) return { score: -Infinity, reason: 'switch budget spent' };
 
     const stay = matchup(ctx, me, threatMoves);

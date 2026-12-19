@@ -760,6 +760,26 @@
     animation: ds-breathe 1.2s steps(2, jump-none) infinite;
 }
 
+/* The Mega of the day at its trainer's side (Steven, 2026-12-19): a gen 5
+   front sprite drawn small, feet on the trainer's ground line, breathing with
+   him. Public before the walk, like the plate. */
+.ds-actor__mega {
+    position: absolute;
+    left: calc(100% - 12 * var(--px));
+    bottom: calc(-3 * var(--px));
+    width: calc(28 * var(--px));
+    height: calc(28 * var(--px));
+    image-rendering: pixelated;
+    pointer-events: none;
+    filter: drop-shadow(0 calc(1 * var(--px)) 0 color-mix(in srgb, var(--ds-room-wall) 70%, transparent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ds-arena:not(.is-reduced) .ds-actor__mega {
+        animation: ds-breathe 1.2s steps(2, jump-none) infinite;
+    }
+}
+
 /* Who is who in the room: a name plate over each Champion, gold once beaten today. */
 .ds-actor__plate {
     position: absolute;
@@ -990,6 +1010,39 @@
 .ds-textbox.is-hud .ds-textbox__text {
     font-size: calc(9 * var(--px));
     line-height: calc(11 * var(--px));
+}
+
+/* The server is taking longer than the Doherty limit (400 ms): a thin line
+   moves under the text — never a spinner for a wait under a second. */
+.ds-textbox__wait {
+    position: absolute;
+    right: calc(8 * var(--px));
+    bottom: calc(4 * var(--px));
+    left: calc(8 * var(--px));
+    height: calc(1 * var(--px));
+    overflow: hidden;
+    border-radius: calc(1 * var(--px));
+    background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.ds-textbox__wait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: currentColor;
+    opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ds-textbox__wait::after {
+        animation: ds-wait 900ms ease-in-out infinite;
+    }
+}
+
+@keyframes ds-wait {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
 }
 
 .ds-textbox__arrow {
@@ -1446,6 +1499,29 @@
     animation: ds-flash 240ms ease-out forwards;
 }
 
+/* A finger held on the battle plays it at 3× (useHoldToRush): said in the
+   corner, in the game's own ink, for as long as the finger stays. */
+.ds-rush {
+    position: absolute;
+    top: calc(4 * var(--px));
+    left: 50%;
+    z-index: 45;
+    padding: calc(1 * var(--px)) calc(5 * var(--px));
+    border-radius: calc(3 * var(--px));
+    background: color-mix(in srgb, var(--ds-ink) 85%, transparent);
+    color: var(--ds-paper);
+    font-size: calc(8 * var(--px));
+    letter-spacing: calc(-1 * var(--px));
+    translate: -50% 0;
+    pointer-events: none;
+}
+
+/* The long-press would select the band's text or open the menu. */
+.ds-battle {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
 .ds-battle.is-weather-sandstorm .ds-battle__sky,
 .ds-battle.is-weather-sandstorm .ds-battle__ground {
     filter: sepia(0.5);
@@ -1745,6 +1821,46 @@
     line-height: calc(11 * var(--px));
 }
 
+/* The easy days' KO hint (api/_lib/challenge/koHints.js, 2026-12-19): how many
+   hits the move takes, beside how it lands. The knock-out is the filled one;
+   two hits outlined; three or more quieter still. */
+.bw-move__reads {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: calc(3 * var(--px));
+}
+
+.bw-hint {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    padding: 0 calc(3 * var(--px));
+    border-radius: calc(3 * var(--px));
+    box-shadow: inset 0 0 0 calc(0.5 * var(--px)) color-mix(in srgb, var(--bw-white) 55%, transparent);
+    color: var(--bw-white);
+    font-size: calc(7 * var(--px));
+    line-height: calc(10 * var(--px));
+    white-space: nowrap;
+}
+
+.bw-hint.is-ko {
+    background: var(--bw-white);
+    box-shadow: none;
+    color: var(--hud-ink);
+}
+
+.bw-hint.is-three {
+    box-shadow: inset 0 0 0 calc(0.5 * var(--px)) color-mix(in srgb, var(--bw-white) 30%, transparent);
+    color: color-mix(in srgb, var(--bw-white) 70%, transparent);
+}
+
+.bw-touch .bw-hint {
+    padding: 0 calc(4 * var(--px));
+    font-size: calc(8 * var(--px));
+    line-height: calc(11 * var(--px));
+}
+
 /* DESISTIR as a quiet flag (it asks before it acts): never LUTAR's size. */
 .bw-flag {
     display: grid;
@@ -1851,6 +1967,10 @@
 
 .bw-card.is-fainted {
     opacity: 0.5;
+}
+
+.bw-card.is-mega {
+    box-shadow: inset 0 0 0 calc(1 * var(--px)) var(--ds-flare-mega);
 }
 
 .bw-card.is-fainted .bw-card__name {
@@ -2563,6 +2683,28 @@
     line-height: calc(7 * var(--px));
 }
 
+/* The hint is the card's other sticker, on the bottom corner; both stickers
+   sit on the edges, so their row costs the name nothing. */
+.bw-hud .bw-move__reads { display: contents; }
+
+.bw-hud .bw-move .bw-hint {
+    position: absolute;
+    right: calc(3 * var(--px));
+    bottom: calc(-3 * var(--px));
+    z-index: 1;
+    padding: 0 calc(2 * var(--px));
+    background: var(--hud-ink);
+    font-size: calc(6 * var(--px));
+    line-height: calc(7 * var(--px));
+}
+
+.bw-hud .bw-move .bw-hint.is-ko { background: var(--bw-white); }
+
+.bw-hud__info-line .bw-hint {
+    font-size: inherit;
+    line-height: calc(8 * var(--px));
+}
+
 /* In the left box the reading leads the line, the word beside its figure;
    the figures get a row of their own, so the box never needs a third line. */
 .bw-hud__info-line .bw-eff { gap: calc(3 * var(--px)); }
@@ -2910,6 +3052,13 @@
     opacity: 0.6;
 }
 
+/* The announced Mega: "Mega Aerodactyl" over two lines, the cell has the room. */
+.ds-poketch__foe.is-mega .ds-poketch__name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+
 .ds-poketch__foe.is-fainted .ds-poketch__name {
     text-decoration: line-through;
 }
@@ -3015,6 +3164,74 @@
     color: var(--ds-ink);
     font-size: calc(6 * var(--px));
     text-shadow: none;
+}
+
+/* The format (F4): Simples | Dupla, above the teams it is for. Pips say how
+   many a side sends out; the pressed one wears the white rim of a chosen row. */
+.ds-format {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(4 * var(--px));
+}
+
+.ds-format__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(4 * var(--px));
+    min-height: calc(18 * var(--px));
+    padding: calc(2 * var(--px)) calc(6 * var(--px));
+    border: none;
+    border-radius: calc(9 * var(--px));
+    background: linear-gradient(var(--bw-card-1), var(--bw-card-2));
+    box-shadow: inset 0 0 0 calc(1 * var(--px)) var(--bw-card-rim);
+    color: color-mix(in srgb, var(--bw-white) 70%, transparent);
+    font: inherit;
+    font-size: calc(8 * var(--px));
+    font-weight: 700;
+    text-shadow: inherit;
+    cursor: pointer;
+    transition: box-shadow var(--duration-fast) var(--ease-smooth), color var(--duration-fast) var(--ease-smooth), transform var(--duration-press) var(--ease-out);
+}
+
+.ds-format__item[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 calc(2 * var(--px)) var(--bw-white);
+    color: var(--bw-white);
+}
+
+.ds-format__item:active {
+    transform: translateY(calc(1 * var(--px)));
+}
+
+.ds-format__item:focus-visible {
+    outline: calc(2 * var(--px)) solid var(--bw-white);
+    outline-offset: calc(1 * var(--px));
+}
+
+.ds-format__pips {
+    display: inline-flex;
+    gap: calc(1 * var(--px));
+}
+
+.ds-format__pips i {
+    width: calc(4 * var(--px));
+    height: calc(4 * var(--px));
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* The second pip lands when Dupla is picked: a Pokémon stepping out beside the first. */
+.ds-format__item[aria-pressed="true"] .ds-format__pips.is-doubles i:last-child {
+    animation: ds-format-pip var(--duration-slow) var(--ease-spring) both;
+}
+
+@keyframes ds-format-pip {
+    from { opacity: 0; transform: translateX(calc(-3 * var(--px))) scale(0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-format__item[aria-pressed="true"] .ds-format__pips.is-doubles i:last-child { animation: none; }
 }
 
 .ds-picker__daily {
@@ -3284,14 +3501,19 @@
 .ds-report {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: calc(4 * var(--px));
+    container: ds-report / size;
     padding: calc(6 * var(--px));
     background:
         repeating-linear-gradient(135deg, transparent 0 calc(6 * var(--px)), color-mix(in srgb, var(--ds-box-inner) 12%, transparent) calc(6 * var(--px)) calc(8 * var(--px))),
         var(--ds-paper);
     color: var(--ds-ink);
+}
+
+.ds-report__body {
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--px));
+    height: 100%;
 }
 
 .ds-report__head {
@@ -3406,6 +3628,40 @@
 .ds-report__line.is-soft {
     color: var(--ds-ink-soft);
     font-size: calc(8 * var(--px));
+}
+
+/* A wide, short top screen (the desktop console, ~3:1): stacked, the swing
+   card left the chart a sliver (2026-12-19: 52 px in singles, 9 in doubles,
+   whose swing reads longer). Side by side, the chart keeps the height. */
+@container ds-report (min-aspect-ratio: 2 / 1) {
+    .ds-report__body {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: calc(4 * var(--px)) calc(8 * var(--px));
+    }
+
+    .ds-report__head {
+        grid-column: 1;
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+
+    .ds-report__chart { grid-column: 1; }
+
+    .ds-report__swing {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        align-self: center;
+    }
+
+    .ds-report__line {
+        font-size: calc(7 * var(--px));
+        line-height: calc(10 * var(--px));
+        white-space: normal;
+    }
+
+    .ds-report__line.is-soft { font-size: calc(6 * var(--px)); }
 }
 
 /* ── Motion ──────────────────────────────────────────────────────────── */
@@ -3548,6 +3804,53 @@
     margin: 0;
     color: var(--bw-gold);
     font-size: calc(8 * var(--px));
+    text-align: center;
+}
+
+/* A win's seals (utils/battleSeals.js, 2026-12-19): ribbons stamped in one
+   after the other. The gold is the ribbon's own — it was earned; the word
+   stays white. Reduced motion shows them already stamped. */
+.ds-result__seals {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(4 * var(--px)) calc(8 * var(--px));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ds-result__seal {
+    --seal-size: calc(18 * var(--px));
+    display: inline-flex;
+    align-items: center;
+    gap: calc(3 * var(--px));
+    color: var(--bw-white);
+    font-size: calc(8 * var(--px));
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ds-result__seal .seal-ribbon {
+        animation: ds-seal-stamp 420ms var(--ease-pop) both;
+        animation-delay: calc(240ms + var(--i, 0) * 160ms);
+    }
+}
+
+@keyframes ds-seal-stamp {
+    from { opacity: 0; transform: scale(1.8) rotate(-14deg); }
+    to { opacity: 1; transform: none; }
+}
+
+/* The honest "almost" under a loss (utils/nearMiss.js): full white, not gold —
+   gold is only for what was earned. */
+.ds-result__near {
+    margin: 0;
+    color: var(--bw-white);
+    font-size: calc(9 * var(--px));
+    font-weight: 700;
+    line-height: 1.35;
     text-align: center;
 }
 
@@ -3946,6 +4249,19 @@
     filter: grayscale(1);
 }
 
+/* Steven's Mega of the day is announced, so it is drawn — edged in the Mega's
+   flare, the one slot that is known before it is sent out. */
+.challenge-team__mon.is-mega:not(.is-active) {
+    box-shadow: inset 0 0 0 0.0625rem var(--ds-flare-mega);
+}
+
+/* Before it is out there is no HP bar, so "Mega Aerodactyl" takes both lines. */
+.challenge-team__mon.is-mega:not(:has(.challenge-team__hp)) > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+}
+
 .challenge-team__hp {
     height: 0.25rem;
     overflow: hidden;
@@ -4223,6 +4539,12 @@
     transform-origin: 41% 5%;
 }
 
+/* Steven's head is small and right of centre: rows 4–24, columns 34–58. */
+.challenge-rank__champ.is-steven img {
+    transform: scale(2.6);
+    transform-origin: 57% 12%;
+}
+
 /* Figures: the attempt's four, or your record's three — tiles of one size. */
 .challenge-rank__figures {
     display: grid;
@@ -4266,6 +4588,129 @@
 /* In the sheet the dialog's body scrolls, not the list. */
 .challenge-rank-sheet :is(.challenge-rank__list, .challenge-rank__detail) {
     overflow: visible;
+}
+
+/* The ranking's card (F4, the plan's C3): Simples and Dupla down the side,
+   Do dia · Seu time · Semana across. Each cell is one list and a 44px target;
+   the one gold is a place you earned, as on the podium. */
+.challenge-card {
+    display: grid;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    align-items: stretch;
+}
+
+.challenge-card__colhead {
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.challenge-card__rowhead {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-0_5);
+    padding-right: var(--space-1);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+}
+
+.challenge-card__pips {
+    display: inline-flex;
+    gap: var(--space-0_5);
+}
+
+.challenge-card__pips i {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+}
+
+.challenge-card__cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-0_5);
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: var(--space-1);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
+    color: var(--color-muted);
+    font-size: var(--text-2xs);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-smooth), box-shadow var(--duration-fast) var(--ease-smooth), transform var(--duration-press) var(--ease-out);
+}
+
+.challenge-card__cell:hover {
+    background: var(--color-surface-hover);
+}
+
+.challenge-card__cell:active {
+    transform: scale(0.96);
+}
+
+.challenge-card__cell[aria-pressed='true'] {
+    background: var(--color-primary-soft);
+    box-shadow: var(--ring-primary);
+    color: var(--color-fg);
+}
+
+.challenge-card__cell:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-primary);
+}
+
+.challenge-card__mark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-0_5);
+    min-height: 1.125rem;
+    font-weight: var(--weight-semibold);
+}
+
+.challenge-card__mark svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+}
+
+.challenge-card__dot {
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: var(--radius-full);
+    background: currentColor;
+}
+
+/* A place earned: the gold pill, as first place on the board wears it. */
+.challenge-card__cell.is-won .challenge-card__mark {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-full);
+    background: var(--brand-gold);
+    color: var(--brand-on-gold);
+}
+
+.challenge-card__cell.is-active .challenge-card__mark {
+    color: var(--color-primary);
+}
+
+.challenge-card__played {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-0_5);
+    color: var(--color-muted);
+}
+
+.challenge-card__played svg {
+    width: 0.625rem;
+    height: 0.625rem;
 }
 
 /* Sua liga (2026-11-06): everyone · friends, a quiet text toggle under the

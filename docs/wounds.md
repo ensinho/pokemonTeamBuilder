@@ -14,6 +14,63 @@ and the **files** touched. Severity tags: `bug` · `dispattern` · `perf` · `se
 
 ## Resolved wounds
 
+### 2026-12-19 — The Champion Challenge's result chart was a sliver on the desktop console `bug`
+- **Symptom:** at 1440 the "Sua chance de vencer" chart above the result was 52 px tall in singles and 9 px in doubles: a thin line under the title, with the "maior virada" card filling the screen. The phone looked fine.
+- **Root cause:** `.ds-report` stacked head, chart (`flex: 1`) and swing card in one column. On the desktop console the top screen is ~3:1 (830×261, `--px` 3.24), so the head and card, sized in `--px`, took almost all the height, and the chart was the flex item that absorbed the shortfall. Doubles made it worse because its swing line ("Turn 1: Sunflora used Earth Power") is longer.
+- **Fix:** `.ds-report` is a size container (`container: ds-report / size`) around a new `.ds-report__body`; `@container ds-report (min-aspect-ratio: 2 / 1)` lays out head and chart on the left, with the swing card spanning the right column and its lines smaller and wrapping. The chart is now 140–167 px on the desktop. The phone (≈4:3) is unchanged (177.6 px). Found while verifying the doubles win model's curve (F5).
+- **Correct pattern:** content sized in `--px` inside a DS screen is checked at the desktop console's aspect too, not only the phone's. The protagonist (the chart) is never the flex item that gives up space; when the screen's shape changes, rearrange the layout instead of letting it be squeezed.
+- **Files:** `src/components/views/challenge/ds/DsBattleReport.jsx`, `src/styles/champion-challenge-ds.css`
+
+### 2026-12-19 — A PvP choice could carry a second command into the sim (`>forcewin`, `>eval`) `bug` `security`
+- **Symptom:** any player in a friend battle could POST a choice such as `"move 1\n>forcewin p1"` and win on the spot. With `"move 1\n>eval …"` they could run code inside the `battle-turn` function, and the result came back printed in their own log (`||<<< 42` for `>eval 6*7`, measured). The function holds the Firebase admin credentials in its environment.
+- **Root cause:** `battle-turn.js` checked only the choice's length (≤ 60) and trimmed its ends. The choice is stored and replayed as `>p1 <choice>`, written to `BattleStreams.BattleStream`, and that stream **splits its input on newlines and runs every line that starts with `>`** as a command: `forcewin`, `forcelose`, `reseed`, `eval`… A newline inside a JSON string survives `trim()`. The Champion Challenge never had it: it calls `battle.choose()` directly (no stream) and checks `CHOICE_PATTERN`.
+- **Fix:**
+  - `isPvpChoice` (`api/_lib/pvpState.js`) is the grammar for PvP, singles and doubles: `move N[ ±T][ mega|terastallize|zmove]`, `switch N`, `pass`, `default`, `team N…`, at most two joined by a comma. `battle-turn` refuses anything else with a 400 before it is recorded.
+  - `replayBattle` (`battleResolver.js`) feeds the sim only `>p1 …`/`>p2 …` lines with no line break, as a second wall in case a bad line is already in a stored history.
+  - Tests: the grammar (`pvpState.test.js`), the endpoint refusing three injections (`battle-turn.test.js`) and the resolver ignoring a smuggled `>forcewin`/`>eval` (`battleResolver.test.js`).
+- **Correct pattern:**
+  - Anything written to a sim stream is a command line. Check it against a positive grammar, never only a length.
+  - Prefer `battle.choose(side, choice)` (the synchronous API) where there is no reason to use the stream.
+- **Files:** `api/_lib/pvpState.js`, `api/battle-turn.js`, `api/_lib/battleResolver.js`
+
+### 2026-12-19 — After the player Mega Evolved, the AI read its real set (I5) `bug`
+- **Symptom:** after the trainer Mega Evolved a Pokémon, the champion's AI decided with that Pokémon's true item, EV spread and unrevealed moves. The new invariant test shows it: the same position with a bulky or a frail hidden Metagross made her pick different moves.
+- **Root cause:** `fogClone` (`api/_lib/ai/fog.js`) finds what was seen of a Pokémon by name, in `knowledge.foe`, which is keyed by the name on the switch line ("Metagross"). After `-mega` the sim renames **both** `species.name` and `baseSpecies.name` to "Metagross-Mega"; only `species.baseSpecies` stays "Metagross". So the lookup missed. On a miss `applyBelief` never runs, and the clone keeps the real set. This is the same sim trap as the ace (`ai/ace.js`, AI 1.0.2), on the other side of the board. Players have been able to Mega Evolve since 2026-10-20, so it was live from then. The KO hints (`koHints.js`), which fog the champion's side, hit it first and took the fallback; it was found when they were built.
+- **Fix:**
+  - `fogClone` falls back to `species.baseSpecies` on both sides.
+  - `AI_VERSION` is now 1.0.3.
+  - Test: `invariants.test.js` "I5 after the player Mega Evolves".
+  - `npm run ai:arena` can't see the change, because its robots never Mega Evolve. Steven world vs greedy is 71.7% over 60 games, inside his band.
+- **Correct pattern:**
+  - Anything that looks a Pokémon up by name falls back to `species.baseSpecies`. A Mega (or any forme change) renames `species.name` and `baseSpecies.name` together.
+  - When a fog lookup misses, the clone keeps the truth. Treat a miss as a leak, not as "nothing seen yet".
+- **Files:** `api/_lib/ai/fog.js`, `api/_lib/ai/index.js`, `api/_lib/ai/invariants.test.js`
+
+### 2026-12-19 — The sound comment had the log's order backwards `pattern`
+- **Symptom:** `challengeSfx.js` and `daily_challenge.md` said "super effective" comes **after** the damage in the log. The beat fold (`toBeats`, F2 · B1) was first written to that and never folded anything.
+- **Root cause:** It was written from memory. The sim prints `|move|` → `|-supereffective|` / `|-crit|` → `|-damage|`, effect before damage.
+- **Fix:** `toBeats` folds an effect into the **next** direct hit on the same target. The comment and the module doc now give the real order.
+- **Correct pattern:** check a protocol order in the sim (one `createMatch` and two `apply`) before you build on it, and say in the comment that it was checked.
+- **Files:** `src/utils/battleTimeline.js`, `src/utils/challengeSfx.js`, `docs/modules/daily_challenge.md`
+
+### 2026-12-19 — Steven's Mega of the day vanished between the day doc and the screen `bug`
+- **Symptom:** Steven's room greeting never said which Mega he had, although the day doc carried it. The desktop rail and the BW battle dossier showed the announced Mega as "???". And once a champion's Pokémon Mega Evolved, its HP on the rail froze at 100% and it lost its "on the field" ring.
+- **Root cause:** Three readers of the same fact each had their own copy of the rules:
+  - the `state` action in `api/_lib/challenge/actions.js` whitelists the fields of `day` it returns, and `mega` was not on the list;
+  - the Pokétch learned to draw `mon.mega`, but `ChallengeTeamsRail` and `DsBwCommands` `DossierGrid` each repeat the dossier logic and still read only `revealed`;
+  - `railTeams` looked the foe's HP up by `mon.species`, but `sideHp` follows `detailschange`, so after the Mega Evolution the HP lives under "Aerodactyl-Mega". `active.foe` (the field's species) moves the same way. Champions never Mega Evolved before Steven, so nothing had exercised that path.
+- **Fix:**
+  - `state` returns `day.mega`;
+  - the rail and the dossier sheet draw `mon.mega || mon.species` and its name with `megaDisplayName`;
+  - `railTeams` checks the Mega's name before the base's;
+  - the rail's active check accepts either name.
+  - Tests: `api/challenge.test.js` (Steven's state has the Mega, Cynthia's has none, no set leaks) and `src/utils/challengeView.test.js` (HP after `detailschange`).
+- **Correct pattern:**
+  - A new public field on a day doc must also be added to the `state` action's `day` whitelist.
+  - A dossier rule changes in all three dossiers at once: the Pokétch, the desktop rail and the BW sheet.
+  - Any foe reader keyed by species checks the Mega's name too.
+- **Files:** `api/_lib/challenge/actions.js`, `src/utils/challengeView.js`, `src/components/views/challenge/ChallengeTeamsRail.jsx`, `src/components/views/challenge/ds/DsBwCommands.jsx`
+
 ### 2026-12-01 — PokéPuzzle re-awarded badges the trainer already owned `bug`
 - **Symptom:** completing a PokéPuzzle sometimes popped `BadgeUnlockModal` for a badge the trainer already had (including already-equipped badges or badges earned from other features/devices).
 - **Root cause:** `ptb:celebratedBadges` lived only in `localStorage` (not synced to Firestore, cleared on sign-out / absent on a second browser), and `checkBadgeCelebration()` scanned every badge in `BADGES_LIST` without diffing against pre-win unlocked badges or filtering by category, breaking after showing one uncelebrated badge — so any already-owned badge missing from local storage drip-fed one per PokéPuzzle completion.

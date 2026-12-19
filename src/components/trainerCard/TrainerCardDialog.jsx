@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Download, Flame, X } from 'lucide-react';
 import '../../styles/trainer-card.css';
 import { useModalA11y } from '../../hooks/useModalA11y';
@@ -7,6 +7,7 @@ import { useTrainerCosmetics } from '../../hooks/useTrainerCosmetics';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useLanguageStore } from '../../store/useLanguageStore';
 import { useTrainerCardStore } from '../../store/useTrainerCardStore';
+import { useTrainerCosmeticsStore } from '../../store/useTrainerCosmeticsStore';
 import { auth } from '../../services/firebase';
 import { liveStreak } from '../../utils/dailyCheckin';
 import { PERSONAS, derivePersona } from '../../utils/trainerProfile';
@@ -16,6 +17,7 @@ import { typeColors } from '../../constants/types';
 import { AvatarSprite } from '../AvatarSprite';
 import { FriendActionButton } from '../FriendActionButton';
 import { PokeballIcon } from '../icons';
+import { SealRibbon } from '../SealRibbon';
 import { Sprite } from '../Sprite';
 import { TrainerBadge } from '../TrainerBadge';
 import { SpecialRoleBadge } from '../SpecialRoleBadge';
@@ -41,7 +43,15 @@ function useCardFacts(uid, stamped) {
     const ownStreak = useAuthStore((s) => s.streak);
     const ownProfile = useAuthStore((s) => s.trainerProfile);
     const cosmetics = useTrainerCosmetics(uid, stamped);
-    if (uid && uid === ownUid) {
+    // Your own rewards are live in useRewardsStore; your seals are only on
+    // your public doc (the challenge function writes them), so read it too.
+    const isOwn = Boolean(uid) && uid === ownUid;
+    const ownPublic = useTrainerCosmeticsStore((s) => (isOwn ? s.byUid[uid] : undefined));
+    const request = useTrainerCosmeticsStore((s) => s.request);
+    useEffect(() => {
+        if (isOwn) request(uid);
+    }, [isOwn, uid, request]);
+    if (isOwn) {
         const created = auth?.currentUser?.metadata?.creationTime;
         const date = created ? new Date(created) : null;
         return {
@@ -50,6 +60,7 @@ function useCardFacts(uid, stamped) {
             persona: derivePersona(ownProfile)?.id || null,
             memberSince: date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 7) : null,
             wins: null,
+            seals: ownPublic ? ownPublic.challengeSeals : null,
         };
     }
     return {
@@ -58,6 +69,7 @@ function useCardFacts(uid, stamped) {
         persona: cosmetics.persona || null,
         memberSince: cosmetics.memberSince || null,
         wins: cosmetics.battleRecord ? cosmetics.battleRecord.wins : null,
+        seals: cosmetics.challengeSeals || null,
     };
 }
 
@@ -178,6 +190,22 @@ export function TrainerCardDialog() {
                                 </div>
                             ))}
                         </dl>
+                    )}
+
+                    {facts.seals && (
+                        // The Champion Challenge's seals (utils/battleSeals.js): ribbons, each with its tally.
+                        <div className="trainer-card__seals">
+                            <p className="trainer-card__seals-title">{t('trainerCard.seals')}</p>
+                            <ul className="trainer-card__seal-list">
+                                {facts.seals.map(([id, count]) => (
+                                    <li key={id} className="trainer-card__seal" title={t(`challenge.seals.${id}Desc`)}>
+                                        <SealRibbon seal={id} />
+                                        <span>{t(`challenge.seals.${id}`)}</span>
+                                        <strong>×{count}</strong>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     )}
 
                     {since && (

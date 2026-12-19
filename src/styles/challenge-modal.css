@@ -73,3 +73,37 @@
     object-fit: contain;
     image-rendering: pixelated;
 }
+
+/*
+ * The Formato row (2026-12-19): how many stand on each side, drawn — one pip
+ * for singles, two for doubles — in the item's own colour, so the pressed
+ * state needs nothing of its own. "Novo" is a quiet primary tag, not gold:
+ * gold is for what is earned.
+ */
+.challenge-modal-pips {
+    display: inline-flex;
+    gap: var(--space-0_5);
+}
+
+.challenge-modal-pips i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: currentColor;
+}
+
+.challenge-modal-new {
+    padding: 0 var(--space-1_5);
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+    color: var(--color-primary);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    line-height: 1.5;
+}
+
+/* On the chosen item the fill is the primary: the tag turns to its ink. */
+.segmented__item[aria-pressed='true'] .challenge-modal-new {
+    background: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
+    color: var(--color-on-primary);
+}

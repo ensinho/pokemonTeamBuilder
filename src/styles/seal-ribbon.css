@@ -1,0 +1,18 @@
+/* A Champion Challenge seal as a ribbon (components/SealRibbon.jsx,
+   2026-12-19). Brand gold: a seal is earned. The caller sets the size
+   through --seal-size. */
+.seal-ribbon {
+    flex: none;
+    width: var(--seal-size, 1.5rem);
+    height: var(--seal-size, 1.5rem);
+    overflow: visible;
+}
+
+.seal-ribbon__tail { fill: color-mix(in srgb, var(--brand-gold) 62%, var(--brand-ink)); }
+.seal-ribbon__rosette { fill: var(--brand-gold); }
+.seal-ribbon__face { fill: color-mix(in srgb, var(--brand-gold) 82%, var(--brand-on-gold)); }
+
+.seal-ribbon__mark {
+    fill: var(--brand-on-gold);
+    stroke: var(--brand-on-gold);
+}

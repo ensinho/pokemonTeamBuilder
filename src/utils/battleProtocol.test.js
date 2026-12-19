@@ -31,8 +31,8 @@ describe('readMyRequest', () => {
 
         expect(result.kind).toBe('move');
         expect(result.moves).toEqual([
-            { slot: 1, name: 'Flamethrower', pp: 24, maxpp: 24, disabled: false },
-            { slot: 2, name: 'Air Slash', pp: 15, maxpp: 24, disabled: true },
+            { slot: 1, id: 'flamethrower', name: 'Flamethrower', pp: 24, maxpp: 24, disabled: false },
+            { slot: 2, id: 'airslash', name: 'Air Slash', pp: 15, maxpp: 24, disabled: true },
         ]);
         // The bench mon is switchable; the active one is not.
         expect(result.switches.map((s) => s.name)).toEqual(['Garchomp']);

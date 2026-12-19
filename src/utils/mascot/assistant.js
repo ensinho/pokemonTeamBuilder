@@ -14,6 +14,7 @@
  */
 
 import { rateTeam } from '../teamAnalysis.js';
+import { effectOf, isHardHit } from '../battleTimeline.js';
 
 const size = (v) => (v instanceof Set ? v.size : Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0);
 
@@ -149,6 +150,9 @@ export function battleMood(event, { mySide = 'p1', hpPct = 100, yourTurn = false
         case 'cant': return mine ? 'tonto' : 'travesso';
         case 'hp':
             if (event.heal) return mine ? 'aliviado' : 'desconfiado';
+            // A hit with its effectiveness folded in (`toBeats`): the effect's face.
+            if (isHardHit(event)) return mine ? 'assustado' : 'empolgado';
+            if (effectOf(event) === 'resisted') return mine ? 'aliviado' : 'preocupado';
             break;
         default: break;
     }
@@ -252,7 +256,8 @@ export function battleBeat(event, { mySide = 'p1', won = false } = {}) {
         case 'tera':
         case 'zpower': return mine ? 'sparks' : null;
         case 'effect':
-            if (event.kind === 'supereffective' || event.kind === 'crit') return mine ? 'shake' : 'nod';
+        case 'hp':
+            if (isHardHit(event)) return mine ? 'shake' : 'nod';
             return null;
         default: return null;
     }

@@ -24,12 +24,19 @@
 
 const SIDES = ['p1', 'p2'];
 
-/** `p1a: Charizard` → `{ side: 'p1', nickname: 'Charizard' }` */
+/**
+ * `p1a: Charizard` → `{ side: 'p1', slot: 'a', nickname: 'Charizard' }`.
+ * `slot` is the field position — `a`, or `b` in a double battle — and null for
+ * a Pokémon named without one (`p1: Charizard`, on the bench).
+ */
 const parseIdent = (raw) => {
-    const match = /^(p[12])[a-z]?:\s*(.*)$/i.exec(String(raw || '').trim());
+    const match = /^(p[12])([a-z]?):\s*(.*)$/i.exec(String(raw || '').trim());
     if (!match) return null;
-    return { side: match[1].toLowerCase(), nickname: match[2] };
+    return { side: match[1].toLowerCase(), slot: match[2] ? match[2].toLowerCase() : null, nickname: match[3] };
 };
+
+/** The positions a side can hold: `a` always, `b` in a double battle. */
+export const SLOTS = ['a', 'b'];
 
 /** `Charizard, L50, M` → `{ species, level, gender, shiny }` */
 const parseDetails = (raw) => {
@@ -181,9 +188,9 @@ export const fieldConditions = (field) => [
  * its hazards — `{ id, kind, count }`, `count` only where it says something
  * (Spikes' layers, Perish Song's turns).
  */
-export const sideConditions = (side) => {
+export const sideConditions = (side, mon = side?.active) => {
     const out = [];
-    const active = side?.active && !side.active.fainted ? side.active : null;
+    const active = mon && !mon.fainted ? mon : null;
     for (const id of Object.keys(CONDITIONS)) {
         const kind = CONDITIONS[id].kind;
         const value = kind === 'volatile' ? active?.volatiles?.[id] : side?.conditions?.[id];
@@ -199,7 +206,10 @@ const blankSide = () => ({
     /** Hazards and screens, by id: the layers for a hazard, 1 for the rest. */
     conditions: {},
     name: null,
+    /** The one out in front — `slots.a`, kept under its old name for singles. */
     active: null,
+    /** Who stands in each position (2026-12-19): `b` is filled only in doubles. */
+    slots: { a: null, b: null },
     /** Species seen at team preview, in order — enough for a team bar. */
     roster: [],
     faintedCount: 0,
@@ -224,8 +234,17 @@ export const readBattleField = (lines = []) => {
         sides: { p1: blankSide(), p2: blankSide() },
     };
 
-    const applyCondition = (side, condition) => {
-        const active = state.sides[side]?.active;
+    // The Pokémon in a position (`a` when the line names none — a single battle's).
+    const at = (ident) => (ident ? state.sides[ident.side].slots[ident.slot || 'a'] || null : null);
+    const place = (ident, mon) => {
+        const side = state.sides[ident.side];
+        side.slots = { ...side.slots, [ident.slot || 'a']: mon };
+        side.active = side.slots.a;
+    };
+    const allOut = () => SIDES.flatMap((id) => SLOTS.map((slot) => state.sides[id].slots[slot]).filter(Boolean));
+
+    const applyCondition = (ident, condition) => {
+        const active = at(ident);
         if (!active || !condition) return;
         const parsed = parseCondition(condition);
         if (!parsed) return;
@@ -234,10 +253,7 @@ export const readBattleField = (lines = []) => {
         if (parsed.status) active.status = parsed.status;
     };
 
-    const activeOf = (raw) => {
-        const ident = parseIdent(raw);
-        return (ident && state.sides[ident.side].active) || null;
-    };
+    const activeOf = (raw) => at(parseIdent(raw));
 
     for (const line of lines) {
         if (!line.startsWith('|')) continue;
@@ -285,14 +301,14 @@ export const readBattleField = (lines = []) => {
                 if (!ident) break;
                 const details = parseDetails(rest[1]);
                 // Baton Pass hands the stages to whoever comes in; any other switch clears them.
-                const leaving = state.sides[ident.side].active;
+                const leaving = at(ident);
                 const batonPass = rest.some((part) => /^\[from\].*Baton Pass/i.test(part));
                 const passed = batonPass ? cleanBoosts(leaving?.boosts) : {};
                 const passedVolatiles = batonPass
                     ? Object.fromEntries(PASSED_VOLATILES.filter((id) => leaving?.volatiles?.[id] != null).map((id) => [id, leaving.volatiles[id]]))
                     : {};
 
-                state.sides[ident.side].active = {
+                place(ident, {
                     nickname: ident.nickname,
                     ...details,
                     hp: parseCondition(rest[2]) || { current: 100, max: null, pct: 100, status: null, fainted: false },
@@ -302,15 +318,23 @@ export const readBattleField = (lines = []) => {
                     ability: null,
                     boosts: passed,
                     volatiles: passedVolatiles,
-                };
-                applyCondition(ident.side, rest[2]);
+                });
+                applyCondition(ident, rest[2]);
+                break;
+            }
+            case 'swap': {
+                // Ally Switch: `|swap|p1a: Garchomp|1` — the two on a side trade places.
+                const ident = parseIdent(rest[0]);
+                if (!ident) break;
+                const side = state.sides[ident.side];
+                side.slots = { a: side.slots.b, b: side.slots.a };
+                side.active = side.slots.a;
                 break;
             }
             case 'detailschange': {
                 // A Mega Evolution (or another permanent forme change): the
                 // sprite follows the new species; HP and status stay.
-                const ident = parseIdent(rest[0]);
-                const active = ident && state.sides[ident.side].active;
+                const active = activeOf(rest[0]);
                 if (active) Object.assign(active, parseDetails(rest[1]));
                 break;
             }
@@ -329,31 +353,25 @@ export const readBattleField = (lines = []) => {
             }
             case '-terastallize': {
                 // `|-terastallize|p1a: Garchomp|Fire` — the box wears the type from here on.
-                const ident = parseIdent(rest[0]);
-                const active = ident && state.sides[ident.side].active;
+                const active = activeOf(rest[0]);
                 if (active && rest[1]) active.teraType = rest[1];
                 break;
             }
             case '-formechange': {
                 // A forme for the rest of the switch-in (Mimikyu-Busted, Aegislash-Blade).
-                const ident = parseIdent(rest[0]);
-                const active = ident && state.sides[ident.side].active;
+                const active = activeOf(rest[0]);
                 if (active && rest[1]) active.species = rest[1];
                 break;
             }
             case '-item':
             case '-enditem': {
-                const ident = parseIdent(rest[0]);
-                if (ident && state.sides[ident.side].active) {
-                    state.sides[ident.side].active.item = rest[1] || null;
-                }
+                const active = activeOf(rest[0]);
+                if (active) active.item = rest[1] || null;
                 break;
             }
             case '-ability': {
-                const ident = parseIdent(rest[0]);
-                if (ident && state.sides[ident.side].active) {
-                    state.sides[ident.side].active.ability = rest[1] || null;
-                }
+                const active = activeOf(rest[0]);
+                if (active) active.ability = rest[1] || null;
                 break;
             }
             case '-damage':
@@ -367,8 +385,8 @@ export const readBattleField = (lines = []) => {
                     const side = state.sides[ident.side];
                     side.faintedCount = Math.max(0, side.faintedCount - 1);
                 }
-                if (!/^p[12][a-z]:/i.test(String(rest[0]).trim())) break;
-                applyCondition(ident.side, rest[1]);
+                if (!ident.slot) break;
+                applyCondition(ident, rest[1]);
                 break;
             }
             case '-boost':
@@ -389,8 +407,8 @@ export const readBattleField = (lines = []) => {
                 break;
             }
             case '-clearallboost':
-                // Haze: both sides.
-                for (const side of SIDES) if (state.sides[side].active) state.sides[side].active.boosts = {};
+                // Haze: everyone on the field.
+                for (const mon of allOut()) mon.boosts = {};
                 break;
             case '-clearpositiveboost':
             case '-clearnegativeboost': {
@@ -466,17 +484,13 @@ export const readBattleField = (lines = []) => {
                 break;
             }
             case '-status': {
-                const ident = parseIdent(rest[0]);
-                if (ident && state.sides[ident.side].active) {
-                    state.sides[ident.side].active.status = rest[1] || null;
-                }
+                const active = activeOf(rest[0]);
+                if (active) active.status = rest[1] || null;
                 break;
             }
             case '-curestatus': {
-                const ident = parseIdent(rest[0]);
-                if (ident && state.sides[ident.side].active) {
-                    state.sides[ident.side].active.status = null;
-                }
+                const active = activeOf(rest[0]);
+                if (active) active.status = null;
                 break;
             }
             case 'faint': {
@@ -484,11 +498,12 @@ export const readBattleField = (lines = []) => {
                 if (!ident) break;
                 const side = state.sides[ident.side];
                 side.faintedCount += 1;
-                if (side.active) {
-                    side.active.fainted = true;
-                    side.active.boosts = {};
-                    side.active.volatiles = {};
-                    side.active.hp = { current: 0, max: side.active.hp?.max ?? null, pct: 0, status: null, fainted: true };
+                const down = at(ident);
+                if (down) {
+                    down.fainted = true;
+                    down.boosts = {};
+                    down.volatiles = {};
+                    down.hp = { current: 0, max: down.hp?.max ?? null, pct: 0, status: null, fainted: true };
                 }
                 break;
             }
@@ -516,14 +531,15 @@ export const readBattleField = (lines = []) => {
     const mine = state.mySide || 'p1';
     const theirs = mine === 'p1' ? 'p2' : 'p1';
 
-    // Enrich my active Pokémon
-    if (state.sides[mine].active) {
-        const specName = state.sides[mine].active.species;
-        const myDet = state.myDetailsMap.get(specName) || state.myDetailsMap.get(state.sides[mine].active.nickname);
+    // Enrich my Pokémon out (both, in doubles)
+    for (const slot of SLOTS) {
+        const out = state.sides[mine].slots[slot];
+        if (!out) continue;
+        const myDet = state.myDetailsMap.get(out.species) || state.myDetailsMap.get(out.nickname);
         if (myDet) {
-            state.sides[mine].active.ability = myDet.ability || state.sides[mine].active.ability;
-            state.sides[mine].active.item = myDet.item || state.sides[mine].active.item;
-            state.sides[mine].active.stats = myDet.stats || null;
+            out.ability = myDet.ability || out.ability;
+            out.item = myDet.item || out.item;
+            out.stats = myDet.stats || null;
         }
     }
 
@@ -541,6 +557,8 @@ export const readBattleField = (lines = []) => {
 
     return {
         ...state,
+        // A double battle shows itself by its second position.
+        doubles: SLOTS.slice(1).some((slot) => SIDES.some((id) => state.sides[id].slots[slot])),
         mine: state.sides[mine],
         theirs: state.sides[theirs],
         iWon: state.ended && state.winner != null && state.winner === state.sides[mine].name,

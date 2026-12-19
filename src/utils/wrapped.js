@@ -14,6 +14,7 @@
  * left out instead of showing a zero, and the story always has its intro,
  * the archetype and the poster.
  */
+import { CHAMPION_IDS } from './challengeChampions';
 
 /** Dec 1 → Jan 15: the season the Home invites to the year's story. */
 export const WRAPPED_OPENS = { month: 11, day: 1 };   // December (0-based month)
@@ -225,7 +226,7 @@ export function wrappedFigures(facts = {}, year) {
         currentStreak: num(stats.currentStreak),
         checkins: num(facts.checkins),
         challengeWins: num(challenge.wins),
-        winsBy: { cynthia: num(challenge.winsBy?.cynthia), blue: num(challenge.winsBy?.blue) },
+        winsBy: Object.fromEntries(CHAMPION_IDS.map((id) => [id, num(challenge.winsBy?.[id])])),
         flawlessWins: num(challenge.flawlessWins),
         sweepDays: num(challenge.sweepDays),
         puzzleWins: num(stats.pokepuzzleWins),

@@ -14,6 +14,7 @@ export const DIALOGUE_KEYS = {
     intro: 'challenge.cynthia.intro',
     firstLoss: 'challenge.cynthia.firstLoss',
     ace: 'challenge.cynthia.ace',
+    mega: 'challenge.cynthia.mega',
     lastOne: 'challenge.cynthia.lastOne',
     playerLow: 'challenge.cynthia.playerLow',
     superEffective: 'challenge.cynthia.superEffective',
@@ -29,6 +30,9 @@ const keysFor = (championId) => (!championId || championId === 'cynthia'
     : Object.fromEntries(Object.keys(DIALOGUE_KEYS).map((name) => [name, `challenge.${championId}.${name}`])));
 
 const speciesOf = (details) => String(details || '').split(',')[0];
+
+/** A Mega's base form: `Charizard-Mega-X` → `Charizard`, so the ace is the ace before and after. */
+const baseOf = (species) => species.replace(/-Mega(-[XY])?$/, '');
 
 /**
  * @param {string[]} prevLines p1's lines already delivered
@@ -63,7 +67,7 @@ export const dialogueEvents = (prevLines, newLines, ctx) => {
                 const species = speciesOf(parts[3]);
                 p2Species.set(parts[2].split(': ')[1], species);
                 if (index === all.findIndex((l) => l.startsWith('|switch|p2a:'))) say('intro', index);
-                if (species === ctx.aceSpecies) say('ace', index, { species });
+                if (baseOf(species) === ctx.aceSpecies) say('ace', index, { species });
             }
         }
         if (tag === 'faint') {
@@ -78,6 +82,8 @@ export const dialogueEvents = (prevLines, newLines, ctx) => {
             }
         }
         if (tag === '-supereffective' && parts[2]?.startsWith('p2')) say('superEffective', index);
+        // `|-mega|p2a: Metagross|Metagross|Metagrossite` — the champion's own Mega.
+        if (tag === '-mega' && parts[2]?.startsWith('p2')) say('mega', index, { species: parts[3] || '', stone: parts[4] || '' });
         if (tag === 'win') say(parts[2] === ctx.championName ? 'win' : 'lose', index);
     });
 

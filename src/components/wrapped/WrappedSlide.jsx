@@ -4,6 +4,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { typeColors, typeIcons } from '../../constants/types';
 import { getPokemonArtworkSpriteUrl, getPokemonFrontSpriteUrl } from '../../utils/pokemonSprites';
 import { pokemonLabel } from '../../utils/wrapped';
+import { CHAMPION_IDS } from '../../utils/challengeChampions';
 
 /**
  * One slide of the year (utils/wrapped.js names it and hands its figures).
@@ -62,7 +63,9 @@ export function WrappedSlide({ slide, wrapped, titleId }) {
             );
 
         case 'champion': {
-            const total = Math.max(1, d.winsBy.cynthia + d.winsBy.blue);
+            // Only the champions beaten this year: a slide never shows a zero.
+            const beaten = CHAMPION_IDS.filter((id) => d.winsBy[id] > 0);
+            const total = Math.max(1, ...beaten.map((id) => d.winsBy[id]));
             return (
                 <section className="wr">
                     <p className="wr__kicker wr-in" style={{ '--d': 0 }}>{s('kicker')}</p>
@@ -71,7 +74,7 @@ export function WrappedSlide({ slide, wrapped, titleId }) {
                         <span className="wr__unit wr-in" style={{ '--d': 260 }}>{s('unit')}</span>
                     </h2>
                     <div className="wr__versus wr-in" style={{ '--d': 400 }}>
-                        {['cynthia', 'blue'].map((id) => (
+                        {beaten.map((id) => (
                             <div key={id} className="wr__versus-row">
                                 <span className="wr__versus-name">{t(`wrapped.champions.${id}`)}</span>
                                 <span className="wr__versus-track">

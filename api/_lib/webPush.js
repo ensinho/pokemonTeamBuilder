@@ -85,9 +85,16 @@ const TEMPLATES = {
         en: { title: 'You were poked', body: ({ name }) => `${name} poked you: today's games are open.` },
         pt: { title: 'Você foi cutucado', body: ({ name }) => `${name} te cutucou: os jogos do dia estão abertos.` },
     },
+    // Three champions since 2026-12-19; Steven's Mega of the day is the news.
     dailyChallenge: {
-        en: { title: 'Cynthia has a new team!', body: () => "Today's Champion team is in — walk up to her and battle." },
-        pt: { title: 'A Cynthia tem um time novo!', body: () => 'O time da Campeã de hoje chegou — vá até ela e batalhe.' },
+        en: {
+            title: 'The champions have new teams!',
+            body: ({ mega }) => (mega ? `Steven brings ${mega} today — walk up to him and battle.` : "Today's Champion teams are in — walk up and battle."),
+        },
+        pt: {
+            title: 'Os campeões têm times novos!',
+            body: ({ mega }) => (mega ? `O Steven traz ${mega} hoje — vá até ele e batalhe.` : 'Os times dos campeões de hoje chegaram — vá até eles e batalhe.'),
+        },
     },
 };
 
@@ -130,6 +137,12 @@ const FALLBACK_NAME = { en: 'your opponent', pt: 'seu oponente' };
  * The JSON body `public/push-sw.js` parses. Pure — this is the part worth
  * testing, and the part that must stay in step with the worker.
  */
+/** A Mega forme as the games say it: `Charizard-Mega-X` → `Mega Charizard X`. */
+export const megaDisplayName = (forme) => {
+    const match = /^(.+?)-Mega(?:-(\w+))?$/.exec(String(forme || ''));
+    return match ? `Mega ${match[1]}${match[2] ? ` ${match[2]}` : ''}` : null;
+};
+
 export const buildPushPayload = ({ kind, lang = 'en', params = {}, url = '/' }) => {
     const language = lang === 'pt' ? 'pt' : 'en';
     const template = TEMPLATES[kind]?.[language] || TEMPLATES[kind]?.en;

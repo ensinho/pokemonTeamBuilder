@@ -3,7 +3,7 @@ import { randomInt } from 'node:crypto';
 import { setCorsHeaders, HttpError } from './_lib/httpBasics.js';
 import { installRuntimeGuards, getLastRuntimeError, withTimeout } from './_lib/runtimeGuards.js';
 import {
-    PVP_FORMAT, asksTeamPreview, emptyPending, historyFromChoices, recordChoice, roundLines,
+    asksTeamPreview, gameTypeOf, isPvpChoice, pvpFormatFor, emptyPending, historyFromChoices, recordChoice, roundLines,
     sidesOf, sidesOwingChoice, simNames,
 } from './_lib/pvpState.js';
 
@@ -171,7 +171,11 @@ const setUpState = async (db, battleId, battle, sides) => {
     const { history, pending } = historyFromChoices(byId, sides, round);
     const state = {
         seed,
-        format: battle.format || 'gen9customgame',
+        // A built doubles team never had a legacy format to fall back on: the
+        // document's `format` is only the label of the singles game.
+        format: gameTypeOf(battle) === 'doubles' && battle.mode !== 'random'
+            ? pvpFormatFor(battle)
+            : battle.format || 'gen9customgame',
         teams,
         history,
         pending,
@@ -468,7 +472,7 @@ const choose = async (db, battleId, uid, choice) => {
  * Accept and start in one request. The challenged trainer's client has just
  * written its team (`teams/{uid}`, which the rules allow on create); the
  * challenger's went in with the challenge. With both in, the battle goes live
- * under `PVP_FORMAT` and the opening is published in the same request — the
+ * under `pvpFormatFor(battle)` and the opening is published in the same request — the
  * challenger's screen gets it through the listener.
  *
  * A challenge sent before teams travelled with it has no challenger team yet:
@@ -512,8 +516,9 @@ const begin = async (db, battleId, uid) => {
             status: 'active',
             ready,
             // Nothing has been replayed yet, so the format is still ours to set —
-            // whatever an older client wrote at creation.
-            format: PVP_FORMAT,
+            // whatever an older client wrote at creation. Singles or doubles is
+            // the challenger's `gameType`; the rules let it be set only then.
+            format: pvpFormatFor(battle),
             seed: isSeed(battle.seed) ? battle.seed : deps.makeSeed(randomInt),
             startedAt: now,
             lastActivityAt: now,
@@ -568,7 +573,9 @@ const handle = async (req, res) => {
     const choice = body.choice == null ? null : String(body.choice).trim();
 
     if (!battleId) throw new HttpError(400, 'battleId is required.');
-    if (choice && choice.length > 60) throw new HttpError(400, 'That choice is not valid.');
+    // The grammar is the gate to the sim's input stream — never loosen it to a
+    // length check (wounds.md, 2026-12-19: a newline in here was a command).
+    if (choice && (choice.length > 60 || !isPvpChoice(choice))) throw new HttpError(400, 'That choice is not valid.');
 
     const db = deps.getAdminFirestore();
     if (action === 'begin') return res.status(200).json(await begin(db, battleId, uid));

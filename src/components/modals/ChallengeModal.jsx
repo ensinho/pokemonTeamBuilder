@@ -5,7 +5,9 @@ import { useToastStore } from '../../store/useToastStore';
 import { useModalA11y } from '../../hooks/useModalA11y';
 import { useFirestoreTeams } from '../../hooks/useFirestoreTeams';
 import { readLastBattleTeam } from '../../store/useBattlesStore';
+import { useAuthStore } from '../../store/useAuthStore';
 import { teamCheck } from '../../utils/challengeTeams';
+import { canChallengeInDoubles, defaultGameType } from '../../utils/battle';
 import { getTeamPokemonDisplaySprite } from '../../utils/pokemonSprites';
 import { AvatarSprite } from '../AvatarSprite';
 import { FramedAvatar } from '../rewards/FramedAvatar';
@@ -13,10 +15,11 @@ import { PokeballIcon, SwordsIcon, DiceIcon, CloseIcon, ClipIcon } from '../icon
 import '../../styles/challenge-modal.css';
 
 /**
- * Challenge a friend — one sheet, one decision per row: who, which mode, and
- * (for your own team) which team, with the one used last already chosen. The
- * team goes with the challenge, so the friend's accept starts the battle on
- * the spot: no "pick your team", no "start", no waiting on each other.
+ * Challenge a friend — one sheet, one decision per row: who, singles or
+ * doubles (for the trainers doubles is open to), which mode, and (for your own
+ * team) which team, with the one used last already chosen. The team goes with
+ * the challenge, so the friend's accept starts the battle on the spot: no
+ * "pick your team", no "start", no waiting on each other.
  */
 export function ChallengeModal({
     isOpen,
@@ -25,16 +28,23 @@ export function ChallengeModal({
     friends = [],
     onStartChallenge,
     userId,
+    // A rematch keeps the format of the battle it answers.
+    initialGameType = null,
 }) {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const showToast = useToastStore((state) => state.showToast);
     const dialogRef = useModalA11y(isOpen ? onClose : null);
     const { savedTeams } = useFirestoreTeams();
+    const isAdmin = useAuthStore((s) => s.isAdmin);
+    const specialBadge = useAuthStore((s) => s.specialBadge);
+    const trainerProfile = useAuthStore((s) => s.trainerProfile);
+    const doublesOpen = canChallengeInDoubles({ isAdmin, specialBadge });
 
     const [selectedFriendId, setSelectedFriendId] = useState('');
     const [selectedMode, setSelectedMode] = useState('normal'); // 'normal' | 'random'
     const [selectedTeamId, setSelectedTeamId] = useState(null);
+    const [gameType, setGameType] = useState('singles');
     const [isSending, setIsSending] = useState(false);
     const [problem, setProblem] = useState(null);
 
@@ -49,6 +59,16 @@ export function ChallengeModal({
         else if (friends.length > 0) setSelectedFriendId(friends[0].userId);
         else setSelectedFriendId('');
     }, [friend, friends, isOpen]);
+
+    // The trainer who plays doubles starts on doubles; a rematch on the last
+    // battle's format. Read on open only: a choice made here is not undone.
+    useEffect(() => {
+        if (!isOpen) return;
+        setGameType(doublesOpen && initialGameType === 'doubles'
+            ? 'doubles'
+            : initialGameType === 'singles' ? 'singles' : defaultGameType(trainerProfile, doublesOpen));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on open only
+    }, [isOpen]);
 
     // The team used last, else the first that can battle. Without one, the
     // random mode is the way to battle right now.
@@ -100,6 +120,7 @@ export function ChallengeModal({
         try {
             await onStartChallenge(activeFriend, {
                 mode: selectedMode === 'random' ? 'random' : 'standard',
+                gameType: doublesOpen && gameType === 'doubles' ? 'doubles' : 'singles',
                 team: needsTeam && selectedTeam
                     ? { id: selectedTeam.team.id, name: selectedTeam.team.name, members: selectedTeam.members }
                     : null,
@@ -165,6 +186,26 @@ export function ChallengeModal({
                                     ))}
                                 </select>
                             )}
+                        </div>
+                    )}
+
+                    {doublesOpen && (
+                        <div className="field">
+                            <span className="field-label">{t('battle.gameTypeTitle')}</span>
+                            <div className="segmented segmented--block" role="group" aria-label={t('battle.gameTypeTitle')}>
+                                <button type="button" className="segmented__item" aria-pressed={gameType === 'singles'} onClick={() => setGameType('singles')}>
+                                    <span className="challenge-modal-pips" aria-hidden="true"><i /></span>
+                                    {t('battle.singles')}
+                                </button>
+                                <button type="button" className="segmented__item" aria-pressed={gameType === 'doubles'} onClick={() => setGameType('doubles')}>
+                                    <span className="challenge-modal-pips" aria-hidden="true"><i /><i /></span>
+                                    {t('battle.doubles')}
+                                    <span className="challenge-modal-new">{t('battle.doublesNew')}</span>
+                                </button>
+                            </div>
+                            <p className="text-xs text-muted">
+                                {gameType === 'doubles' ? t('battle.doublesDesc') : t('battle.singlesDesc')}
+                            </p>
                         </div>
                     )}
 

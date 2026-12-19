@@ -109,12 +109,14 @@ const readCondition = (condition) => {
 };
 
 /**
- * The player's six from a sim request, with the active one's PP from
- * `request.active` (the side list carries move ids only).
+ * The player's six from a sim request, with each active one's PP from
+ * `request.active` (the side list carries move ids only). The side list
+ * starts with the ones out, in field order — one, or two in a double battle.
  */
 export const sheetFromRequest = (request, { dex, items } = {}) => {
-    const activePp = new Map((request?.active?.[0]?.moves || []).map((move) => [toId(move.id || move.move), move]));
-    return (request?.side?.pokemon || []).map((mon) => {
+    const ppOf = (index) => new Map((request?.active?.[index]?.moves || []).map((move) => [toId(move.id || move.move), move]));
+    return (request?.side?.pokemon || []).map((mon, index) => {
+        const activePp = mon.active ? ppOf(index) : null;
         const [species, ...rest] = String(mon.details || '').split(',').map((part) => part.trim());
         const level = Number((rest.find((part) => /^L\d+$/.test(part)) || 'L100').slice(1));
         const gender = rest.includes('M') ? 'M' : rest.includes('F') ? 'F' : null;
@@ -127,7 +129,7 @@ export const sheetFromRequest = (request, { dex, items } = {}) => {
             gender,
             ability: abilityOf(dex, species, mon.ability || mon.baseAbility),
             moves: (mon.moves || []).map((id) => {
-                const live = mon.active ? activePp.get(toId(id)) : null;
+                const live = activePp ? activePp.get(toId(id)) : null;
                 return moveOf(dex, id, live?.pp, live?.maxpp);
             }),
             stats,

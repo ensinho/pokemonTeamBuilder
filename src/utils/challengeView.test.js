@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
-import { boardAfterSwitch, challengePhase, championRoster, myRoster, railTeams, rankingStart, sideHp, timeUntil } from './challengeView';
+import {
+    boardAfterSwitch, challengePhase, championRoster, myRoster, railTeams, rankingCard, rankingStart, ranksOf, sideHp, timeUntil,
+} from './challengeView';
 
 const request = (pokemon) => `|request|${JSON.stringify({ active: [{ moves: [] }], side: { name: 'Enzo', id: 'p1', pokemon } })}`;
 
@@ -108,6 +110,20 @@ describe('railTeams', () => {
         expect(foe.map((m) => [m.species, m.revealed, m.hpPct])).toEqual([['Spiritomb', true, 40], [null, false, 100]]);
         expect(railTeams(lines, [], lines).mine[0]).toEqual({ species: 'Jolteon', hpPct: 0, fainted: true });
     });
+
+    it("follows Steven's Mega of the day through its Mega Evolution", () => {
+        const lineup = [{ species: 'Skarmory' }, { species: 'Aerodactyl', mega: 'Aerodactyl-Mega' }];
+        const lines = [
+            '|switch|p2a: Aerodactyl|Aerodactyl, L50, M|100/100',
+            '|detailschange|p2a: Aerodactyl|Aerodactyl-Mega, L50, M',
+            '|-damage|p2a: Aerodactyl|35/100',
+        ];
+        const before = railTeams([], lineup, []).foe[1];
+        // Announced before the battle, so never a "???", but not out yet: no HP of its own.
+        expect(before).toMatchObject({ species: 'Aerodactyl', mega: 'Aerodactyl-Mega', revealed: false, hpPct: 100 });
+        // After the Mega Evolution its HP lives under the Mega's name.
+        expect(railTeams([], lineup, lines).foe[1]).toMatchObject({ revealed: true, hpPct: 35, fainted: false });
+    });
 });
 
 describe('rankingStart', () => {
@@ -115,22 +131,75 @@ describe('rankingStart', () => {
     const ranks = (daily, free) => ({ boards: { daily: Array(daily).fill({ name: 'x' }), free: Array(free).fill({ name: 'x' }) } });
 
     it("opens on the room's champion and board when anyone is there", () => {
-        expect(rankingStart({ cynthia: ranks(2, 0), blue: ranks(5, 5) }, IDS, 'cynthia', 'daily')).toEqual({ championId: 'cynthia', board: 'daily' });
+        expect(rankingStart({ cynthia: ranks(2, 0), blue: ranks(5, 5) }, IDS, 'cynthia', 'daily')).toEqual({ championId: 'cynthia', board: 'daily', gameType: 'singles' });
     });
 
     it("tries the room champion's other board before another champion", () => {
-        expect(rankingStart({ cynthia: ranks(0, 1), blue: ranks(5, 0) }, IDS, 'cynthia', 'daily')).toEqual({ championId: 'cynthia', board: 'free' });
+        expect(rankingStart({ cynthia: ranks(0, 1), blue: ranks(5, 0) }, IDS, 'cynthia', 'daily')).toEqual({ championId: 'cynthia', board: 'free', gameType: 'singles' });
     });
 
     it('falls back to the other champion when the room one is empty', () => {
-        expect(rankingStart({ cynthia: ranks(0, 0), blue: ranks(3, 0) }, IDS, 'cynthia', 'daily')).toEqual({ championId: 'blue', board: 'daily' });
-        expect(rankingStart({ cynthia: ranks(4, 0), blue: ranks(0, 0) }, IDS, 'blue', 'daily')).toEqual({ championId: 'cynthia', board: 'daily' });
-        expect(rankingStart({ cynthia: ranks(0, 0), blue: ranks(0, 2) }, IDS, 'cynthia', 'daily')).toEqual({ championId: 'blue', board: 'free' });
+        expect(rankingStart({ cynthia: ranks(0, 0), blue: ranks(3, 0) }, IDS, 'cynthia', 'daily')).toEqual({ championId: 'blue', board: 'daily', gameType: 'singles' });
+        expect(rankingStart({ cynthia: ranks(4, 0), blue: ranks(0, 0) }, IDS, 'blue', 'daily')).toEqual({ championId: 'cynthia', board: 'daily', gameType: 'singles' });
+        expect(rankingStart({ cynthia: ranks(0, 0), blue: ranks(0, 2) }, IDS, 'cynthia', 'daily')).toEqual({ championId: 'blue', board: 'free', gameType: 'singles' });
     });
 
     it('keeps the room and board when nobody played, or nothing has answered', () => {
-        expect(rankingStart({ cynthia: ranks(0, 0), blue: null }, IDS, 'blue', 'free')).toEqual({ championId: 'blue', board: 'free' });
-        expect(rankingStart(null, IDS, 'cynthia')).toEqual({ championId: 'cynthia', board: 'daily' });
+        expect(rankingStart({ cynthia: ranks(0, 0), blue: null }, IDS, 'blue', 'free')).toEqual({ championId: 'blue', board: 'free', gameType: 'singles' });
+        expect(rankingStart(null, IDS, 'cynthia')).toEqual({ championId: 'cynthia', board: 'daily', gameType: 'singles' });
+    });
+});
+
+describe('rankingStart in doubles (F4)', () => {
+    const IDS = ['cynthia', 'blue'];
+    const board = (n) => Array(n).fill({ name: 'x' });
+    it("opens on the game type on screen, then the room champion's other game type, before another champion", () => {
+        const all = { cynthia: { boards: { daily: [], free: [] }, doubles: { boards: { daily: board(2), free: [] } } }, blue: { boards: { daily: board(5), free: [] } } };
+        expect(rankingStart(all, IDS, 'cynthia', 'daily', 'doubles')).toEqual({ championId: 'cynthia', board: 'daily', gameType: 'doubles' });
+        expect(rankingStart(all, IDS, 'cynthia', 'daily', 'singles')).toEqual({ championId: 'cynthia', board: 'daily', gameType: 'doubles' });
+        expect(rankingStart({}, IDS, 'blue', 'free', 'doubles')).toEqual({ championId: 'blue', board: 'free', gameType: 'doubles' });
+    });
+
+    it('reads a champion\'s doubles beside their singles', () => {
+        const all = { steven: { boards: { daily: board(1) }, doubles: { boards: { daily: board(3) } } } };
+        expect(ranksOf(all, 'steven').boards.daily).toHaveLength(1);
+        expect(ranksOf(all, 'steven', 'doubles').boards.daily).toHaveLength(3);
+        expect(ranksOf(all, 'blue', 'doubles')).toBe(null);
+        expect(ranksOf(null, 'blue')).toBe(null);
+    });
+});
+
+describe('rankingCard', () => {
+    it('is one row per game type, one cell per board and the week, each with what you did there', () => {
+        const all = {
+            cynthia: {
+                boards: { daily: [{ name: 'a' }], free: [] }, mine: { daily: 4, free: null }, played: { daily: 12, free: 3 },
+                week: { list: [{ name: 'a' }], mine: 7 },
+                doubles: { boards: { daily: [], free: [] }, mine: { daily: null, free: null }, played: { daily: 2, free: 0 }, week: null },
+            },
+        };
+        const officials = {
+            singles: { daily: { status: 'won' }, free: { status: 'expired' } },
+            doubles: { daily: { status: 'active' }, free: null },
+        };
+        const [singles, doubles] = rankingCard(all, 'cynthia', officials);
+        expect(singles.gameType).toBe('singles');
+        expect(singles.cells.map((c) => [c.board, c.status, c.place, c.played, c.hasRows])).toEqual([
+            ['daily', 'won', 4, 12, true],
+            ['free', 'lost', null, 3, false],
+            ['week', 'won', 7, null, true],
+        ]);
+        expect(doubles.cells.map((c) => [c.board, c.status, c.place, c.played])).toEqual([
+            ['daily', 'active', null, 2],
+            ['free', 'open', null, 0],
+            ['week', 'open', null, null],
+        ]);
+    });
+
+    it('says nothing of your officials for a champion other than the room\'s', () => {
+        const [singles] = rankingCard({ blue: { boards: {}, mine: {}, played: {} } }, 'blue', null);
+        expect(singles.cells.every((c) => c.status === 'open')).toBe(true);
+        expect(rankingCard(null, 'blue')).toHaveLength(2);
     });
 });
 
@@ -140,5 +209,12 @@ describe('boardAfterSwitch', () => {
         expect(boardAfterSwitch(all, 'blue', 'free')).toBe('free');
         expect(boardAfterSwitch(all, 'blue', 'daily')).toBe('free');
         expect(boardAfterSwitch(all, 'cynthia', 'daily')).toBe('daily');
+    });
+
+    it('keeps the week when the other champion has one, and reads the game type on screen', () => {
+        const both = { blue: { boards: { daily: [{ name: 'x' }] }, week: { list: [] }, doubles: { boards: { free: [{ name: 'y' }] } } } };
+        expect(boardAfterSwitch(both, 'blue', 'week')).toBe('week');
+        expect(boardAfterSwitch(both, 'blue', 'week', 'doubles')).toBe('daily');
+        expect(boardAfterSwitch(both, 'blue', 'daily', 'doubles')).toBe('free');
     });
 });

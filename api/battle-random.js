@@ -59,6 +59,8 @@ const loadDeps = () => {
                 generateRandomTeams: randomTeams.generateRandomTeams,
                 RandomTeamError: randomTeams.RandomTeamError,
                 RANDOM_BATTLE_FORMAT: randomTeams.RANDOM_BATTLE_FORMAT,
+                RANDOM_DOUBLES_FORMAT: randomTeams.RANDOM_DOUBLES_FORMAT,
+                randomFormatFor: randomTeams.randomFormatFor,
             };
             return deps;
         })().catch((err) => {
@@ -127,7 +129,9 @@ const handle = async (req, res) => {
             ? battle.seed
             : deps.makeSeed(randomInt);
 
-        const teams = deps.generateRandomTeams({ format: deps.RANDOM_BATTLE_FORMAT, seed });
+        // Singles or doubles is the challenger's `gameType`, fixed at creation.
+        const format = deps.randomFormatFor(battle.gameType);
+        const teams = deps.generateRandomTeams({ format, seed });
         const now = new Date().toISOString();
 
         // Stored exactly like a hand-built team, in the same owner-read-only
@@ -144,7 +148,7 @@ const handle = async (req, res) => {
 
         tx.update(ref, {
             seed,
-            format: deps.RANDOM_BATTLE_FORMAT,
+            format,
             // Nobody has a team to submit, so both sides are ready by definition
             // and the battle goes straight to active. That also closes the window
             // in which firestore.rules would let a player rewrite their own team

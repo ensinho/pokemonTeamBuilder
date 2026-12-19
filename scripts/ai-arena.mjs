@@ -7,6 +7,11 @@
  *   npm run ai:arena -- --cynthia all --vs random --games 100
  *   npm run ai:bench                       # ms per decision, p50/p95, per profile
  *   npm run ai:arena -- --champion blue --cynthia all --vs random,greedy --games 80
+ *   npm run ai:arena -- --doubles --champion steven --vs greedy --games 60
+ *
+ * `--doubles` (2026-12-19, F4) plays the champion's double battle: her own six
+ * in the doubles format against that day's doubles Time do dia, the robot
+ * choosing for both positions (`doublesRobotChoice`), the doubles AI for her.
  *
  * The matchup is the real one: on each game a day is picked whose weekday plays
  * the profile under test, Cynthia brings that day's lineup with that profile's
@@ -18,11 +23,11 @@ import { PRNG } from '@pkmn/sim';
 
 import { decide } from '../api/_lib/ai/index.js';
 import { PROFILES } from '../api/_lib/ai/profiles.js';
-import { robotChoice } from '../api/_lib/ai/testing/robots.js';
+import { doublesRobotChoice, robotChoice } from '../api/_lib/ai/testing/robots.js';
 import { dailyTeamFor } from '../api/_lib/challenge/dailyTeam.js';
 import { shiftDayKey } from '../api/_lib/challenge/day.js';
 import { apply, createMatch, outcome, owes, requestOf, snapshot } from '../api/_lib/challenge/engine.js';
-import { CHAMPIONS } from '../api/_lib/challenge/constants.js';
+import { CHAMPIONS, DOUBLES_FORMAT, FORMAT } from '../api/_lib/challenge/constants.js';
 import { aceFor, championTeamTextFor, difficultyFor } from '../api/_lib/challenge/rotation.js';
 
 const args = process.argv.slice(2);
@@ -31,6 +36,9 @@ const flag = (name, fallback) => {
     return i === -1 ? fallback : args[i + 1];
 };
 const bench = args.includes('--bench');
+const doubles = args.includes('--doubles');
+const gameType = doubles ? 'doubles' : 'singles';
+const chooseFor = doubles ? doublesRobotChoice : robotChoice;
 // Which champion plays (`--cynthia` still names the profiles, for every champion).
 const championId = flag('champion', 'cynthia');
 if (!CHAMPIONS[championId]) {
@@ -83,8 +91,9 @@ const play = (profile, robot, day, n) => {
     const prng = new PRNG([n + 3, 5, 8, 13]);
     const match = createMatch({
         seed,
-        teams: { p1: dailyTeamFor(day, championId).showdownText, p2: championTeamTextFor(day, championId) },
+        teams: { p1: dailyTeamFor(day, championId, gameType).showdownText, p2: championTeamTextFor(day, championId) },
         names: { p1: 'Robot', p2: CHAMPIONS[championId].name },
+        format: doubles ? DOUBLES_FORMAT : FORMAT,
     });
     const aceSpecies = aceFor(day, championId);
     const ms = [];
@@ -101,7 +110,11 @@ const play = (profile, robot, day, n) => {
             fallbacks += trace?.estimateFallbacks || 0;
             ai = choice;
         }
-        if (owes(match.battle, 'p1')) apply(match, 'p1', robotChoice(robot, match.battle, 'p1', requestOf(match.battle, 'p1'), prng));
+        if (owes(match.battle, 'p1')) {
+            const mine = chooseFor(robot, match.battle, 'p1', requestOf(match.battle, 'p1'), prng);
+            // A doubles robot's pair the sim refuses (a locked move, a Commander) is the robot's slip, not hers.
+            if (!apply(match, 'p1', mine).ok) apply(match, 'p1', 'default');
+        }
         if (ai && !apply(match, 'p2', ai).ok) {
             illegal += 1;
             apply(match, 'p2', 'default');
@@ -138,7 +151,7 @@ for (const profile of profiles) {
     }
 }
 
-console.log(`\n| ${CHAMPIONS[championId].name} | vs | games | wins | 95% CI | turns | ms p50 | ms p95 | illegal | unfinished | estimate fallbacks |`);
+console.log(`\n| ${CHAMPIONS[championId].name}${doubles ? ' (doubles)' : ''} | vs | games | wins | 95% CI | turns | ms p50 | ms p95 | illegal | unfinished | estimate fallbacks |`);
 console.log('|---|---|---|---|---|---|---|---|---|---|---|');
 for (const r of rows) {
     console.log(`| ${r.profile} | ${r.robot} | ${r.games} | ${pct(r.rate)} | ${pct(r.lo)}–${pct(r.hi)} | ${r.turns.toFixed(1)} | ${r.p50.toFixed(1)} | ${r.p95.toFixed(1)} | ${r.illegal} | ${r.unfinished} | ${r.fallbacks} |`);

@@ -24,6 +24,8 @@ export function useChampionChallenge() {
         official: s.official,
         officials: s.officials,
         championId: s.championId,
+        gameType: s.gameType,
+        officialsByGameType: s.officialsByGameType,
         champions: s.champions,
         stats: s.stats,
         ranks: s.ranks,
@@ -39,6 +41,7 @@ export function useChampionChallenge() {
     const actions = useChampionChallengeStore(useShallow((s) => ({
         load: s.load,
         selectChampion: s.selectChampion,
+        selectGameType: s.selectGameType,
         start: s.start,
         choose: s.choose,
         forfeit: s.forfeit,

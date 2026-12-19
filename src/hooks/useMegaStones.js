@@ -7,10 +7,13 @@ import { useStaticData } from './useStaticData';
 
 const NO_STONES = {};
 
-export function useMegaStones() {
-    const { data } = useStaticData('mega-stones.json');
+export function useMegaStones({ enabled = true } = {}) {
+    const { data } = useStaticData('mega-stones.json', { enabled });
     return data?.byStone || NO_STONES;
 }
+
+/** A stone's name as the map's key: "Charizardite X" → "charizardite-x". */
+export const stoneSlug = (name = '') => String(name).toLowerCase().replace(/[.'’:]/g, '').replace(/\s+/g, '-').trim();
 
 /**
  * The Mega form a team member is currently in, or null. A member megas only when

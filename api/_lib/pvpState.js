@@ -50,6 +50,39 @@
  */
 export const PVP_FORMAT = 'gen9anythinggoes@@@!Team Preview,Sleep Clause Mod,Quick Thaw Mod';
 
+/**
+ * The doubles ruleset (2026-12-19, F3). There is no Anything Goes for doubles
+ * in the sim, so it is Doubles Ubers — measured: the opponent's HP is a
+ * percentage, no Team Preview once it is struck, and a Mega Stone works
+ * without a validator. No Multi Mega Mod: **one Mega per battle**, as in the
+ * games (Enzo, 2026-12-19); the sim refuses a second with "You can only
+ * mega-evolve once per battle". Ubers' validator clauses (Species, OHKO,
+ * Evasion…) never run — no validator does here — so the teams play as built.
+ */
+export const PVP_DOUBLES_FORMAT = 'gen9doublesubers@@@!Team Preview,Sleep Clause Mod,Quick Thaw Mod';
+
+/** `battle.gameType`: absent or anything else is the ordinary single battle. */
+export const gameTypeOf = (battle) => (battle?.gameType === 'doubles' ? 'doubles' : 'singles');
+
+/** The ruleset `begin` gives a battle, from the format its challenger chose. */
+export const pvpFormatFor = (battle) => (gameTypeOf(battle) === 'doubles' ? PVP_DOUBLES_FORMAT : PVP_FORMAT);
+
+/**
+ * What a player may send as a choice: one action, or two for a doubles turn
+ * (`move 1 2, switch 4`). A move's target comes before its gimmick
+ * (`move 1 -1 mega`), which is how the sim reads it.
+ *
+ * **This is a security boundary, not tidiness** (wounds.md, 2026-12-19). The
+ * choice is written to the sim's input stream as `>p1 <choice>`, and that
+ * stream splits on newlines: a choice carrying `\n>forcewin p1` won the
+ * battle, and `\n>eval …` ran code inside the function and printed the result
+ * into the sender's own log. Nothing but this grammar reaches the stream.
+ */
+const ACTION = 'move [1-4](?: -?[12])?(?: mega| terastallize| zmove)?|switch [1-6]|pass|default|team [1-6]{1,6}';
+export const PVP_CHOICE_PATTERN = new RegExp(`^(?:${ACTION})(?:, ?(?:${ACTION}))?$`);
+
+export const isPvpChoice = (choice) => typeof choice === 'string' && PVP_CHOICE_PATTERN.test(choice);
+
 /** A claim on a round older than this belongs to a request that died. */
 export const CLAIM_STALE_MS = 20_000;
 

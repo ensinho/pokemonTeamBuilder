@@ -31,6 +31,7 @@ import { useCompetitiveUsage } from '../../hooks/useCompetitiveUsage';
 import { useReferenceStore } from '../../store/useReferenceStore';
 import { getPokemonDisplaySprite, getTeamPokemonDisplaySprite, getPokemonArtworkSpriteUrl, getPokemonFrontSpriteUrl, matchesPokemonSearch } from '../../utils/pokemonSprites';
 import { useMegaStones, megaFormFor, megaDisplayName } from '../../hooks/useMegaStones';
+import { CounterBanner } from '../builder/CounterBanner';
 import { useTranslation } from '../../hooks/useTranslation';
 import { usePickerGridWindow } from '../../hooks/usePickerGridWindow';
 import { ClearIcon, ShowdownIcon, StarIcon } from '../icons';
@@ -601,6 +602,7 @@ export const MobileTeamBuilderView = ({
 
     return (
         <div className="team-builder-mobile space-y-2.5">
+            <CounterBanner />
             <div ref={stickyRef} className={`team-builder-mobile__sticky ${isComposerCondensed ? 'is-condensed' : ''}`}>
                 <section className={`team-builder-panel team-builder-mobile__composer p-3 ${isComposerCondensed ? 'is-condensed' : ''}`}>
                     {/* Row 1: team name (+ count + active state) and, condensed, a compact Save */}

@@ -43,6 +43,15 @@ const loadDeps = () => {
                 getAppId: serverAuth.getAppId,
                 isPushConfigured: webPush.isPushConfigured,
                 buildPushPayload: webPush.buildPushPayload,
+                // Steven's Mega of the day, named in the challenge push. Loaded
+                // only by the cron (the sim is heavy), and never fatal to it.
+                megaOfDay: async () => {
+                    const [{ dayMegaFor }, { dayKeyAt }] = await Promise.all([
+                        import('./_lib/challenge/rotation.js'),
+                        import('./_lib/challenge/day.js'),
+                    ]);
+                    return webPush.megaDisplayName(dayMegaFor(dayKeyAt(Date.now()), 'steven')?.mega);
+                },
                 sendToSubscriptionDocs: webPush.sendToSubscriptionDocs,
             };
         })().catch((err) => {
@@ -139,7 +148,10 @@ export default async function handler(req, res) {
         // subscription removed as gone (404/410) by the first is not retried.
         const byTopic = {};
         let candidates = 0;
-        for (const { topic, kind, url } of DAILY_TOPICS) {
+        const mega = await deps.megaOfDay().catch(() => null);
+        for (const { topic, kind, url: baseUrl } of DAILY_TOPICS) {
+            const params = topic === 'dailyChallenge' && mega ? { mega } : {};
+            const url = params.mega ? `${baseUrl}?champion=steven` : baseUrl;
             const targets = selectDailyTargets(snap.docs, { appId, topic });
             candidates += targets.length;
             const byLang = new Map();
@@ -149,7 +161,7 @@ export default async function handler(req, res) {
                 byLang.get(lang).push(docSnap);
             }
             const results = await Promise.all([...byLang.entries()].map(([lang, docs]) => (
-                deps.sendToSubscriptionDocs({ docs, payload: deps.buildPushPayload({ kind, lang, url }), topic })
+                deps.sendToSubscriptionDocs({ docs, payload: deps.buildPushPayload({ kind, lang, params, url }), topic })
             )));
             byTopic[topic] = results.reduce((acc, result) => ({
                 sent: acc.sent + result.sent,

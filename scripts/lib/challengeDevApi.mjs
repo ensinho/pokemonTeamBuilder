@@ -22,6 +22,10 @@ import { pathToFileURL } from 'node:url';
  *
  * Point `VITE_CHALLENGE_ENDPOINT` at a deployed preview to test against the
  * real function and Firestore instead.
+ *
+ * `CHALLENGE_DEV_DAY=2026-12-16 npm run dev` plays that day instead of today —
+ * its champion, its team, its difficulty (the KO hints only show Monday to
+ * Thursday). The clock keeps running from noon in Brasília that day.
  */
 export function challengeDevApi() {
     let servicePromise = null;
@@ -35,7 +39,10 @@ export function challengeDevApi() {
                 from('api/_lib/testing/fakeFirestore.js'),
             ]).then(([{ createChallengeService }, { createFakeFirestore }]) => {
                 logger.info('[challenge] in-memory dev backend ready — runs reset when the dev server restarts');
-                return createChallengeService({ db: createFakeFirestore().db, appId: 'dev', randomInt });
+                const day = process.env.CHALLENGE_DEV_DAY;
+                const offset = day ? Date.parse(`${day}T12:00:00-03:00`) - Date.now() : 0;
+                if (day) logger.info(`[challenge] playing ${day} (CHALLENGE_DEV_DAY)`);
+                return createChallengeService({ db: createFakeFirestore().db, appId: 'dev', randomInt, now: () => Date.now() + offset });
             }).catch((err) => {
                 servicePromise = null;
                 throw err;
