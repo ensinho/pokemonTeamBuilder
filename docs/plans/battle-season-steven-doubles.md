@@ -231,7 +231,7 @@ O resto:
   - A placa do Steven mostra a silhueta da Mega do dia com a pedra.
   - O dossiê do Pokétch mostra **MEGA**.
 - **Arte**, com os arquivos enviados pelo Enzo em `assets-src/challenge/steven/`
-  (créditos no `README.md` de lá):
+  (o `.gitignore` não aceita `.md` fora de `docs/`, então os créditos ficam aqui e, na F1, em `daily_challenge.md`). São os arquivos `steven-overworld.png`, `steven-overworld-kimmylube.png`, `steven-battle.png` e `steven-pixel-portrait.png`:
 
   | Arquivo | Tamanho | Vira |
   |---|---|---|
