@@ -3196,6 +3196,13 @@ export default {
         createBattle: 'Create battle',
         challengeTrainer: 'Challenge trainer',
         selectFriendPrompt: 'Select a friend to challenge:',
+        gameTypeTitle: 'Format',
+        singles: 'Singles',
+        doubles: 'Doubles',
+        singlesDesc: 'One on one, as always.',
+        doublesDesc: 'Two out on each side: every move picks its target. One Mega per battle.',
+        doublesMark: '2×2',
+        doublesNew: 'New',
         chooseFormatTitle: 'Battle mode',
         normalMode: 'Normal battle',
         normalModeDesc: 'Bring your own saved team',
@@ -3324,6 +3331,21 @@ export default {
             forfeitMessage: 'It counts as today\'s loss and ends your streak.',
             forfeitPracticeMessage: 'It\'s only practice — nothing changes on your record.',
             forfeitConfirm: 'Forfeit',
+        },
+        // Double battles (2026-12-19, F3): one position at a time, a target per move.
+        doubles: {
+            aimTitle: 'Choose a target for {{move}}',
+            aimPrompt: 'at whom?',
+            aimText: 'Where should {{species}} aim {{move}}?',
+            partner: 'Your partner',
+            self: 'Itself',
+            undo: 'Back to the first Pokémon',
+            spread: {
+                both: 'Both foes',
+                bothLong: 'Hits both opponents',
+                partner: '⚠ Partner',
+                partnerLong: 'Hits everyone beside it — your partner too',
+            },
         },
         // Battle seals (api/_lib/challenge/seals.js, 2026-12-19): what a win was like.
         seals: {
@@ -3519,6 +3541,7 @@ export default {
             lost: 'You lost to {{name}}…',
             thinking: '{{name}} is thinking…',
             prompt: 'What will {{species}} do?',
+            sendIn: "Who takes {{species}}'s place?",
         },
         arena: {
             greet1: 'So you made it here. I am {{name}}, the Champion.',

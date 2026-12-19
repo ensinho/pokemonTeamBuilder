@@ -1,10 +1,13 @@
 # Plano — Steven e a Mega do dia, a batalha mais fluida e a Batalha Dupla
 
-> **Status (2026-12-19): F0, F1 e F2 estão feitas.** O Steven e a Mega do dia
-> estão no ar no branch, calibrados e testados. A passada de UX da batalha
-> (B0–B6) também. As referências vivas são as seções "Steven and the Mega of the
-> day" e "The battle UX pass" de
-> [`daily_challenge.md`](../modules/daily_challenge.md). F3–F5 (Batalha Dupla)
+> **Status (2026-12-19): F0, F1, F2 e F3 estão feitas.** O Steven e a Mega do
+> dia estão no ar no branch, calibrados e testados. A passada de UX da batalha
+> (B0–B6) também. A Batalha Dupla entre amigos (F3) está pronta e liberada
+> primeiro para o admin e os `devFriend` (`DOUBLES_FOR_EVERYONE` em
+> `utils/battle.js`). As referências vivas são as seções "Steven and the Mega of
+> the day" e "The battle UX pass" de
+> [`daily_challenge.md`](../modules/daily_challenge.md) e "Double battles" de
+> [`friend_battles.md`](../modules/friend_battles.md). F4–F5 (campeões em dupla)
 > continuam como plano. Onde a implementação divergiu deste texto, a nota
 > "**Feito:**" da seção diz como ficou.
 > Os sprites do Steven estão no repositório, em `assets-src/challenge/steven/`.
@@ -433,6 +436,17 @@ Regras:
 - **Substituição forçada por slot:** *"Entra no lugar de Skarmory (①)"*.
 - **Teclado:** 1–4 escolhe o golpe, ←→ o alvo, A confirma, B volta.
 
+> **Feito (F3):** a jornada ficou como está acima, com quatro diferenças.
+> - **Uma Mega por batalha** no PvP, não por turno: sem Multi Mega Mod (decisão
+>   do Enzo). O ② não arma a Mega que o ① já armou.
+> - **O alvo** se escolhe no campo (os alvos brilham e são tocáveis) **e** num
+>   quadro 2×2 que lê como o campo. No celular ele ocupa a tela de baixo; no
+>   desktop, o lugar dos golpes no HUD, para o campo continuar à vista.
+> - **Os golpes em área** dizem no próprio golpe onde caem: "Os dois" ou
+>   "⚠ Parceiro". Não pedem alvo.
+> - **A troca forçada** pergunta "Quem entra no lugar de X?" (vale para a
+>   simples também).
+
 ### C1. Motor (servidor)
 
 - **Formato (medido):**
@@ -441,6 +455,12 @@ Regras:
   - O HP do outro lado chega em porcentagem. A Mega Metagross mega-evolui em
     dupla (medido).
   - As regras de batalha do Standard Doubles são auditadas na F3.
+
+> **Feito (F3):** `PVP_DOUBLES_FORMAT` em `api/_lib/pvpState.js`, aleatória em
+> `gen9randomdoublesbattle`. A gramática virou `PVP_CHOICE_PATTERN` e é
+> conferida **antes** do simulador: a auditoria achou que uma escolha com quebra
+> de linha chegava ao BattleStream como um segundo comando (`>forcewin`,
+> `>eval`) — corrigido e registrado em `wounds.md` (2026-12-19).
 - **Gramática:** `CHOICE_PATTERN_DOUBLES` = `^A(, A)?$`, onde
   `A = move [1-4]( -?[12])?( mega| terastallize| zmove)?|switch [1-6]|pass|default`.
   O alvo vem **antes** do truque (`move 1 2 mega`), que é como o simulador lê.

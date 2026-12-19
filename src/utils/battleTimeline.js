@@ -15,12 +15,15 @@
  * Pure and DOM-free: tested without a browser.
  */
 
-const SUBJECT = /^(p[12])[a-z]?:\s*(.*)$/;
+const SUBJECT = /^(p[12])([a-z]?):\s*(.*)$/;
 
+/** `p2b: Garchomp` → `{ side: 'p2', slot: 'b', nickname: 'Garchomp' }`; `slot` is null on the bench. */
 const parseSubject = (text) => {
     const match = SUBJECT.exec(String(text || '').trim());
-    return match ? { side: match[1], nickname: match[2] } : null;
+    return match ? { side: match[1], slot: match[2] || null, nickname: match[3] } : null;
 };
+/** A position's key: `p1a`, `p2b` (a single battle only ever has `a`). */
+const spot = (subject) => `${subject.side}${subject.slot || 'a'}`;
 
 const speciesOf = (details) => String(details || '').split(',')[0].trim();
 
@@ -49,14 +52,21 @@ export const toTimeline = (lines = [], { from = 0 } = {}) => {
     const names = { p1: new Map(), p2: new Map() };
     // The forme a side's active just changed into (`detailschange` comes right
     // before `-mega`): what the Mega Evolution line names.
-    const formes = { p1: null, p2: null };
-    // What a side's active has Transformed into, until it switches out.
-    const transformed = { p1: null, p2: null };
+    // Keyed by position (`p1a`), so a double battle's two never mix.
+    const formes = {};
+    // What a position's Pokémon has Transformed into, until it switches out.
+    const transformed = {};
     // The move the next direct `-damage` (no `[from]`) belongs to, and whether
     // it landed hard (a critical hit, super effective): the scene's flare
     // takes its colour and size from it.
     let striking = null;
-    const actor = (subject) => (subject ? { side: subject.side, species: names[subject.side].get(subject.nickname) || subject.nickname } : null);
+    // `slot` rides on every event (2026-12-19): the doubles scene animates the
+    // one in that position; the singles scene reads `side` alone, as before.
+    const actor = (subject) => (subject ? {
+        side: subject.side,
+        slot: subject.slot || 'a',
+        species: names[subject.side].get(subject.nickname) || subject.nickname,
+    } : null);
 
     lines.forEach((line, index) => {
         if (!line.startsWith('|')) return;
@@ -72,8 +82,8 @@ export const toTimeline = (lines = [], { from = 0 } = {}) => {
                 if (!subject) break;
                 const species = speciesOf(parts[3]);
                 names[subject.side].set(subject.nickname, species);
-                transformed[subject.side] = null;
-                emit({ type: 'switch', side: subject.side, species, hpPct: hpPctOf(parts[4]), drag: tag === 'drag' });
+                transformed[spot(subject)] = null;
+                emit({ type: 'switch', side: subject.side, slot: subject.slot || 'a', species, hpPct: hpPctOf(parts[4]), drag: tag === 'drag' });
                 break;
             }
             case 'move': {
@@ -86,6 +96,9 @@ export const toTimeline = (lines = [], { from = 0 } = {}) => {
                     ...who,
                     move: parts[3],
                     targetSide: target?.side || (who.side === 'p1' ? 'p2' : 'p1'),
+                    targetSlot: target?.slot || 'a',
+                    // A spread move (`[spread] p2a,p2b`) hits every position it lists.
+                    spread: parts.some((part) => part.startsWith('[spread]')),
                     // `[still]`: the move happens without its animation (a
                     // charge turn, a called move); `[miss]`: it whiffs.
                     still: parts.includes('[still]'),
@@ -106,21 +119,22 @@ export const toTimeline = (lines = [], { from = 0 } = {}) => {
             case 'detailschange':
             case '-formechange': {
                 const subject = parseSubject(parts[2]);
-                if (subject) formes[subject.side] = speciesOf(parts[3]);
+                if (subject) formes[spot(subject)] = speciesOf(parts[3]);
                 break;
             }
             case '-mega': {
                 // `|-mega|p1a: Charizard|Charizard|Charizardite X`
                 const who = actor(parseSubject(parts[2]));
-                if (who) emit({ type: 'mega', ...who, mega: formes[who.side] || who.species, item: parts[4] || null });
+                if (who) emit({ type: 'mega', ...who, mega: formes[`${who.side}${who.slot}`] || who.species, item: parts[4] || null });
                 break;
             }
             case '-transform': {
                 // `|-transform|p2a: Ditto|p1a: Iron Hands|[from] ability: Imposter`
                 const who = actor(parseSubject(parts[2]));
                 const into = actor(parseSubject(parts[3]));
-                if (who) emit({ type: 'transform', ...who, into: into ? (transformed[into.side] || into.species) : null });
-                if (who && into) transformed[who.side] = transformed[into.side] || into.species;
+                const intoKey = into && `${into.side}${into.slot}`;
+                if (who) emit({ type: 'transform', ...who, into: into ? (transformed[intoKey] || into.species) : null });
+                if (who && into) transformed[`${who.side}${who.slot}`] = transformed[intoKey] || into.species;
                 break;
             }
             case '-terastallize': {
@@ -143,7 +157,7 @@ export const toTimeline = (lines = [], { from = 0 } = {}) => {
             case '-fail': {
                 const who = actor(parseSubject(parts[2]));
                 if ((tag === '-crit' || tag === '-supereffective') && striking) striking.hard = true;
-                emit({ type: 'effect', kind: tag.slice(1), ...(who || { side: null, species: null }) });
+                emit({ type: 'effect', kind: tag.slice(1), ...(who || { side: null, slot: null, species: null }) });
                 break;
             }
             case 'faint': {

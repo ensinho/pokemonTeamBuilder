@@ -29,7 +29,7 @@ const STAGE = {
 
 const MEGA_RE = /-Mega(?:-[XYZ])?$/;
 
-function BallRow({ slots, mine }) {
+export function BallRow({ slots, mine }) {
     const six = Array.from({ length: 6 }, (_, i) => slots[i] || null);
     return (
         <div className={`ds-balls ${mine ? 'is-mine' : 'is-foe'}`} aria-hidden="true">
@@ -50,14 +50,15 @@ function BallRow({ slots, mine }) {
  * the games). The team's balls are not in the box: they stand on their own
  * before the send-outs, and the teams live in the menu and the rails.
  */
-function HpBox({ mon, mine }) {
+export function HpBox({ mon, mine, slot = null, children = null }) {
     const { t } = useTranslation();
     if (!mon) return null;
     const pct = mon.fainted ? 0 : Math.max(0, Math.min(100, mon.hp?.pct ?? 100));
     // Mega Evolved, the box keeps the Pokémon's name and adds the mark, as the games do.
     const mega = MEGA_RE.test(mon.species);
+    // `slot` (doubles): a compact box per position; the figures join the name row.
     return (
-        <div className={`ds-hpbox ${mine ? 'is-mine' : 'is-foe'}`}>
+        <div className={`ds-hpbox ${mine ? 'is-mine' : 'is-foe'} ${slot ? `is-compact is-slot-${slot}` : ''} ${mon.fainted ? 'is-down' : ''}`}>
             <div className="ds-hpbox__row">
                 <span className="ds-hpbox__name">{mega ? mon.species.replace(MEGA_RE, '') : mon.species}</span>
                 {mega && <span className="ds-hpbox__status is-mega">{t('challenge.command.mega')}</span>}
@@ -83,6 +84,7 @@ function HpBox({ mon, mine }) {
             {mine && mon.hp?.max && (
                 <span className="ds-hpbox__numbers">{Math.max(0, Math.round(mon.hp.current))}/{mon.hp.max}</span>
             )}
+            {children}
         </div>
     );
 }
@@ -93,7 +95,7 @@ function HpBox({ mon, mine }) {
  * full name on hover. The tone says whose problem it is — a screen is Volt, a
  * hazard amber, what clings to the Pokémon white, the field's own muted.
  */
-function ConditionChip({ id, kind, count = null }) {
+export function ConditionChip({ id, kind, count = null }) {
     const { t } = useTranslation();
     const entry = CONDITIONS[id];
     const short = entry.label ? t(`challenge.battle.cond.${entry.label}`) : entry.short;
@@ -146,7 +148,7 @@ function StateRow({ side, mine, current }) {
 }
 
 /** The weather, the terrain and the rooms: one row over her box, the field's own. */
-function FieldRow({ field }) {
+export function FieldRow({ field }) {
     const ids = fieldConditions(field);
     if (!ids.length) return null;
     return (
@@ -156,10 +158,16 @@ function FieldRow({ field }) {
     );
 }
 
+/**
+ * Where a moment happens on the stage. Singles: the side's one spot. Doubles
+ * pass `spots`, one per position (`p1a`, `p2b`), and the event's `slot` picks.
+ */
+const spotOf = (side, slot, spots) => (spots ? spots[`${side}${slot || 'a'}`] : STAGE[side === 'p1' ? 'mine' : 'foe']);
+
 /** A stat changing, as the games draw it: arrows rising (or falling) over the Pokémon. */
-function StatFx({ event }) {
+export function StatFx({ event, spots = null }) {
     if (event?.type !== 'stat') return null;
-    const spot = STAGE[event.side === 'p1' ? 'mine' : 'foe'];
+    const spot = spotOf(event.side, event.slot, spots);
     return (
         <div className={`ds-statfx ${event.amount > 0 ? 'is-up' : 'is-down'}`} style={{ '--x': spot.x, '--y': spot.body }} aria-hidden="true">
             {[0, 1, 2].map((i) => <span key={i} style={{ '--i': i }} />)}
@@ -200,18 +208,28 @@ const FX_BY_TYPE = {
 /** The field shakes for the heavy physical hits (BW's camera does). */
 const SHAKERS = new Set(['ground', 'rock', 'fighting']);
 
-function MoveFx({ event, meta }) {
+export function MoveFx({ event, meta, spots = null }) {
     if (!event || event.type !== 'move' || event.still || event.miss) return null;
-    const attacker = event.side === 'p1' ? 'mine' : 'foe';
-    const self = event.targetSide === event.side;
-    const target = self ? attacker : (attacker === 'mine' ? 'foe' : 'mine');
     const kind = meta?.category === 'Physical' ? 'physical' : meta?.category === 'Special' ? 'special' : 'status';
+    let from;
+    let to;
+    if (spots) {
+        // Doubles: from the attacker's position to the one it named — its partner
+        // included (Helping Hand, Pollen Puff); itself when it named itself.
+        from = spotOf(event.side, event.slot, spots);
+        to = spotOf(event.targetSide || event.side, event.targetSlot || event.slot, spots);
+    } else {
+        const attacker = event.side === 'p1' ? 'mine' : 'foe';
+        const self = event.targetSide === event.side;
+        from = STAGE[attacker];
+        to = STAGE[self ? attacker : (attacker === 'mine' ? 'foe' : 'mine')];
+    }
     const style = {
         '--fx-color': typeColors[meta?.type] || 'var(--ds-ink-soft)',
-        '--fx-from-x': STAGE[attacker].x,
-        '--fx-from-y': STAGE[attacker].body,
-        '--fx-to-x': STAGE[target].x,
-        '--fx-to-y': STAGE[target].body,
+        '--fx-from-x': from.x,
+        '--fx-from-y': from.body,
+        '--fx-to-x': to.x,
+        '--fx-to-y': to.body,
     };
     const [pattern, shape] = kind === 'status' ? ['sparkle', 'sparkle'] : (FX_BY_TYPE[meta?.type] || ['burst', 'star']);
     return (
@@ -236,12 +254,14 @@ const MEGA_FRAMES = [
     { filter: 'none', transform: 'scale(1)' },
 ];
 
-function Combatant({ mon, side, current, feetTable, reducedMotion }) {
+export function Combatant({ mon, side, slot = null, current, feetTable, reducedMotion, targetable = false, onTarget = null }) {
     const bodyRef = useRef(null);
     const mine = side === 'mine';
     const sideId = mine ? 'p1' : 'p2';
+    // Doubles: a moment is this one's only when it names this position.
+    const here = (event) => event?.side === sideId && (!slot || (event.slot || 'a') === slot);
     // A Mega Evolution and a Transform flash the same way: the body goes white and comes back changed.
-    const megaAt = (current?.type === 'mega' || current?.type === 'transform') && current.side === sideId ? current.lineIndex : null;
+    const megaAt = (current?.type === 'mega' || current?.type === 'transform') && here(current) ? current.lineIndex : null;
     useLayoutEffect(() => {
         const body = bodyRef.current;
         if (megaAt === null || reducedMotion || typeof body?.animate !== 'function') return undefined;
@@ -252,18 +272,24 @@ function Combatant({ mon, side, current, feetTable, reducedMotion }) {
     if (!mon) return null;
     // Transformed (Ditto, Mew's Transform, Imposter), it looks like what it copied; the box keeps its name.
     const sprite = getDsSprite(mon.transformedInto || mon.species, { back: mine, shiny: mon.shiny });
-    const attacking = current?.type === 'move' && current.side === sideId && !current.still;
-    const hit = current?.type === 'hp' && current.side === sideId && !current.heal;
+    const attacking = current?.type === 'move' && here(current) && !current.still;
+    const hit = current?.type === 'hp' && here(current) && !current.heal;
     const classes = [
         'ds-mon', `is-${side}`,
+        slot ? `is-slot-${slot}` : '',
         mon.fainted ? 'is-fainted' : '',
         attacking ? 'is-attacking' : '',
         hit ? 'is-hit' : '',
+        targetable ? 'is-targetable' : '',
     ].join(' ');
     // Three layers, one animation each, so ending one never restarts another:
     // the box enters/faints, the body lunges, the image bobs/blinks.
     return (
         <div className={classes} style={{ '--feet': spriteFeet(feetTable, sprite.url, { back: mine }) }}>
+            {/* Aiming a move (doubles): the Pokémon itself is the button, as you point on the field. */}
+            {targetable && onTarget && (
+                <button type="button" className="ds-mon__aim" onClick={onTarget} aria-label={mon.species} />
+            )}
             <div className="ds-mon__body" ref={bodyRef}>
                 {sprite.url && (
                     <img
@@ -282,10 +308,16 @@ function Combatant({ mon, side, current, feetTable, reducedMotion }) {
 }
 
 /** The moment's anime flare (`flareOf`), drawn on its spot of the stage. */
-function SceneFlare({ current, moveMeta, foeName }) {
+export function SceneFlare({ current, moveMeta, foeName, spots = null }) {
     const flare = flareOf(current, { moveMeta, foeName, typeColors });
     if (!flare) return null;
-    const spot = STAGE[flare.at];
+    let spot = STAGE[flare.at];
+    if (spots && flare.at !== 'centre') {
+        // Doubles: on the position the moment names, on the side the flare is for.
+        const side = flare.at === 'mine' ? 'p1' : 'p2';
+        const slot = current?.side === side ? current.slot : current?.targetSlot;
+        spot = spotOf(side, slot, spots);
+    }
     return (
         <DsFlare
             variant={flare.variant}

@@ -136,12 +136,18 @@ export const faintedSpecies = (lines = [], side = 'p1') => {
     return fainted;
 };
 
-/** How many times each side has sent a Pokémon in — a key that changes per switch-in. */
+/**
+ * How many times each side has sent a Pokémon in — a key that changes per
+ * switch-in. Per position too (`p1a`, `p2b`), for the doubles scene, where a
+ * switch on one side must not replay the entrance of the one beside it.
+ */
 export const switchCounts = (lines = []) => {
-    const counts = { p1: 0, p2: 0 };
+    const counts = { p1: 0, p2: 0, p1a: 0, p1b: 0, p2a: 0, p2b: 0 };
     for (const line of lines) {
-        const match = /^\|(switch|drag|replace)\|(p[12])/.exec(line);
-        if (match) counts[match[2]] += 1;
+        const match = /^\|(switch|drag|replace)\|(p[12])([ab]?)/.exec(line);
+        if (!match) continue;
+        counts[match[2]] += 1;
+        counts[`${match[2]}${match[3] || 'a'}`] += 1;
     }
     return counts;
 };

@@ -14,6 +14,18 @@ and the **files** touched. Severity tags: `bug` · `dispattern` · `perf` · `se
 
 ## Resolved wounds
 
+### 2026-12-19 — A PvP choice could carry a second command into the sim (`>forcewin`, `>eval`) `bug` `security`
+- **Symptom:** any player in a friend battle could POST a choice such as `"move 1\n>forcewin p1"` and win on the spot. With `"move 1\n>eval …"` they could run code inside the `battle-turn` function, and the result came back printed in their own log (`||<<< 42` for `>eval 6*7`, measured). The function holds the Firebase admin credentials in its environment.
+- **Root cause:** `battle-turn.js` checked only the choice's length (≤ 60) and trimmed its ends. The choice is stored and replayed as `>p1 <choice>`, written to `BattleStreams.BattleStream`, and that stream **splits its input on newlines and runs every line that starts with `>`** as a command: `forcewin`, `forcelose`, `reseed`, `eval`… A newline inside a JSON string survives `trim()`. The Champion Challenge never had it: it calls `battle.choose()` directly (no stream) and checks `CHOICE_PATTERN`.
+- **Fix:**
+  - `isPvpChoice` (`api/_lib/pvpState.js`) is the grammar for PvP, singles and doubles: `move N[ ±T][ mega|terastallize|zmove]`, `switch N`, `pass`, `default`, `team N…`, at most two joined by a comma. `battle-turn` refuses anything else with a 400 before it is recorded.
+  - `replayBattle` (`battleResolver.js`) feeds the sim only `>p1 …`/`>p2 …` lines with no line break, as a second wall in case a bad line is already in a stored history.
+  - Tests: the grammar (`pvpState.test.js`), the endpoint refusing three injections (`battle-turn.test.js`) and the resolver ignoring a smuggled `>forcewin`/`>eval` (`battleResolver.test.js`).
+- **Correct pattern:**
+  - Anything written to a sim stream is a command line. Check it against a positive grammar, never only a length.
+  - Prefer `battle.choose(side, choice)` (the synchronous API) where there is no reason to use the stream.
+- **Files:** `api/_lib/pvpState.js`, `api/battle-turn.js`, `api/_lib/battleResolver.js`
+
 ### 2026-12-19 — After the player Mega Evolved, the AI read its real set (I5) `bug`
 - **Symptom:** after the trainer Mega Evolved a Pokémon, the champion's AI decided with that Pokémon's true item, EV spread and unrevealed moves. The new invariant test shows it: the same position with a bulky or a frail hidden Metagross made her pick different moves.
 - **Root cause:** `fogClone` (`api/_lib/ai/fog.js`) finds what was seen of a Pokémon by name, in `knowledge.foe`, which is keyed by the name on the switch line ("Metagross"). After `-mega` the sim renames **both** `species.name` and `baseSpecies.name` to "Metagross-Mega"; only `species.baseSpecies` stays "Metagross". So the lookup missed. On a miss `applyBelief` never runs, and the clone keeps the real set. This is the same sim trap as the ace (`ai/ace.js`, AI 1.0.2), on the other side of the board. Players have been able to Mega Evolve since 2026-10-20, so it was live from then. The KO hints (`koHints.js`), which fog the champion's side, hit it first and took the fallback; it was found when they were built.

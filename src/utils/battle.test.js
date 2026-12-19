@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     battleOpponentId, describeBattle, battleSortRank, buildBattleTeamText, battleAttentionNotice,
+    GAME_TYPES, gameTypeOf, canChallengeInDoubles, defaultGameType, DOUBLES_FOR_EVERYONE,
 } from './battle';
 
 const ME = 'uid-me';
@@ -347,5 +348,26 @@ describe('describeBattle — public forum invites', () => {
     it('carries the mode through, so a random invite still skips team select', () => {
         expect(describeBattle(invite(), 'bob').isRandom).toBe(true);
         expect(describeBattle(invite({ mode: 'standard' }), 'bob').isRandom).toBe(false);
+    });
+});
+
+describe('singles or doubles', () => {
+    it('reads every battle without a gameType as singles', () => {
+        expect(gameTypeOf({ gameType: 'doubles' })).toBe('doubles');
+        for (const battle of [{}, null, { gameType: 'triples' }]) expect(gameTypeOf(battle)).toBe('singles');
+        expect(GAME_TYPES).toEqual(['singles', 'doubles']);
+    });
+
+    it('opens creating a double battle to the admin and the dev friends first', () => {
+        expect(canChallengeInDoubles({ isAdmin: true })).toBe(true);
+        expect(canChallengeInDoubles({ specialBadge: 'dev_friend' })).toBe(true);
+        expect(canChallengeInDoubles({})).toBe(DOUBLES_FOR_EVERYONE);
+    });
+
+    it('starts a trainer who plays doubles on doubles, when it is open to them', () => {
+        expect(defaultGameType({ battleFormat: 'doubles' }, true)).toBe('doubles');
+        expect(defaultGameType({ battleFormat: 'doubles' }, false)).toBe('singles');
+        expect(defaultGameType({ battleFormat: 'both' }, true)).toBe('singles');
+        expect(defaultGameType(null, true)).toBe('singles');
     });
 });

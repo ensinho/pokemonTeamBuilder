@@ -270,6 +270,10 @@ service cloud.firestore {
           // 'random' means the teams are dealt by /api/battle-random rather than
           // chosen. Absent is the ordinary battle, so old clients keep working.
           && request.resource.data.get('mode', 'standard') in ['standard', 'random']
+          // Singles or doubles (2026-12-19). Set here only: no update below may
+          // touch it, so the format the resolver gives the battle at `begin` is
+          // the one the challenger sent. Absent is singles.
+          && request.resource.data.get('gameType', 'singles') in ['singles', 'doubles']
           && request.resource.data.get('randomTeamsRolledAt', null) == null;
 
         // A challenge aimed at one person. Still friends-only: an unsolicited

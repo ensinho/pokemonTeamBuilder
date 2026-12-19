@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 
 import {
-    CLAIM_STALE_MS, asksTeamPreview, emptyPending, historyFromChoices, recordChoice, roundLines,
+    CLAIM_STALE_MS, PVP_DOUBLES_FORMAT, PVP_FORMAT, asksTeamPreview, emptyPending, gameTypeOf,
+    historyFromChoices, isPvpChoice, pvpFormatFor, recordChoice, roundLines,
     sidesOf, sidesOwingChoice, simNames,
 } from './pvpState.js';
 
@@ -95,5 +97,46 @@ describe('the small readers', () => {
     it('keeps two trainers with one name apart', () => {
         const battle = { playerNames: { a: 'Red', b: 'Red' } };
         expect(simNames(battle, { p1: 'a', p2: 'b' })).toEqual({ p1: 'Red', p2: 'Red (2)' });
+    });
+});
+
+describe('isPvpChoice — the only door to the sim\'s input stream', () => {
+    it('takes what the battle screen sends, in singles and doubles', () => {
+        for (const choice of [
+            'move 1', 'move 4 mega', 'move 2 terastallize', 'move 3 zmove', 'switch 6', 'default',
+            'team 123456', 'move 1 2, move 3 -1', 'move 4 -2 terastallize, switch 6',
+            'switch 3, pass', 'pass, switch 4', 'move 1 1 mega, move 2', 'move 1 1,move 2 2',
+        ]) expect(isPvpChoice(choice), choice).toBe(true);
+    });
+
+    // wounds.md, 2026-12-19: `>p1 move 1\n>forcewin p1` won the battle, and
+    // `\n>eval …` ran code inside the function, printed into the sender's log.
+    it('refuses a second command, and anything the screen never sends', () => {
+        for (const choice of [
+            'move 1\n>forcewin p1', 'move 1\n>eval 6*7', 'move 1\r\n>forcelose p2', '>p2 move 1',
+            'undo', 'move 5', 'move 1 3', 'switch 7', 'move 1, move 2, move 3', 'move 1 mega 2',
+            'move thunderbolt', '', null, 42,
+        ]) expect(isPvpChoice(choice), JSON.stringify(choice)).toBe(false);
+    });
+});
+
+describe('singles or doubles', () => {
+    it('is singles unless the challenge says doubles', () => {
+        expect(gameTypeOf({ gameType: 'doubles' })).toBe('doubles');
+        for (const battle of [{}, null, { gameType: 'triples' }, { gameType: 'singles' }]) {
+            expect(gameTypeOf(battle)).toBe('singles');
+        }
+        expect(pvpFormatFor({ gameType: 'doubles' })).toBe(PVP_DOUBLES_FORMAT);
+        expect(pvpFormatFor({})).toBe(PVP_FORMAT);
+    });
+
+    it('keeps the doubles ruleset in step with singles: no Team Preview, the same mods', () => {
+        expect(PVP_DOUBLES_FORMAT.split('@@@')[1]).toBe(PVP_FORMAT.split('@@@')[1]);
+        expect(PVP_DOUBLES_FORMAT).not.toMatch(/Multi Mega Mod/);
+    });
+
+    it('lets a challenger set gameType on create, and only to one of the two', () => {
+        const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
+        expect(rules).toContain("request.resource.data.get('gameType', 'singles') in ['singles', 'doubles']");
     });
 });

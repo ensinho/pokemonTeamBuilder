@@ -309,3 +309,27 @@ describe('a rolled battle, played through the turn resolver', () => {
         }
     });
 });
+
+describe('a random double battle', () => {
+    beforeEach(() => {
+        state.store.set(BATTLE, { ...battleDoc(), gameType: 'doubles' });
+    });
+
+    it('deals doubles sets under the doubles random format, and plays a turn with targets', async () => {
+        await roll(P2);
+        expect(battleDoc().format).toBe('gen9randomdoublesbattle');
+        await turn(P1, null);
+        expect(requestFor(P1).active).toHaveLength(2);
+
+        // Move 1 of each slot, aimed at the foe in front when it needs a target.
+        const aimed = (uid) => requestFor(uid).active.map((slot) => {
+            const move = slot.moves.find((m) => !m.disabled);
+            const at = ['normal', 'any', 'adjacentFoe'].includes(move.target) ? ' 1' : '';
+            return `move ${slot.moves.indexOf(move) + 1}${at}`;
+        }).join(', ');
+        await turn(P1, aimed(P1));
+        const res = await turn(P2, aimed(P2));
+        expect(res.body.resolved).toBe(true);
+        expect(battleDoc().turn).toBe(1);
+    });
+});

@@ -9,6 +9,7 @@ import { moveMatchup, multiplierLabel } from '../../../../utils/moveMatchup';
 import { play } from '../../../../utils/challengeSfx';
 import { moveChoosable } from '../../../../hooks/useBattleCommands';
 import { megaDisplayName } from '../../../../hooks/useMegaStones';
+import { spreadOf } from '../../../../utils/doublesTurn';
 import { DsTeamSheet } from './DsTeamSheet';
 import { DsTextBox } from './DsTextBox';
 
@@ -82,7 +83,18 @@ function HintTag({ hint }) {
     );
 }
 
-function MoveButton({ move, meta, focused, onChoose, onFocus, cmd, target, hint = null }) {
+/** Doubles: where a move that needs no aim lands — both foes, or everyone beside it. */
+function SpreadTag({ spread }) {
+    const { t } = useTranslation();
+    if (!spread) return null;
+    return (
+        <span className={`bw-spread is-${spread}`} title={t(`challenge.doubles.spread.${spread}Long`)}>
+            {t(`challenge.doubles.spread.${spread}`)}
+        </span>
+    );
+}
+
+function MoveButton({ move, meta, focused, onChoose, onFocus, cmd, target, hint = null, spread = null }) {
     const { t } = useTranslation();
     if (!move) return <span className="bw-move is-empty" aria-hidden="true" />;
     const category = meta?.category ? meta.category.toLowerCase() : null;
@@ -101,10 +113,11 @@ function MoveButton({ move, meta, focused, onChoose, onFocus, cmd, target, hint 
         >
             <span className="bw-move__head">
                 <span className="bw-move__name">{asZ ? move.zMove : move.name}</span>
-                {(reading || hint) && (
+                {(reading || hint || spread) && (
                     <span className="bw-move__reads">
                         <MatchupTag reading={reading} />
                         <HintTag hint={hint} />
+                        <SpreadTag spread={spread} />
                     </span>
                 )}
             </span>
@@ -164,6 +177,7 @@ function MoveGrid({ cmd, request, moveMeta, target, hints = null }) {
                     cmd={cmd}
                     target={target}
                     hint={hintFor(hints, move, cmd)}
+                    spread={request.doubles ? spreadOf(move) : null}
                 />
             ))}
         </div>
@@ -361,6 +375,27 @@ function Scoreboard({ myBalls, foeBalls, foeName }) {
 }
 
 /** DESISTIR as a quiet flag: rare, irreversible (it asks first), never the size of LUTAR. */
+/**
+ * A double battle's position mark (2026-12-19): ① or ②, who is choosing, and
+ * — on the second — the way back to the first one's pick. Nothing in singles.
+ */
+function SlotMark({ slot }) {
+    const { t } = useTranslation();
+    if (!slot) return null;
+    return (
+        <span className="bw-slot">
+            <span className="bw-slot__n" aria-hidden="true">{slot.n === 1 ? '①' : '②'}</span>
+            <span className="bw-slot__name">{slot.species}</span>
+            {slot.onUndo && (
+                <button type="button" className="bw-slot__undo" onClick={slot.onUndo} aria-label={t('challenge.doubles.undo')} title={t('challenge.doubles.undo')}>
+                    <ChevronLeft aria-hidden="true" />
+                    <span>①</span>
+                </button>
+            )}
+        </span>
+    );
+}
+
 function ForfeitButton({ cmd, disabled, className = '' }) {
     const { t } = useTranslation();
     const label = t('challenge.command.forfeitLabel');
@@ -375,9 +410,12 @@ function ForfeitButton({ cmd, disabled, className = '' }) {
  * A phone's bottom screen. While the turn plays it stays on the menu, dimmed —
  * as the DS does — so the layout never jumps between turns.
  */
-export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, typesOf = null, myBalls, foeBalls, sheet, championName, clock, turn, labels = null, hints = null }) {
+export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, typesOf = null, myBalls, foeBalls, sheet, championName, clock, turn, labels = null, hints = null, slot = null }) {
     const { t } = useTranslation();
-    const status = (
+    // The position mark replaces the clock while a double battle's turn is chosen.
+    const status = enabled && slot ? (
+        <div className="bw-touch__status is-slot"><SlotMark slot={slot} /></div>
+    ) : (
         <div className="bw-touch__status" aria-hidden="true">
             <span>{clock}</span>
             {turn > 0 && <span>{t('challenge.command.turn', { n: turn })}</span>}
@@ -426,9 +464,10 @@ export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, ty
  * buttons on the right — or, choosing a move, the moves on the right and what
  * the focused one does on the left. Party and her team open over the field.
  */
-export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf = null, message, foeBalls, sheet, championName, reducedMotion, labels = null, mascot = null, hints = null }) {
+export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf = null, message, foeBalls, sheet, championName, reducedMotion, labels = null, mascot = null, hints = null, slot = null, picker = null }) {
     const { t } = useTranslation();
-    const choosing = enabled && cmd.view === 'moves';
+    // Aiming (doubles): the targets take the moves' place, the message asks "at whom?".
+    const choosing = enabled && cmd.view === 'moves' && !picker;
     const focused = choosing ? request.moves?.[cmd.focus] : null;
     const meta = focused ? moveMeta(focused.name) : null;
     const reading = focused ? matchupFor(focused, meta, target, cmd) : null;
@@ -453,6 +492,7 @@ export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf 
                                     </span>
                                 )}
                                 <HintTag hint={focusedHint} />
+                                <SpreadTag spread={request.doubles ? spreadOf(focused) : null} />
                                 {meta?.type && <span className="bw-move__type" style={{ '--type': typeColors[meta.type] }}>{t(`types.${meta.type}`)}</span>}
                                 {/* The category as the games draw it (as on the phone's tiles): the word cost the line its room. */}
                                 {meta?.category && (
@@ -491,8 +531,9 @@ export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf 
                     )}
                 </div>
                 {enabled && (
-                    <div className="bw-hud__commands">
-                        {choosing ? (
+                    <div className={`bw-hud__commands ${slot ? 'has-slot' : ''}`}>
+                        {slot && <SlotMark slot={slot} />}
+                        {picker || (choosing ? (
                             <MoveGrid cmd={cmd} request={request} moveMeta={moveMeta} target={target} hints={hints} />
                         ) : (
                             <div className="bw-hud__grid">
@@ -507,7 +548,7 @@ export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf 
                                 </button>
                                 <ForfeitButton cmd={cmd} className="bw-hud__flag" />
                             </div>
-                        )}
+                        ))}
                     </div>
                 )}
                 {!enabled && (

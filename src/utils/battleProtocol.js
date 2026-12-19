@@ -9,10 +9,40 @@
  * Pure and store-free so it can be tested without Firebase or a browser.
  */
 
+const isFainted = (mon) => /(^0 fnt$)|(\sfnt$)/.test(String(mon?.condition || ''));
+
+/**
+ * One position's moves, as the menus draw them. `id` is the sim's
+ * (`hiddenpower` for every Hidden Power): what the KO hints are keyed by.
+ * `target` is the sim's too (`normal`, `allAdjacentFoes`…): a double battle
+ * asks for one when it names a single Pokémon. `canZMove` has one entry per
+ * move slot, the Z-Move it becomes (null where none).
+ */
+const movesOf = (active) => {
+    const zMoves = Array.isArray(active?.canZMove) ? active.canZMove : [];
+    return (active?.moves || []).map((move, index) => ({
+        slot: index + 1,
+        ...(move.id ? { id: move.id } : {}),
+        name: move.move || move.id || `Move ${index + 1}`,
+        pp: move.pp,
+        maxpp: move.maxpp,
+        disabled: Boolean(move.disabled),
+        ...(move.target ? { target: move.target } : {}),
+        ...(zMoves[index]?.move ? { zMove: zMoves[index].move } : {}),
+    }));
+};
+
 /**
  * The sim's latest ask, from my own filtered log.
  *
- * @returns {{kind: 'teamPreview'|'move'|'switch'|'wait'|'none', moves: Array, switches: Array, teamSize: number, reviving?: boolean, canMega?: boolean, canTera?: string|null, canZ?: boolean}}
+ * The top-level fields are the first position's — all a single battle has.
+ * `actives` (2026-12-19) is every position's own ask, in field order: one in a
+ * single battle, two in a double one (`doubles`). In a move turn each carries
+ * its moves (with their targets) and gimmicks, and `fainted` for a position
+ * left empty — the sim still lists its moves there, and the answer for it is
+ * `pass` (measured). In a forced switch each says whether it must be refilled.
+ *
+ * @returns {{kind: 'teamPreview'|'move'|'switch'|'wait'|'none', moves: Array, switches: Array, teamSize: number, reviving?: boolean, canMega?: boolean, canTera?: string|null, canZ?: boolean, actives?: Array, doubles?: boolean}}
  */
 export const readMyRequest = (myLogLines = []) => {
     const requests = myLogLines.filter((line) => line.startsWith('|request|'));
@@ -51,31 +81,40 @@ export const readMyRequest = (myLogLines = []) => {
         return { kind: 'teamPreview', moves: [], switches: [], teamSize: roster.length };
     }
 
-    if (payload.forceSwitch) {
-        return { kind: 'switch', moves: [], switches, teamSize: roster.length, ...(reviving ? { reviving: true } : {}) };
-    }
+    const speciesAt = (index) => (roster[index]?.details || '').split(',')[0] || null;
 
-    const active = payload.active?.[0];
-    // `canZMove`: one entry per move slot, the Z-Move it becomes (null where none).
-    const zMoves = Array.isArray(active?.canZMove) ? active.canZMove : [];
-    const moves = (active?.moves || []).map((move, index) => ({
-        slot: index + 1,
-        // The sim's id (`hiddenpower` for every Hidden Power): what the KO hints are keyed by.
-        ...(move.id ? { id: move.id } : {}),
-        name: move.move || move.id || `Move ${index + 1}`,
-        pp: move.pp,
-        maxpp: move.maxpp,
-        disabled: Boolean(move.disabled),
-        ...(zMoves[index]?.move ? { zMove: zMoves[index].move } : {}),
-    }));
+    if (payload.forceSwitch) {
+        const forced = Array.isArray(payload.forceSwitch) ? payload.forceSwitch : [true];
+        const actives = forced.map((needs, index) => ({ index, species: speciesAt(index), forced: Boolean(needs), moves: [] }));
+        return {
+            kind: 'switch', moves: [], switches, teamSize: roster.length, ...(reviving ? { reviving: true } : {}),
+            actives, doubles: actives.length > 1,
+        };
+    }
 
     // Each once per side per battle, and a Pokémon has at most one of them:
     // a Mega Stone or a Z-Crystal held rules Tera out (the sim's own rule).
+    const actives = (payload.active || []).map((slot, index) => {
+        const moves = movesOf(slot);
+        return {
+            index,
+            species: speciesAt(index),
+            fainted: isFainted(roster[index]),
+            moves,
+            canMega: Boolean(slot?.canMegaEvo),
+            canTera: typeof slot?.canTerastallize === 'string' ? slot.canTerastallize : null,
+            canZ: moves.some((move) => move.zMove),
+        };
+    });
+    const first = actives[0] || { moves: [], canMega: false, canTera: null, canZ: false };
+
     return {
-        kind: 'move', moves, switches, teamSize: roster.length,
-        canMega: Boolean(active?.canMegaEvo),
-        canTera: typeof active?.canTerastallize === 'string' ? active.canTerastallize : null,
-        canZ: moves.some((move) => move.zMove),
+        kind: 'move', moves: first.moves, switches, teamSize: roster.length,
+        canMega: first.canMega,
+        canTera: first.canTera,
+        canZ: first.canZ,
+        actives,
+        doubles: actives.length > 1,
     };
 };
 

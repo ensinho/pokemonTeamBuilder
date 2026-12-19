@@ -58,7 +58,7 @@ measures first.
 | `quiz_finish` | a quiz run completed | `mode` (generation · category), `total` |
 | `quiz_duel_share` | a quiz duel link shared or copied | `found`, `total` |
 | `friend_request` | a friend request sent | — |
-| `battle_created` | a friend challenge sent | `mode`, `kind` |
+| `battle_created` | a friend challenge sent | `mode`, `kind`, `game_type` (`singles`/`doubles`, 2026-12-19) |
 | `checkin` | the daily check-in | `streak` |
 | `team_first_pokemon` | `useActiveTeamStore.handleAddPokemon` on an empty team | `pokemon_id` |
 | `team_saved` | `handleSaveTeam` success | `size` |

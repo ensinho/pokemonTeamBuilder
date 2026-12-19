@@ -179,6 +179,20 @@ describe('replayBattle', () => {
     });
 });
 
+describe('the input stream', () => {
+    // The stream splits on newlines and runs `>forcewin` / `>eval` as commands
+    // (wounds.md, 2026-12-19). A stored history line may carry one choice only.
+    it('never feeds the sim a second command smuggled inside a choice', async () => {
+        const result = await replayBattle({
+            format: FORMAT, seed: SEED, teams, names,
+            choices: ['>p1 team 1\n>forcewin p1', '>p2 team 1\n>eval 6*7'],
+        });
+        expect(result.ended).toBe(false);
+        expect(result.log.omniscient.join('\n')).not.toMatch(/<<< 42|>>> 6\*7/);
+        expect(result.awaiting).toEqual({ p1: true, p2: true });
+    });
+});
+
 describe('resolveTurn', () => {
     it('appends both players\' choices to the history', async () => {
         const base = ['>p1 team 1', '>p2 team 1'];

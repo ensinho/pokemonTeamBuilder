@@ -39,6 +39,9 @@ const MAX_DRAIN_MS = 2000;
 
 const drain = () => new Promise((resolve) => setTimeout(resolve, DRAIN_MS));
 
+/** A history line the resolver will feed the sim: a side, a space, one line of choice. */
+const SIDE_CHOICE_LINE = /^>p[12] [^\r\n]+$/;
+
 /**
  * A seed the sim accepts: four 16-bit integers.
  *
@@ -161,7 +164,11 @@ export const replayBattle = async ({ format, seed, teams, names = {}, choices = 
         // Feed the history back in, one line at a time, letting the sim settle
         // between each so ordering matches a live game.
         for (const choice of choices) {
-            if (!choice || typeof choice !== 'string') continue;
+            // One side's choice, one line. The stream splits on newlines and runs
+            // `>forcewin`, `>eval` and friends as commands (wounds.md,
+            // 2026-12-19); the endpoint checks the grammar, and this keeps a
+            // stored history from ever carrying a second command.
+            if (!choice || typeof choice !== 'string' || !SIDE_CHOICE_LINE.test(choice)) continue;
             await streams.omniscient.write(choice);
             await drain();
         }

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBattleCommands } from '../../../../hooks/useBattleCommands';
+import { useDoublesTurn } from '../../../../hooks/useDoublesTurn';
 import { useBattleDex } from '../../../../hooks/useBattleDex';
 import { useBattlePlayback } from '../../../../hooks/useBattlePlayback';
 import { useHoldToRush } from '../../../../hooks/useHoldToRush';
@@ -22,6 +23,15 @@ import { DsBattleScene } from './DsBattleScene';
 import { DsHud, DsTouchMenu } from './DsBwCommands';
 import { DsConsole } from './DsConsole';
 import { ChallengeTeamsRail } from '../ChallengeTeamsRail';
+
+// A double battle's scene and target picker, with their CSS: their own chunk,
+// so a single battle (every Champion Challenge today) never downloads them.
+// A double battle's own pieces load with the first doubles field; the target
+// picker is fetched then too, so the first aim never opens on an empty screen.
+const loadDoublesScene = () => import('./doubles/DsBattleSceneDoubles');
+const loadTargetPicker = () => import('./doubles/DsTargetPicker');
+const DsBattleSceneDoubles = lazy(loadDoublesScene);
+const DsTargetPicker = lazy(loadTargetPicker);
 
 const moveKey = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const clockNow = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -131,7 +141,8 @@ export function DsBattleStage({
     // The Pokémon in front of your moves: what each one would do to it (the
     // HUD's "Super eficaz ×2", utils/moveMatchup.js). Its types from the dex,
     // a Tera type from the field; nothing while the slot is empty.
-    const foeActive = field.theirs?.active;
+    // Doubles: the first foe still standing.
+    const foeActive = [field.theirs?.slots?.a, field.theirs?.slots?.b].find((mon) => mon && !mon.fainted) || field.theirs?.active;
     const foeSpecies = foeActive && !foeActive.fainted ? foeActive.species : null;
     const foeTera = foeActive?.teraType || null;
     const target = useMemo(() => {
@@ -139,15 +150,28 @@ export function DsBattleStage({
         const entry = dex.species[moveKey(foeSpecies)] || dex.species[moveKey(foeSpecies.split('-')[0])];
         return entry ? { name: foeSpecies, types: entry[1] || [], abilities: entry[3] || [], teraType: foeTera } : null;
     }, [dex, foeSpecies, foeTera]);
+    // Any Pokémon on the field as `moveMatchup` reads it — the target picker's foes.
+    const targetOf = useCallback((mon) => {
+        const entry = dex?.species?.[moveKey(mon?.species)] || dex?.species?.[moveKey(String(mon?.species || '').split('-')[0])];
+        return entry ? { name: mon.species, types: entry[1] || [], abilities: entry[3] || [], teraType: mon.teraType || null } : null;
+    }, [dex]);
     // A revealed member's types, for her team's sheet.
     const typesOf = useCallback((species) => {
         const entry = dex?.species?.[moveKey(species)] || dex?.species?.[moveKey(String(species).split('-')[0])];
         return entry?.[1] || [];
     }, [dex]);
 
+    const ended = run.status !== 'active';
+    const yourTurn = !playing && !pending && !ended && (request.kind === 'move' || request.kind === 'switch');
+    // A double battle's turn, one position at a time (a single one passes through).
+    const turnBuilder = useDoublesTurn({ request, field, enabled: yourTurn, onChoose });
+    const doubles = turnBuilder.doubles || field.doubles;
+    useEffect(() => {
+        if (doubles) loadTargetPicker();
+    }, [doubles]);
+
     // Text: the moment's line; a silent moment keeps the last one up.
     const lastText = useRef({ text: '', speaker: null });
-    const ended = run.status !== 'active';
     let said = null;
     if (current) said = eventText(current, { t, mySide: 'p1', championName, foeSimName: rival?.foeSimName, rival: Boolean(rival) });
     if (said?.text) lastText.current = said;
@@ -156,9 +180,22 @@ export function DsBattleStage({
             ? { text: rival?.pendingText || t('challenge.text.thinking', { name: championName }), speaker: null }
             : { text: t('challenge.battle.chose', { label: pending.label }), speaker: null };
     }
+    else if (!playing && !ended && turnBuilder.request?.kind === 'switch' && !turnBuilder.request.reviving
+        && (turnBuilder.request.species || field.mine?.active?.species)) {
+        // A forced switch asks for the one coming in, not what the fainted one will do.
+        lastText.current = { text: t('challenge.text.sendIn', { species: turnBuilder.request.species || field.mine.active.species }), speaker: null };
+    }
+    else if (!playing && !ended && turnBuilder.aiming) {
+        lastText.current = {
+            text: t('challenge.doubles.aimText', { species: turnBuilder.request?.species || '', move: turnBuilder.aiming.move?.name || turnBuilder.aiming.label || '' }),
+            speaker: null,
+        };
+    }
+    else if (!playing && !ended && turnBuilder.doubles && turnBuilder.request?.species) {
+        lastText.current = { text: t('challenge.text.prompt', { species: turnBuilder.request.species }), speaker: null };
+    }
     else if (!playing && !ended && field.mine?.active) lastText.current = { text: t('challenge.text.prompt', { species: field.mine.active.species }), speaker: null };
 
-    const yourTurn = !playing && !pending && !ended && (request.kind === 'move' || request.kind === 'switch');
     // The easy days' KO hints answer the request on screen, and only that one.
     const hints = yourTurn ? run.hints || null : null;
 
@@ -199,14 +236,17 @@ export function DsBattleStage({
 
     const commandInput = useRef(null);
     const gestureRef = useRef({ event: null, n: 0 });
+    // The sheet's members out on the field, in field order (two in doubles).
+    const outIndexes = sheet.map((member, index) => (member.active ? index : null)).filter((index) => index != null);
     const cmd = useBattleCommands({
-        request,
-        enabled: yourTurn,
-        onChoose,
+        request: turnBuilder.request,
+        enabled: yourTurn && !turnBuilder.sent && !turnBuilder.aiming,
+        onChoose: turnBuilder.choose,
         onForfeit: forfeit,
         switchLabel: (name, reviving) => t(reviving ? 'challenge.battle.reviveLabel' : 'challenge.battle.switchLabel', { name }),
         inputRef: commandInput,
-        activeIndex: Math.max(0, sheet.findIndex((member) => member.active)),
+        activeIndex: Math.max(0, outIndexes[Math.max(0, turnBuilder.index)] ?? outIndexes[0] ?? 0),
+        startView: turnBuilder.doubles && turnBuilder.index > 0 ? 'moves' : 'main',
     });
     useConsoleInput({
         onAction: (action) => {
@@ -214,9 +254,35 @@ export function DsBattleStage({
                 if (action === 'a') skip();
                 return;
             }
-            if (yourTurn) commandInput.current?.onAction?.(action);
+            if (!yourTurn) return;
+            if (turnBuilder.onAimAction(action)) return;
+            // B on the second position's menu takes the first one's pick back.
+            if (action === 'b' && cmd.view === 'main' && turnBuilder.canUndo) {
+                turnBuilder.undo();
+                return;
+            }
+            commandInput.current?.onAction?.(action);
         },
     });
+    // Doubles: which position is choosing, and the way back to the one before.
+    const slot = turnBuilder.doubles && turnBuilder.index >= 0 ? {
+        n: turnBuilder.index + 1,
+        species: turnBuilder.request?.species || null,
+        onUndo: turnBuilder.canUndo ? turnBuilder.undo : null,
+    } : null;
+    const picker = turnBuilder.aiming && (
+        <Suspense fallback={null}>
+            <DsTargetPicker
+                aiming={turnBuilder.aiming}
+                field={field}
+                onAim={turnBuilder.aim}
+                onCancel={turnBuilder.cancelAim}
+                moveMeta={moveMeta}
+                targetOf={targetOf}
+                variant={layout === 'single' ? 'hud' : 'touch'}
+            />
+        </Suspense>
+    );
 
     const message = {
         text: lastText.current.text,
@@ -237,24 +303,30 @@ export function DsBattleStage({
             <Mascot size="fill" framing="head" mood={mood} play={gesture || undefined} playKey={gestureRef.current.n} interactive seasonal={false} />
         </span>
     );
-    const scene = (
-        <DsBattleScene
-            field={field}
-            current={current}
-            {...message}
-            foeBalls={foeBalls}
-            myBalls={myBalls}
-            switchKeys={switchKeys}
-            moveMeta={moveMeta}
-            championName={championName}
-            foeSprite={rival?.foeSprite || championSprite}
-            foeName={foeName}
-            reducedMotion={reducedMotion}
-            messageMode={layout === 'single' ? 'none' : 'band'}
-            mascot={mascot}
-            holdBind={holdBind}
-            rush={rush}
-        />
+    const sceneProps = {
+        field,
+        current,
+        ...message,
+        foeBalls,
+        myBalls,
+        switchKeys,
+        moveMeta,
+        championName,
+        foeSprite: rival?.foeSprite || championSprite,
+        foeName,
+        reducedMotion,
+        messageMode: layout === 'single' ? 'none' : 'band',
+        mascot,
+        holdBind,
+        rush,
+    };
+    const scene = doubles ? (
+        // Until its chunk lands, the single scene stands in (the first of each side).
+        <Suspense fallback={<DsBattleScene {...sceneProps} />}>
+            <DsBattleSceneDoubles {...sceneProps} aiming={turnBuilder.aiming} onAim={turnBuilder.aim} />
+        </Suspense>
+    ) : (
+        <DsBattleScene {...sceneProps} />
     );
     const labels = rival?.labels;
 
@@ -283,8 +355,8 @@ export function DsBattleStage({
                         {scene}
                         <DsHud
                             cmd={cmd}
-                            request={request}
-                            enabled={yourTurn}
+                            request={turnBuilder.request}
+                            enabled={yourTurn && !turnBuilder.sent}
                             moveMeta={moveMeta}
                             target={target}
                             typesOf={typesOf}
@@ -296,6 +368,8 @@ export function DsBattleStage({
                             reducedMotion={reducedMotion}
                             mascot={mascot}
                             hints={hints}
+                            slot={slot}
+                            picker={picker}
                         />
                         {overlay}
                     </div>
@@ -309,11 +383,11 @@ export function DsBattleStage({
             label={t('challenge.battle.fieldLabel', { name: championName })}
             bar={bar}
             top={scene}
-            bottom={overlay || (
+            bottom={overlay || picker || (
                 <DsTouchMenu
                     cmd={cmd}
-                    request={request}
-                    enabled={yourTurn}
+                    request={turnBuilder.request}
+                    enabled={yourTurn && !turnBuilder.sent}
                     moveMeta={moveMeta}
                     target={target}
                     typesOf={typesOf}
@@ -325,6 +399,7 @@ export function DsBattleStage({
                     clock={clock}
                     turn={turn}
                     hints={hints}
+                    slot={slot}
                 />
             )}
             controls={false}
