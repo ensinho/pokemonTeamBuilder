@@ -1,8 +1,9 @@
 import { Dex, PRNG, Teams } from '@pkmn/sim';
 
 import { generateRandomTeam } from '../randomTeams.js';
-import { CHAMPIONS, LEVEL } from './constants.js';
+import { CHAMPIONS, DIFFICULTY_BY_WEEKDAY, LEVEL } from './constants.js';
 import { daysBetween, weekdayOf } from './day.js';
+import { megaFor } from './megaPool.js';
 import { poolFor } from './pool.js';
 import { hashSeed } from './seed.js';
 
@@ -11,8 +12,9 @@ import { hashSeed } from './seed.js';
  *
  * Fixed shape (decided 2026-10-14): **1 ace + 3 frequent + 1 occasional + 1
  * wildcard**, for every champion. The ace (Garchomp; one of Blue's starters,
- * `aceFor`) always closes; the lead is one of the frequent
- * three; the occasional and the wildcard fall somewhere in slots 2–5.
+ * `aceFor`; Steven's Mega of the day, `megaPool.js`) always closes; the lead is
+ * one of the frequent three; the occasional and the wildcard fall somewhere in
+ * slots 2–5.
  *
  * ## Why cycles, not "reroll if it matches the last 7 days"
  *
@@ -30,9 +32,6 @@ import { hashSeed } from './seed.js';
 /** Day zero of the cycles. Any fixed date works; changing it reshuffles history. */
 const EPOCH = '2026-10-12';
 const NO_REPEAT_DAYS = 7;
-
-/** Weekday → difficulty: Mon/Tue DP, Wed/Thu Platinum, Fri/Sat Rematch, Sun World. */
-const DIFFICULTY_BY_WEEKDAY = ['world', 'dp', 'dp', 'platinum', 'platinum', 'rematch', 'rematch'];
 
 export const DIFFICULTIES = ['dp', 'platinum', 'rematch', 'world'];
 
@@ -114,9 +113,9 @@ export const coreFor = (dayKey, championId) => {
 
 const speciesOf = (name) => Dex.species.get(name);
 
-const isWildcardCandidate = (species, poolSpecies) => species.exists
+const isWildcardCandidate = (species, takenSpecies) => species.exists
     && !species.nfe
-    && !poolSpecies.has(speciesOf(species.baseSpecies).id)
+    && !takenSpecies.has(speciesOf(species.baseSpecies).id)
     && !species.tags.includes('Restricted Legendary')
     && !species.tags.includes('Mythical');
 
@@ -138,21 +137,29 @@ const wildcardCache = new Map();
  * The day's surprise: one competitive set from Showdown's random-battle
  * generator (`randomTeams.js`), rerolled with the next seed until it fits.
  *
+ * Never a species already on the team: none of the champion's pool, and not
+ * the base form of the day's Mega (Steven's ace is outside his pool).
+ *
  * @param {string} dayKey
- * @param {string[]} teamSpecies the five fixed members, to check types against
+ * @param {string[]} teamSpecies the five fixed members, to check types against —
+ *        a Mega by its forme name, so its own types count (Mega Charizard X is
+ *        Fire/Dragon, not Fire/Flying)
  * @returns {{species: string, dexNum: number, showdownText: string}}
  */
 export const wildcardFor = (dayKey, championId, teamSpecies) => {
     const cacheKey = `${championId}:${dayKey}`;
     if (wildcardCache.has(cacheKey)) return wildcardCache.get(cacheKey);
 
-    const poolSpecies = new Set(poolFor(championId).map((entry) => speciesOf(entry.species).id));
+    const takenSpecies = new Set([
+        ...poolFor(championId).map((entry) => speciesOf(entry.species).id),
+        ...teamSpecies.map((name) => speciesOf(speciesOf(name).baseSpecies).id),
+    ]);
     const otherTypes = teamSpecies.map((name) => speciesOf(name).types);
     for (let attempt = 0; attempt < 50; attempt += 1) {
         const { showdownText } = generateRandomTeam({ seed: hashSeed('wildcard', championId, dayKey, attempt) });
         for (const set of Teams.import(showdownText)) {
             const species = speciesOf(set.species);
-            if (!isWildcardCandidate(species, poolSpecies) || !typesFit(species.types, otherTypes)) continue;
+            if (!isWildcardCandidate(species, takenSpecies) || !typesFit(species.types, otherTypes)) continue;
             set.level = LEVEL;
             const result = { species: species.name, dexNum: species.num, showdownText: Teams.export([set]).trim() };
             if (wildcardCache.size > 32) wildcardCache.clear();
@@ -163,13 +170,25 @@ export const wildcardFor = (dayKey, championId, teamSpecies) => {
     throw new Error(`No wildcard fits ${dayKey}.`);
 };
 
+const isMegaChampion = (championId) => CHAMPIONS[championId]?.ace === 'mega';
+
+/** The Mega of the day for a champion whose ace is one (Steven), drawn against the day's core. */
+export const dayMegaFor = (dayKey, championId) => {
+    if (!isMegaChampion(championId)) return null;
+    const { frequent, occasional } = coreFor(dayKey, championId);
+    return megaFor(dayKey, championId, { difficulty: difficultyFor(dayKey), teamSpecies: [...frequent, occasional] });
+};
+
 /**
  * The day's ace, who always closes. Cynthia has one (Garchomp). Blue has the
  * three starters and brings one a day, never beside the member its team never
  * has in the games (`excludes`) — unless the day's trio holds all three of
- * those, when any ace will do.
+ * those, when any ace will do. Steven's is the Mega of the day, named by its
+ * base form (`Metagross`): that is the name the AI keeps it by
+ * (`ai/ace.js`), before and after it Mega Evolves.
  */
 export const aceFor = (dayKey, championId = 'cynthia') => {
+    if (isMegaChampion(championId)) return dayMegaFor(dayKey, championId).species;
     const aces = poolFor(championId).filter((entry) => entry.tier === 'core');
     if (aces.length === 1) return aces[0].species;
     const { frequent, occasional } = coreFor(dayKey, championId);
@@ -181,7 +200,7 @@ export const aceFor = (dayKey, championId = 'cynthia') => {
 /**
  * The six, in the order they are sent out.
  *
- * @returns {Array<{species: string, dexNum: number, tier: string, variantKey: string, wildcard?: true}>}
+ * @returns {Array<{species: string, dexNum: number, tier: string, variantKey: string, wildcard?: true, mega?: string}>}
  */
 export const championLineupFor = (dayKey, championId = 'cynthia') => {
     const pool = poolFor(championId);
@@ -200,14 +219,18 @@ export const championLineupFor = (dayKey, championId = 'cynthia') => {
     }
     const lead = core.frequent[leadIndex];
     const ace = aceFor(dayKey, championId);
+    const mega = dayMegaFor(dayKey, championId);
 
-    const fixed = [lead, ...core.frequent.filter((name) => name !== lead), core.occasional, ace];
+    const fixed = [lead, ...core.frequent.filter((name) => name !== lead), core.occasional, mega ? mega.mega : ace];
     const wildcard = wildcardFor(dayKey, championId, fixed);
     const middle = shuffled([...core.frequent.filter((name) => name !== lead), core.occasional, '?wildcard'], prng);
 
     return [lead, ...middle, ace].map((name) => {
         if (name === '?wildcard') {
             return { species: wildcard.species, dexNum: wildcard.dexNum, tier: 'wildcard', variantKey: 'random', wildcard: true };
+        }
+        if (mega && name === ace) {
+            return { species: mega.species, dexNum: mega.dexNum, tier: 'core', variantKey: difficulty, mega: mega.mega };
         }
         const entry = byName.get(name);
         return { species: entry.species, dexNum: entry.dexNum, tier: entry.tier, variantKey: difficulty };
@@ -219,16 +242,22 @@ export const championTeamTextFor = (dayKey, championId = 'cynthia') => {
     const pool = poolFor(championId);
     const byName = new Map(pool.map((entry) => [entry.species, entry]));
     const lineup = championLineupFor(dayKey, championId);
-    const fixedSpecies = lineup.filter((mon) => !mon.wildcard).map((mon) => mon.species);
-    return lineup.map((mon) => (mon.wildcard
-        ? wildcardFor(dayKey, championId, fixedSpecies).showdownText
-        : byName.get(mon.species).variants[mon.variantKey].showdownText
-    )).join('\n\n');
+    const fixedSpecies = lineup.filter((mon) => !mon.wildcard).map((mon) => mon.mega || mon.species);
+    return lineup.map((mon) => {
+        if (mon.wildcard) return wildcardFor(dayKey, championId, fixedSpecies).showdownText;
+        if (mon.mega) return dayMegaFor(dayKey, championId).showdownText;
+        return byName.get(mon.species).variants[mon.variantKey].showdownText;
+    }).join('\n\n');
 };
 
-/** What the public day document may show: no sets, and no wildcard species. */
-export const publicLineup = (lineup) => lineup.map((mon) => (mon.wildcard
-    ? { wildcard: true }
-    : { species: mon.species, dexNum: mon.dexNum }));
+/**
+ * What the public day document may show: no sets, and no wildcard species.
+ * The Mega of the day is shown, forme included (Enzo, 2026-12-19).
+ */
+export const publicLineup = (lineup) => lineup.map((mon) => {
+    if (mon.wildcard) return { wildcard: true };
+    if (mon.mega) return { species: mon.species, dexNum: mon.dexNum, mega: mon.mega };
+    return { species: mon.species, dexNum: mon.dexNum };
+});
 
 export const championInfo = (championId) => CHAMPIONS[championId];

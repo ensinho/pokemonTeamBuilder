@@ -290,6 +290,7 @@ describe('POST /api/challenge', () => {
         expect(state.body.champions).toEqual([
             { id: 'cynthia', name: 'Cynthia', played: true, won: false },
             { id: 'blue', name: 'Blue', played: false, won: false },
+            { id: 'steven', name: 'Steven', played: false, won: false },
         ]);
         const blue = await call({ action: 'start', championId: 'blue', team: { source: 'daily' } });
         expect(blue.body.runId).toBe(`${UID}_2026-10-14_blue`);
@@ -299,9 +300,9 @@ describe('POST /api/challenge', () => {
         await call({ action: 'forfeit', runId: blue.body.runId });
         expect(fake.store.get(`${BASE}/public/data/challengeRanks/2026-10-14_blue`).played).toEqual({ daily: 1, free: 0 });
         expect(fake.store.get(`${BASE}/public/data/challengeRanks/2026-10-14`).played).toEqual({ daily: 1, free: 1 });
-        // Either champion's state carries both rankings, each its own and without uids.
+        // Any champion's state carries every ranking, each its own and without uids.
         const both = (await call({ action: 'state', championId: 'cynthia' })).body;
-        expect(Object.keys(both.ranksByChampion)).toEqual(['cynthia', 'blue']);
+        expect(Object.keys(both.ranksByChampion)).toEqual(['cynthia', 'blue', 'steven']);
         expect(both.ranksByChampion.cynthia.played).toEqual({ daily: 1, free: 1 });
         expect(both.ranksByChampion.blue.played).toEqual({ daily: 1, free: 0 });
         expect(both.ranks).toEqual(both.ranksByChampion.cynthia);

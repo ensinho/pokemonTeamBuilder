@@ -39,7 +39,7 @@ import { rngFor } from './rng.js';
  * Bump AI_VERSION: patch for weights, minor for a new evaluator, major for a
  * new model. It is recorded on every run, day document and trace.
  */
-export const AI_VERSION = '1.0.1'; // 1.0.1: Mega Evolves whenever the sim allows it (options.js)
+export const AI_VERSION = '1.0.2'; // 1.0.2: knows its ace by base form after it Mega Evolves (ace.js)
 
 const EVALUATORS = {
     attack: evaluateAttack,
@@ -69,7 +69,8 @@ const defined = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) =
 /**
  * @param {{snapshot: object, request: object, p2Lines: string[], seed: number[], turn: number|string,
  *          profileKey: string, championId?: string, aceSpecies?: string, model?: object|null}} input
- *        `aceSpecies`: the day's ace, for a champion whose ace rotates (Blue's starters).
+ *        `aceSpecies`: the day's ace, for a champion whose ace rotates (Blue's starters,
+ *        Steven's Mega of the day — by its base form).
  * @returns {{choice: ?string, trace: ?object}}
  */
 export const decide = ({
@@ -77,7 +78,7 @@ export const decide = ({
 }) => {
     if (!request || request.wait) return { choice: null, trace: null };
     const started = performance.now();
-    const profile = profileFor(profileKey);
+    const profile = profileFor(profileKey, championId);
     const base = personalityFor(championId);
     const personality = aceSpecies ? { ...base, aceSpecies } : base;
     const options = legalOptions(request);

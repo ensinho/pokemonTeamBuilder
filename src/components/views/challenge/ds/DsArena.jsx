@@ -44,7 +44,8 @@ const bodyBox = (x, y) => {
 
 /**
  * The Champions' room (top screen): Cynthia on the left, Blue on the right,
- * each under a name plate (✓ once beaten today). The player walks in a grid —
+ * Steven at the back on the room's axis, each under a name plate (✓ once
+ * beaten today). The player walks in a grid —
  * arrows/WASD, the D-pad, or a tap anywhere (shortest path, `findPath`) — and
  * the encounter starts on the tile in front of whichever one they reach:
  * `onArrive(championId)`. One React render per step; the glide between tiles
@@ -202,7 +203,7 @@ export function DsArena({
         const dsY = (event.clientY - rect.top) / px;
         // A Champion's sprite rises a tile above their own (over the banner): a tap anywhere on one is a tap on them.
         const onOne = CHAMPIONS.find((c) => {
-            const box = bodyBox(c.x, c.y);
+            const box = bodyBox(c.cx, c.y);
             return dsX >= box.left && dsX <= box.right && dsY >= box.top && dsY <= box.bottom;
         });
         walkTo(onOne || tileFromPoint(dsX, dsY));
@@ -235,7 +236,7 @@ export function DsArena({
         <div className={`ds-arena ${reducedMotion ? 'is-reduced' : ''} ${idle ? 'is-idle' : ''}`} onClick={tap}>
             <div className="ds-arena__walls" aria-hidden="true" />
             <div className="ds-arena__floor" aria-hidden="true" />
-            {/* On the room's axis (x 128): between the two Champions, over the door. */}
+            {/* On the room's axis (x 128): between Cynthia and Blue, under Steven, over the door. */}
             <svg className="ds-arena__ring" viewBox="0 0 256 192" aria-hidden="true">
                 <circle cx="128" cy="108" r="58" className="ds-ring__glow" />
                 <circle cx="128" cy="108" r="54" className="ds-ring__disc" />
@@ -256,8 +257,8 @@ export function DsArena({
             <div className="ds-arena__door" aria-hidden="true" />
 
             {CHAMPIONS.map((c) => (
-                <div key={c.id} className="ds-actor ds-actor--champion" style={actorStyle(c.x, c.y)}>
-                    <div className="ds-sheet" style={sheetStyle(championArt(c.id).sheet, faceToward(c, pos))} />
+                <div key={c.id} className="ds-actor ds-actor--champion" style={actorStyle(c.cx, c.y)}>
+                    <div className="ds-sheet" style={sheetStyle(championArt(c.id).sheet, faceToward({ x: c.cx, y: c.y }, pos))} />
                     {/* Who is who, before you walk: the choice is the walk. The "!" takes its place. */}
                     {bang === c.id ? <span className="ds-actor__bang" aria-hidden="true">!</span> : (
                         <button

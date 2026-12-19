@@ -65,9 +65,16 @@ describe('challenge badges', () => {
         ['badge_challenge_daily_10', { dailyTeamWins: 10 }],
         ['badge_challenge_rivals_5', { winsBy: { cynthia: 5, blue: 5 } }],
         ['badge_challenge_flawless', { flawlessWins: 1 }],
+        ['badge_challenge_keystone', { winsBy: { steven: 1 } }],
+        ['badge_challenge_triple', { tripleWonDays: 1 }],
     ])('%s unlocks from the record', (id, over) => {
         expect(isBadgeUnlocked(id, { challenge: EMPTY_CHALLENGE_RECORD })).toBe(false);
         expect(isBadgeUnlocked(id, { challenge: record(over) })).toBe(true);
+    });
+
+    it('keeps Rival à Altura to Cynthia and Blue, whatever Steven adds', () => {
+        expect(isBadgeUnlocked('badge_challenge_rivals_5', { challenge: record({ winsBy: { cynthia: 5, blue: 5 } }) })).toBe(true);
+        expect(isBadgeUnlocked('badge_challenge_rivals_5', { challenge: record({ winsBy: { cynthia: 5, blue: 4, steven: 9 } }) })).toBe(false);
     });
 
     it('needs five wins over each champion, not five in all', () => {

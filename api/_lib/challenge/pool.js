@@ -22,7 +22,7 @@
  * The text has no `Level:` line: the engine sets every Pokémon to 50.
  */
 
-const block = ({ species, item, ability, nature, evs, moves }) => [
+export const block = ({ species, item, ability, nature, evs, moves }) => [
     item ? `${species} @ ${item}` : species,
     `Ability: ${ability}`,
     evs ? `EVs: ${evs}` : null,
@@ -38,7 +38,7 @@ const block = ({ species, item, ability, nature, evs, moves }) => [
  * 12% against the greedy robot, against a 40–55% target; with Renegade's
  * 252/252 spreads, Friday's won 81% against a 60–75% target.
  */
-const EVEN_SPREAD = '84 HP / 84 Atk / 84 Def / 84 SpA / 84 SpD / 84 Spe';
+export const EVEN_SPREAD = '84 HP / 84 Atk / 84 Def / 84 SpA / 84 SpD / 84 Spe';
 
 const variant = (source, set) => ({ source, showdownText: block({ evs: EVEN_SPREAD, ...set }) });
 
@@ -369,7 +369,158 @@ export const BLUE_POOL = [
     },
 ];
 
-export const POOLS = { cynthia: CYNTHIA_POOL, blue: BLUE_POOL };
+/**
+ * Steven, Hoenn's Champion (2026-12-19) — five regulars, one of four occasionals,
+ * the wildcard, and the Mega of the day as his sixth (`megaPool.js`; Mega
+ * Metagross every Sunday). His regulars are his Champion team in Ruby,
+ * Sapphire, Emerald and Omega Ruby & Alpha Sapphire — the same five in all
+ * three (Wikidex, "Máximo Peñas"). The occasionals are his too: Excadrill and
+ * Archeops at the Pokémon World Tournament (Black 2 & White 2), Carbink and
+ * Aerodactyl in his ORAS League rematch.
+ *
+ *  - `dp`       "Ruby & Sapphire" — the RS moves (`gym-leaders.json`), Sitrus Berry.
+ *  - `platinum` "Emerald" — the ORAS moves (`gym-leaders.json`), Sitrus Berry.
+ *
+ *    Both are calibrated (`RS_CAL`, `ORAS_CAL`). Ruby & Sapphire keeps each
+ *    Pokémon's signature from that game (Skarmory's Spikes, Aggron's Iron Tail,
+ *    Cradily's Ancient Power and Confuse Ray, Armaldo's Slash); Emerald keeps
+ *    the ORAS ones that attack (Night Slash, Extrasensory, Crush Claw). The
+ *    rest — Metal Sound, Cosmic Power, Amnesia, Imprison, Stockpile,
+ *    Autotomize, Brine, Explosion, Hyper Beam, 40–60 power attacks — became
+ *    attacks the same line learns, and every set has a nature for its role.
+ *    Measured with `npm run ai:arena -- --champion steven` (2026-12-19), Mon/Tue
+ *    against the greedy robot: the pure game sets 21%, with real attacks 35%,
+ *    plus the Sitrus Berry and natures 49% over 800 games (Cynthia 42.5%). Wed/Thu:
+ *    36% → 52% here, 58% with his sharper play (`ai/profiles.js`
+ *    `CHAMPION_PROFILES`, Cynthia 59%) — a type-boosting stone, Leftovers and
+ *    Shell Bell all measured worse than the Sitrus Berry.
+ *  - `rematch`  "Omega Ruby & Alpha Sapphire" — stronger sets around the PWT's
+ *               items (Aggron @ Air Balloon, Excadrill @ Focus Sash, Archeops
+ *               @ Sitrus Berry, Cradily @ Expert Belt, Armaldo @ White Herb).
+ *  - `world`    "World Tournament" — competitive sets, our design, with one
+ *               hazard each (Claydol's Stealth Rock, Skarmory's Spikes): four
+ *               Stealth Rock setters played no better.
+ *
+ * The four occasionals are on no RS or ORAS team with known moves, so all their
+ * variants are `design`, in the style of each day.
+ */
+const RS_CAL = 'gym-leaders.json:ruby-sapphire (calibrated)';
+const ORAS_CAL = 'gym-leaders.json:omega-ruby-alpha-sapphire (calibrated)';
+const PWT = 'wikidex:pwt-items';
+
+export const STEVEN_POOL = [
+    {
+        species: 'Skarmory',
+        dexNum: 227,
+        tier: 'frequent',
+        // He opens with it in RS and ORAS.
+        leadWeight: 3,
+        variants: {
+            dp: variant(RS_CAL, { species: 'Skarmory', item: 'Sitrus Berry', ability: 'Keen Eye', nature: 'Adamant', moves: ['Drill Peck', 'Spikes', 'Steel Wing', 'Night Slash'] }),
+            platinum: variant(ORAS_CAL, { species: 'Skarmory', item: 'Sitrus Berry', ability: 'Sturdy', nature: 'Adamant', moves: ['Drill Peck', 'Iron Head', 'Night Slash', 'Rock Slide'] }),
+            rematch: variant(DESIGN, { species: 'Skarmory', item: 'Leftovers', ability: 'Sturdy', nature: 'Impish', moves: ['Spikes', 'Brave Bird', 'Iron Head', 'Roost'] }),
+            world: variant(DESIGN, { species: 'Skarmory', item: 'Rocky Helmet', ability: 'Sturdy', nature: 'Impish', evs: '252 HP / 4 Atk / 252 Def', moves: ['Brave Bird', 'Iron Head', 'Spikes', 'Roost'] }),
+        },
+    },
+    {
+        species: 'Claydol',
+        dexNum: 344,
+        tier: 'frequent',
+        leadWeight: 1,
+        variants: {
+            dp: variant(RS_CAL, { species: 'Claydol', item: 'Sitrus Berry', ability: 'Levitate', nature: 'Quiet', moves: ['Earthquake', 'Psychic', 'Ancient Power', 'Ice Beam'] }),
+            platinum: variant(ORAS_CAL, { species: 'Claydol', item: 'Sitrus Berry', ability: 'Levitate', nature: 'Modest', moves: ['Earth Power', 'Extrasensory', 'Ice Beam', 'Shadow Ball'] }),
+            rematch: variant(DESIGN, { species: 'Claydol', item: 'Light Clay', ability: 'Levitate', nature: 'Modest', moves: ['Earth Power', 'Psychic', 'Ice Beam', 'Light Screen'] }),
+            world: variant(DESIGN, { species: 'Claydol', item: 'Leftovers', ability: 'Levitate', nature: 'Modest', evs: '252 HP / 252 SpA / 4 SpD', moves: ['Earth Power', 'Psychic', 'Ice Beam', 'Stealth Rock'] }),
+        },
+    },
+    {
+        species: 'Aggron',
+        dexNum: 306,
+        tier: 'frequent',
+        leadWeight: 1,
+        variants: {
+            dp: variant(RS_CAL, { species: 'Aggron', item: 'Sitrus Berry', ability: 'Sturdy', nature: 'Adamant', moves: ['Rock Slide', 'Earthquake', 'Iron Tail', 'Double-Edge'] }),
+            platinum: variant(ORAS_CAL, { species: 'Aggron', item: 'Sitrus Berry', ability: 'Rock Head', nature: 'Adamant', moves: ['Iron Head', 'Rock Slide', 'Earthquake', 'Double-Edge'] }),
+            rematch: variant(PWT, { species: 'Aggron', item: 'Air Balloon', ability: 'Rock Head', nature: 'Adamant', moves: ['Head Smash', 'Iron Head', 'Earthquake', 'Autotomize'] }),
+            world: variant(DESIGN, { species: 'Aggron', item: 'Air Balloon', ability: 'Rock Head', nature: 'Adamant', evs: '252 HP / 252 Atk / 4 SpD', moves: ['Head Smash', 'Heavy Slam', 'Earthquake', 'Rock Polish'] }),
+        },
+    },
+    {
+        species: 'Cradily',
+        dexNum: 346,
+        tier: 'frequent',
+        leadWeight: 1,
+        variants: {
+            dp: variant(RS_CAL, { species: 'Cradily', item: 'Sitrus Berry', ability: 'Suction Cups', nature: 'Modest', moves: ['Ancient Power', 'Giga Drain', 'Confuse Ray', 'Sludge Bomb'] }),
+            platinum: variant(ORAS_CAL, { species: 'Cradily', item: 'Sitrus Berry', ability: 'Suction Cups', nature: 'Modest', moves: ['Giga Drain', 'Sludge Bomb', 'Earth Power', 'Ancient Power'] }),
+            rematch: variant(PWT, { species: 'Cradily', item: 'Expert Belt', ability: 'Storm Drain', nature: 'Modest', moves: ['Giga Drain', 'Ancient Power', 'Earth Power', 'Recover'] }),
+            world: variant(DESIGN, { species: 'Cradily', item: 'Leftovers', ability: 'Storm Drain', nature: 'Modest', evs: '252 HP / 252 SpA / 4 SpD', moves: ['Giga Drain', 'Sludge Bomb', 'Earth Power', 'Recover'] }),
+        },
+    },
+    {
+        species: 'Armaldo',
+        dexNum: 348,
+        tier: 'frequent',
+        leadWeight: 1,
+        variants: {
+            dp: variant(RS_CAL, { species: 'Armaldo', item: 'Sitrus Berry', ability: 'Battle Armor', nature: 'Adamant', moves: ['Slash', 'Rock Slide', 'X-Scissor', 'Aqua Tail'] }),
+            platinum: variant(ORAS_CAL, { species: 'Armaldo', item: 'Sitrus Berry', ability: 'Battle Armor', nature: 'Adamant', moves: ['Rock Slide', 'X-Scissor', 'Earthquake', 'Crush Claw'] }),
+            rematch: variant(PWT, { species: 'Armaldo', item: 'White Herb', ability: 'Battle Armor', nature: 'Adamant', moves: ['Stone Edge', 'X-Scissor', 'Earthquake', 'Swords Dance'] }),
+            world: variant(DESIGN, { species: 'Armaldo', item: 'Life Orb', ability: 'Battle Armor', nature: 'Adamant', evs: '252 HP / 252 Atk / 4 SpD', moves: ['Stone Edge', 'X-Scissor', 'Earthquake', 'Swords Dance'] }),
+        },
+    },
+    {
+        species: 'Excadrill',
+        dexNum: 530,
+        tier: 'occasional',
+        leadWeight: 0,
+        variants: {
+            dp: variant(DESIGN, { species: 'Excadrill', item: 'Sitrus Berry', ability: 'Sand Rush', nature: 'Adamant', moves: ['Drill Run', 'Iron Head', 'Rock Slide', 'Hone Claws'] }),
+            platinum: variant(DESIGN, { species: 'Excadrill', item: 'Sitrus Berry', ability: 'Mold Breaker', nature: 'Adamant', moves: ['Earthquake', 'Iron Head', 'Rock Slide', 'X-Scissor'] }),
+            rematch: variant(PWT, { species: 'Excadrill', item: 'Focus Sash', ability: 'Mold Breaker', nature: 'Jolly', moves: ['Earthquake', 'Iron Head', 'Rock Slide', 'Rapid Spin'] }),
+            world: variant(DESIGN, { species: 'Excadrill', item: 'Focus Sash', ability: 'Mold Breaker', nature: 'Jolly', evs: '4 HP / 252 Atk / 252 Spe', moves: ['Earthquake', 'Iron Head', 'Rapid Spin', 'Swords Dance'] }),
+        },
+    },
+    {
+        species: 'Archeops',
+        dexNum: 567,
+        tier: 'occasional',
+        leadWeight: 0,
+        variants: {
+            dp: variant(DESIGN, { species: 'Archeops', item: 'Sitrus Berry', ability: 'Defeatist', nature: 'Adamant', moves: ['Rock Slide', 'Acrobatics', 'Crunch', 'Dragon Claw'] }),
+            platinum: variant(DESIGN, { species: 'Archeops', item: 'Sitrus Berry', ability: 'Defeatist', nature: 'Adamant', moves: ['Rock Slide', 'Acrobatics', 'Dragon Claw', 'Earthquake'] }),
+            rematch: variant(PWT, { species: 'Archeops', item: 'Sitrus Berry', ability: 'Defeatist', nature: 'Jolly', moves: ['Stone Edge', 'Acrobatics', 'Earthquake', 'Roost'] }),
+            world: variant(DESIGN, { species: 'Archeops', item: 'Life Orb', ability: 'Defeatist', nature: 'Jolly', evs: '4 HP / 252 Atk / 252 Spe', moves: ['Stone Edge', 'Dual Wingbeat', 'Earthquake', 'Roost'] }),
+        },
+    },
+    {
+        species: 'Carbink',
+        dexNum: 703,
+        tier: 'occasional',
+        leadWeight: 0,
+        variants: {
+            dp: variant(DESIGN, { species: 'Carbink', item: 'Sitrus Berry', ability: 'Clear Body', nature: 'Quiet', moves: ['Rock Slide', 'Moonblast', 'Psychic', 'Reflect'] }),
+            platinum: variant(DESIGN, { species: 'Carbink', item: 'Sitrus Berry', ability: 'Clear Body', nature: 'Modest', moves: ['Power Gem', 'Moonblast', 'Psychic', 'Reflect'] }),
+            rematch: variant(DESIGN, { species: 'Carbink', item: 'Light Clay', ability: 'Sturdy', nature: 'Bold', moves: ['Power Gem', 'Moonblast', 'Stealth Rock', 'Reflect'] }),
+            world: variant(DESIGN, { species: 'Carbink', item: 'Light Clay', ability: 'Sturdy', nature: 'Bold', evs: '252 HP / 252 Def / 4 SpD', moves: ['Moonblast', 'Power Gem', 'Reflect', 'Light Screen'] }),
+        },
+    },
+    {
+        species: 'Aerodactyl',
+        dexNum: 142,
+        tier: 'occasional',
+        leadWeight: 0,
+        variants: {
+            dp: variant(DESIGN, { species: 'Aerodactyl', item: 'Sitrus Berry', ability: 'Rock Head', nature: 'Adamant', moves: ['Rock Slide', 'Wing Attack', 'Bite', 'Earthquake'] }),
+            platinum: variant(DESIGN, { species: 'Aerodactyl', item: 'Sitrus Berry', ability: 'Rock Head', nature: 'Adamant', moves: ['Rock Slide', 'Aerial Ace', 'Crunch', 'Earthquake'] }),
+            rematch: variant(DESIGN, { species: 'Aerodactyl', item: 'Life Orb', ability: 'Unnerve', nature: 'Jolly', moves: ['Stone Edge', 'Aerial Ace', 'Earthquake', 'Ice Fang'] }),
+            world: variant(DESIGN, { species: 'Aerodactyl', item: 'Focus Sash', ability: 'Unnerve', nature: 'Jolly', evs: '4 HP / 252 Atk / 252 Spe', moves: ['Stone Edge', 'Earthquake', 'Fire Fang', 'Taunt'] }),
+        },
+    },
+];
+
+export const POOLS = { cynthia: CYNTHIA_POOL, blue: BLUE_POOL, steven: STEVEN_POOL };
 
 export const poolFor = (championId) => {
     const pool = POOLS[championId];

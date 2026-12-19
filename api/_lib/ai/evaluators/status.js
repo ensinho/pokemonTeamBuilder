@@ -1,3 +1,4 @@
+import { isAce } from '../ace.js';
 import { maySleepProof, revealedAbility } from './abilities.js';
 
 /**
@@ -35,7 +36,7 @@ export const evaluateStatus = (ctx, move) => {
         if (move.id === 'thunderwave' && !foe.runImmunity('Electric')) return { score: -Infinity, reason: 'immune to Thunder Wave' };
         if (move.flags?.powder && foe.hasType('Grass')) return { score: -Infinity, reason: 'powder immune' };
         if (ability === 'limber') return { score: -Infinity, reason: 'limber' };
-        const ace = me.side.pokemon.find((mon) => mon.species.name === ctx.personality.aceSpecies && !mon.fainted);
+        const ace = me.side.pokemon.find((mon) => isAce(mon, ctx.personality) && !mon.fainted);
         const outspeeds = est.actsFirst(foe, null, me, null) === 1 || (ace && est.actsFirst(foe, null, ace, null) === 1);
         return { score: outspeeds ? 40 * acc : 5 * acc, reason: outspeeds ? 'slow a faster foe' : 'already slower' };
     }

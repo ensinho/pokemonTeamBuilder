@@ -68,6 +68,27 @@ describe('summarizeChallengeRuns', () => {
         expect(record.sweepDays).toBe(0);
     });
 
+    it('keeps the pair facts to Cynthia and Blue, and counts the day all three fell', () => {
+        const record = summarizeChallengeRuns([
+            // Day 1: Cynthia and Steven only — no pair, no triple.
+            run('2026-12-21', 'cynthia', 'daily', 'won'),
+            run('2026-12-21', 'steven', 'daily', 'won'),
+            // Day 2: all three beaten, Blue with an own team.
+            run('2026-12-22', 'cynthia', 'daily', 'won'),
+            run('2026-12-22', 'blue', 'free', 'won'),
+            run('2026-12-22', 'steven', 'daily', 'won'),
+            // Day 3: all three faced, Steven lost.
+            run('2026-12-23', 'cynthia', 'daily', 'won'),
+            run('2026-12-23', 'blue', 'daily', 'won'),
+            run('2026-12-23', 'steven', 'daily', 'lost'),
+        ]);
+        expect(record.winsBy).toEqual({ cynthia: 3, blue: 2, steven: 2 });
+        expect(record.bothPlayedDays).toBe(2);
+        expect(record.bothWonDays).toBe(2);
+        expect(record.bothDailyWonDays).toBe(1);
+        expect(record.tripleWonDays).toBe(1);
+    });
+
     it('needs all four officials won for a sweep', () => {
         const day = (status) => [
             run('2026-11-01', 'cynthia', 'daily', 'won'),
@@ -77,6 +98,8 @@ describe('summarizeChallengeRuns', () => {
         ];
         expect(summarizeChallengeRuns(day('won')).sweepDays).toBe(1);
         expect(summarizeChallengeRuns(day('lost')).sweepDays).toBe(0);
+        // Steven's two wins never stand in for one of the pair's.
+        expect(summarizeChallengeRuns([...day('lost'), run('2026-11-01', 'steven', 'daily', 'won'), run('2026-11-01', 'steven', 'free', 'won')]).sweepDays).toBe(0);
     });
 
     it('counts a win with all six standing as flawless', () => {

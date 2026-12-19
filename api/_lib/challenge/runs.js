@@ -1,7 +1,8 @@
 import { CHAMPIONS, DEFAULT_CHAMPION, ENGINE_VERSION } from './constants.js';
 import { dailyTeamFor } from './dailyTeam.js';
 import { nextResetAt, weekdayOf } from './day.js';
-import { championLineupFor, difficultyFor, publicLineup } from './rotation.js';
+import { publicMega } from './megaPool.js';
+import { championLineupFor, dayMegaFor, difficultyFor, publicLineup } from './rotation.js';
 
 /**
  * Where the challenge lives in Firestore, and the documents it writes.
@@ -54,10 +55,16 @@ export const championSuffix = (championId) => (!championId || championId === DEF
 export const officialRunId = (uid, dayKey, championId = DEFAULT_CHAMPION, board = 'daily') => `${uid}_${dayKey}${championSuffix(championId)}${board === 'free' ? '_free' : ''}`;
 export const practiceRunId = (officialId, n) => `${officialId}_p${n}`;
 
-/** The public document of the day: what the Home card and the arena show. */
+/**
+ * The public document of the day: what the Home card and the arena show. A
+ * champion whose ace is the Mega of the day (Steven) shows it here — forme,
+ * types, stone and ability, never its set (Enzo, 2026-12-19: revealed before
+ * the battle, so the player can build against it).
+ */
 export const buildDayDoc = ({ dayKey, championId, aiVersion, nowMs }) => {
     const difficulty = difficultyFor(dayKey);
     const daily = dailyTeamFor(dayKey, championId);
+    const mega = dayMegaFor(dayKey, championId);
     return {
         dayKey,
         championId,
@@ -67,6 +74,7 @@ export const buildDayDoc = ({ dayKey, championId, aiVersion, nowMs }) => {
         weekday: weekdayOf(dayKey),
         lineup: publicLineup(championLineupFor(dayKey, championId)),
         dailyTeam: { showdownText: daily.showdownText, members: daily.members },
+        ...(mega ? { mega: publicMega(mega) } : {}),
         nextResetAt: nextResetAt(nowMs),
         engineVersion: ENGINE_VERSION,
         aiVersion,

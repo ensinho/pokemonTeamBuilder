@@ -64,7 +64,17 @@ export const CHOICE_PATTERN = /^(move [1-4]( mega| terastallize| zmove)?|switch 
 export const CHAMPIONS = {
     cynthia: { name: 'Cynthia', trainerSprite: 'cynthia-gen4' },
     blue: { name: 'Blue', trainerSprite: 'blue' },
+    // Steven's sixth is the Mega of the day (`megaPool.js`): `ace: 'mega'`
+    // makes the rotation draw it instead of reading a `core` pool entry.
+    steven: { name: 'Steven', trainerSprite: 'steven', ace: 'mega' },
 };
 
 export const DEFAULT_CHAMPION = 'cynthia';
 export const CHAMPION_IDS = Object.keys(CHAMPIONS);
+
+/**
+ * Weekday (0 = Sunday) → difficulty: Mon/Tue DP, Wed/Thu Platinum, Fri/Sat
+ * Rematch, Sun World. Here, not in rotation.js, because the Mega of the day
+ * (`megaPool.js`) counts its own days by it too.
+ */
+export const DIFFICULTY_BY_WEEKDAY = ['world', 'dp', 'dp', 'platinum', 'platinum', 'rematch', 'rematch'];

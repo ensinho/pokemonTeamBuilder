@@ -556,6 +556,14 @@ const EMBLEM_GLYPHS = {
             <rect x="30" y="64" width="40" height="6" rx="2" />
         </g>
     ),
+    // The Key Stone (2026-12-19, Steven): the orb with Mega Evolution's helix.
+    keystone: (rim) => (
+        <g>
+            <circle cx="50" cy="50" r="20" fill="#ffffff" stroke={rim} strokeWidth="3" />
+            <path d="M41 38 C56 42 44 58 59 62" fill="none" stroke={rim} strokeWidth="4.5" strokeLinecap="round" />
+            <path d="M59 38 C52 40 50 44 50 50" fill="none" stroke={rim} strokeWidth="4.5" strokeLinecap="round" opacity="0.45" />
+        </g>
+    ),
 };
 
 const createEmblemSvg = ({ id, shape, from, to, rim, glyph }) => {
@@ -928,6 +936,34 @@ export const BADGES_LIST = [
         ...challengeBadge((c) => c.sweepDays, 1),
         Icon: createEmblemSvg({ id: 'emChSweep', shape: 'diamond', from: '#fef08a', to: '#f59e0b', rim: '#78350f', glyph: 'star' }),
         accentColor: '#f59e0b',
+    },
+    {
+        id: 'badge_challenge_keystone',
+        key: 'challenge_keystone',
+        nameEn: 'Key Stone',
+        namePt: 'Pedra-Chave',
+        descEn: 'A bond answered with a bond. Earned by beating Steven and his Mega of the day.',
+        descPt: 'Um vínculo respondido com outro. Conquistada ao vencer o Steven e a Mega do dia dele.',
+        reqEn: 'Beat Steven',
+        reqPt: 'Vencer o Steven',
+        category: 'challenge',
+        ...challengeBadge((c) => c.winsBy?.steven || 0, 1),
+        Icon: createEmblemSvg({ id: 'emChKeystone', shape: 'circle', from: '#a5f3fc', to: '#0e7490', rim: '#164e63', glyph: 'keystone' }),
+        accentColor: '#0e7490',
+    },
+    {
+        id: 'badge_challenge_triple',
+        key: 'challenge_triple',
+        nameEn: 'Triple Crown',
+        namePt: 'Coroa Tripla',
+        descEn: 'Sinnoh, Kanto and Hoenn in a single day. Earned by beating Cynthia, Blue and Steven on the same day.',
+        descPt: 'Sinnoh, Kanto e Hoenn num dia só. Conquistada ao vencer a Cynthia, o Blue e o Steven no mesmo dia.',
+        reqEn: 'Beat all three champions in one day',
+        reqPt: 'Vencer os três campeões no mesmo dia',
+        category: 'challenge',
+        ...challengeBadge((c) => c.tripleWonDays, 1),
+        Icon: createEmblemSvg({ id: 'emChTriple', shape: 'hexagon', from: '#fef3c7', to: '#d97706', rim: '#78350f', glyph: 'crown' }),
+        accentColor: '#d97706',
     },
     {
         id: 'badge_challenge_daily_10',
