@@ -1,7 +1,9 @@
 import { AI_VERSION, decide } from '../ai/index.js';
 import { DOUBLES_AI_VERSION } from '../ai/doubles/index.js';
 import { FEATURE_VERSION } from '../ai/features.js';
-import { trainingRow, winProbFull } from '../ai/observe.js';
+import { championHpShare } from '../ai/doubles/features.js';
+import { trainingRow, winProbDoublesFull, winProbFull } from '../ai/observe.js';
+import DOUBLES_WIN_MODEL from '../ai/models/winprob-doubles-v1.js';
 import WIN_MODEL from '../ai/models/winprob-v1.js';
 import {
     CHAMPION_IDS, CHAMPIONS, CHOICE_PATTERN, DEFAULT_CHAMPION, DOUBLES_CHOICE_PATTERN, ENGINE_VERSION, GAME_TYPES,
@@ -106,21 +108,26 @@ const resolveTeam = (team, dayKey, championId, gameType = 'singles') => {
  * and its mark — the battle turn and the player's log length at that moment.
  */
 /**
- * A double battle's point on the curve (F4), until the doubles model (M2, F5):
- * the player's share of the HP left on both teams. The singles model reads one
- * Pokémon a side, so it would describe a battle that isn't being played.
+ * The player's win chance now, for the curve: the M1 model in singles; in
+ * doubles the doubles win model (F5), which reads both positions — M1 reads one
+ * Pokémon a side and would describe a battle that isn't being played. Until F5
+ * the doubles curve was the player's share of the HP left on both teams; it
+ * stays as the fallback, so a point the model can't take never costs a move.
  */
-const hpShare = (battle) => {
-    const left = (side) => side.pokemon.reduce((sum, mon) => sum + (mon.fainted || !mon.maxhp ? 0 : mon.hp / mon.maxhp), 0);
-    const [mine, theirs] = battle.sides.map(left);
-    return mine + theirs > 0 ? Math.round((1000 * mine) / (mine + theirs)) / 1000 : null;
+const winPoint = (battle, gameType, models) => {
+    if (gameType !== 'doubles') return winProbFull(snapshot(battle), models.singles);
+    try {
+        const p = winProbDoublesFull(snapshot(battle), models.doubles);
+        if (p !== null) return p;
+    } catch {
+        // The fallback below.
+    }
+    const share = championHpShare(battle);
+    return share === null ? null : Math.round(1000 * (1 - share)) / 1000;
 };
 
-/** The player's win chance now: the M1 model in singles, the HP share in doubles. */
-const winPoint = (battle, gameType, model) => (gameType === 'doubles' ? hpShare(battle) : winProbFull(snapshot(battle), model));
-
-const firstCurvePoint = (battle, lineCount, model, gameType = 'singles') => {
-    const p = winPoint(battle, gameType, model);
+const firstCurvePoint = (battle, lineCount, models, gameType = 'singles') => {
+    const p = winPoint(battle, gameType, models);
     return p === null
         ? { winCurve: [], winMarks: [] }
         : { winCurve: [p], winMarks: [{ turn: battle.turn, line: lineCount }] };
@@ -133,10 +140,12 @@ const curveFields = (curve = [], marks = []) => (curve?.length
 
 /**
  * @param {{db: object, appId: string, now?: () => number, randomInt: (n: number) => number,
- *          model?: object|null}} deps
+ *          model?: object|null, doublesModel?: object|null}} deps
+ *        `model` is M1 (singles' curve and the AI's lookahead), `doublesModel` the doubles curve's.
  */
-export const createChallengeService = ({ db, appId, now = () => Date.now(), randomInt, model = WIN_MODEL }) => {
+export const createChallengeService = ({ db, appId, now = () => Date.now(), randomInt, model = WIN_MODEL, doublesModel = DOUBLES_WIN_MODEL }) => {
     const p = paths(appId);
+    const models = { singles: model, doubles: doublesModel };
 
     // Sua liga (2026-11-06): the caller's friends, read once per request.
     // Best-effort — a failure only means no friends board this time.
@@ -468,7 +477,7 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
                 choices: [],
                 aiTrace: [],
                 said: spoken.said,
-                ...firstCurvePoint(match.battle, lines.length, model, gameType),
+                ...firstCurvePoint(match.battle, lines.length, models, gameType),
                 training: [],
             });
             if (practice) tx.update(ref(p.run(officialId)), { practiceCount: practiceN, activePracticeId: runId, updatedAt: stamp });
@@ -550,7 +559,7 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
         const out = outcome(battle);
         const status = out.ended ? (out.winner === 'p1' ? 'won' : 'lost') : 'active';
         const newLines = match.lines.p1.slice(run.lineCount);
-        const winNow = winPoint(battle, gameType, model);
+        const winNow = winPoint(battle, gameType, models);
         const winCurve = winNow === null ? (secret.winCurve || []) : [...(secret.winCurve || []), winNow];
         // Where each point was taken: the battle turn and the player's log length,
         // so the result can name what caused the biggest swing.

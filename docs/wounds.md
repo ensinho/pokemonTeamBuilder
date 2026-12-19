@@ -14,6 +14,13 @@ and the **files** touched. Severity tags: `bug` · `dispattern` · `perf` · `se
 
 ## Resolved wounds
 
+### 2026-12-19 — The Champion Challenge's result chart was a sliver on the desktop console `bug`
+- **Symptom:** at 1440 the "Sua chance de vencer" chart above the result was 52 px tall in singles and 9 px in doubles: a thin line under the title, with the "maior virada" card filling the screen. The phone looked fine.
+- **Root cause:** `.ds-report` stacked head, chart (`flex: 1`) and swing card in one column. On the desktop console the top screen is ~3:1 (830×261, `--px` 3.24), so the head and card, sized in `--px`, took almost all the height, and the chart was the flex item that absorbed the shortfall. Doubles made it worse because its swing line ("Turn 1: Sunflora used Earth Power") is longer.
+- **Fix:** `.ds-report` is a size container (`container: ds-report / size`) around a new `.ds-report__body`; `@container ds-report (min-aspect-ratio: 2 / 1)` lays out head and chart on the left, with the swing card spanning the right column and its lines smaller and wrapping. The chart is now 140–167 px on the desktop. The phone (≈4:3) is unchanged (177.6 px). Found while verifying the doubles win model's curve (F5).
+- **Correct pattern:** content sized in `--px` inside a DS screen is checked at the desktop console's aspect too, not only the phone's. The protagonist (the chart) is never the flex item that gives up space; when the screen's shape changes, rearrange the layout instead of letting it be squeezed.
+- **Files:** `src/components/views/challenge/ds/DsBattleReport.jsx`, `src/styles/champion-challenge-ds.css`
+
 ### 2026-12-19 — A PvP choice could carry a second command into the sim (`>forcewin`, `>eval`) `bug` `security`
 - **Symptom:** any player in a friend battle could POST a choice such as `"move 1\n>forcewin p1"` and win on the spot. With `"move 1\n>eval …"` they could run code inside the `battle-turn` function, and the result came back printed in their own log (`||<<< 42` for `>eval 6*7`, measured). The function holds the Firebase admin credentials in its environment.
 - **Root cause:** `battle-turn.js` checked only the choice's length (≤ 60) and trimmed its ends. The choice is stored and replayed as `>p1 <choice>`, written to `BattleStreams.BattleStream`, and that stream **splits its input on newlines and runs every line that starts with `>`** as a command: `forcewin`, `forcelose`, `reseed`, `eval`… A newline inside a JSON string survives `trim()`. The Champion Challenge never had it: it calls `battle.choose()` directly (no stream) and checks `CHOICE_PATTERN`.

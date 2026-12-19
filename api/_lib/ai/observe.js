@@ -1,9 +1,11 @@
+import { doublesWinFeatures } from './doubles/features.js';
 import { createEstimator } from './estimate.js';
 import { foeOptionFeatures, winFeatures } from './features.js';
 import { estimationClone, fogClone } from './fog.js';
 import { knowledgeFrom } from './knowledge.js';
 import { memoryFrom } from './memory.js';
 import { predictWin } from './model.js';
+import DOUBLES_WIN_MODEL from './models/winprob-doubles-v1.js';
 import WIN_MODEL from './models/winprob-v1.js';
 import { legalOptions } from './options.js';
 
@@ -58,4 +60,14 @@ export const winProbFull = (snapshot, model = WIN_MODEL) => {
     const [p1, p2] = est.battle.sides;
     if (!p1.active[0] || !p2.active[0]) return null;
     return round3(1 - predictWin(model, winFeatures({ battle: est.battle, est })));
+};
+
+/**
+ * The same point in a double battle (F5): P(player wins) from the doubles win
+ * model, which reads both positions of each side (`doubles/features.js`).
+ */
+export const winProbDoublesFull = (snapshot, model = DOUBLES_WIN_MODEL) => {
+    if (!model) return null;
+    const est = createEstimator(estimationClone(snapshot));
+    return round3(1 - predictWin(model, doublesWinFeatures({ battle: est.battle, est })));
 };

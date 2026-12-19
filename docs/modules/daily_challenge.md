@@ -74,7 +74,7 @@ Every champion is also played **two on two** (Enzo, 2026-12-19: "cada campeão e
 - **Runs:** `{uid}_{day}{_champ}{_free}_d` (`officialRunId(…, gameType)`), `gameType: 'doubles'` on the run, `aiVersion: DOUBLES_AI_VERSION`. Four officials a champion a day; **one battle at a time** across all four (`start` reads them all). `state` shows a battle in progress of either type first and says which (`gameType`), and sends `officialsByGameType`; the picker's switch reads it, so changing format fetches nothing.
 - **Grammar:** a doubles run takes `DOUBLES_CHOICE_PATTERN` only (`move 1 2, switch 4`, `pass`, targets `-2…2`), a singles run `CHOICE_PATTERN` only; a newline never passes either.
 - **Boards:** `challengeRanks/{day}{_champ}_doubles` and `week-…{_champ}_doubles` — today's readers (Home, Centro, recap, notes) never see them. `state.ranksByChampion[id].doubles` rides beside the singles boards. Stats and streak are **shared**: a day counts once per champion whatever was played (as the two boards already did).
-- **Not in doubles (yet):** KO hints (they read one Pokémon a side), the anonymous training rows (singles features — so the privacy line is hidden on the doubles picker), the Pokégear "passed you" note (it names no format). **The curve** is the player's share of the HP left until the doubles model (M2, F5); the M1 model reads one Pokémon a side.
+- **Not in doubles (yet):** KO hints (they read one Pokémon a side), the anonymous training rows (singles features — so the privacy line is hidden on the doubles picker), the Pokégear "passed you" note (it names no format). **The curve** is the doubles win model's (F5, below); the M1 model reads one Pokémon a side.
 - **The AI** (`api/_lib/ai/doubles/`, `decide` hands it any request with two positions): each position's actions scored with the singles estimator, then every pair (focus fire, overkill, spread ×0.75, a partner hit, Protect under fire, Fake Out, Helping Hand, Follow Me, Tailwind, Trick Room, screens), `pick` at doubles' own temperatures (`DOUBLES_PROFILES`), and the pick checked against the sim on a clone — a refused pair is never sent. No lookahead. ~8 ms a decision (p95 ≤ 17 ms). The fuzz (`doubles/index.test.js`) plays a week × every champion to the end with zero refusals.
 - **Calibration** (`npm run ai:arena -- --doubles --champion <id>`, 100 games a cell, vs the greedy robot; targets a step below singles: dp 30–45, platinum 40–55, rematch 50–65, world ≥ 60):
 
@@ -84,10 +84,31 @@ Every champion is also played **two on two** (Enzo, 2026-12-19: "cada campeão e
   | Blue | 29.0% | 49.0% | 59.0% | 71.0% |
   | Steven | 37.0% | 48.0% | 51.0% | 55.0% |
 
-  vs random 85–100%; zero illegal, zero unfinished. Blue's Monday is his Red & Blue sets (no temperature moved it); Steven's steel line is the weakest in doubles and already picks outright from Thursday — both "better easy than unfair", and the M2 is the lever.
+  vs random 85–100%; zero illegal, zero unfinished. Blue's Monday is his Red & Blue sets (no temperature moved it); Steven's steel line is the weakest in doubles and already picks outright from Thursday — both "better easy than unfair". The lever is a doubles lookahead scored by the doubles win model (F5 below) — not built: it means re-calibrating all twelve cells.
 - **Client:** the picker's **Simples | Dupla** (`DsTeamPicker` `gameType`/`onGameType`, ◀ ▶ on the console; the second pip steps out) swaps the Time do dia below in the same frame and the A button says "Dupla contra Steven". Remembered per champion in `ptb:challenge:gameType` (a trainer key). The VS card wears a Dupla badge. The battle is the friend battles' doubles stage (`DsBattleSceneDoubles`, per-slot picks, the target picker) — nothing challenge-specific.
 - **The ranking's card** (`RankingCard` in `ChallengeRanking.jsx`, `rankingCard` in `utils/challengeView.js`): Simples and Dupla down the side, Do dia · Seu time · Semana across; one cell = one list, so the card is the only filter (it replaces the board tabs once doubles is open or on a board). A cell shows your place on the one gold pill, ✗ for a loss, ▶ for a battle in progress, a dot when open, and how many played. `rankingStart` / `boardAfterSwitch` take the game type.
 - **Verify:** `npx vitest run api/challenge-doubles.test.js api/_lib/ai/doubles src/utils/challengeView.test.js src/store/useChampionChallengeStore.test.js`.
+
+### The doubles win model (2026-12-19, F5)
+
+The plan's "M2 de duplas" — named `winprob-doubles-v1` in code, because `M2` there is the player-move model. A logistic regression like M1, over **eight features that read both positions** (`api/_lib/ai/doubles/features.js`, the one source for data, training and the curve): Pokémon left, HP left (all six and the two on the field), the best hit each live Pokémon has into the other side's field (summed, hers minus theirs), the speed edge over every pair of actives (Trick Room included, via `est.actsFirst`), Tailwind and the screens, boosts and status. Always from her side, with **full information** — it draws only the post-battle chart and feeds her `turned` / `confident` lines (which the HP share almost never reached); the doubles AI does not decide with it.
+
+```bash
+npm run ai:dataset -- --doubles --battles 2000   # ~4 min → scratch/ai-data/selfplay-doubles.ndjson
+npm run ai:train -- --doubles                    # → api/_lib/ai/models/winprob-doubles-v1.js + report-doubles.md
+```
+
+Self-play with `doublesRobotChoice('epsilon')` on both sides, half the real matchup (each champion's six against that day's doubles Time do dia, the three in turn), half random teams; split 70/30 by battle. The bar is the plan's: lower log-loss and Brier than the HP share it replaced, ECE ≤ 0.05 (`ai-train` refuses to write it otherwise; `features.test.js` re-checks the committed metrics). 2,000 battles, 15,693 turn rows, 4,704 on test:
+
+| Predictor (test) | Log-loss ↓ | Brier ↓ | Accuracy | ECE ↓ |
+|---|---|---|---|---|
+| Coin flip | 0.693 | 0.250 | — | — |
+| More Pokémon left | 0.573 | 0.193 | 66.5% | 0.062 |
+| HP share (the F4 curve) | 0.579 | 0.197 | 71.2% | 0.117 |
+| HP share, calibrated | 0.514 | 0.172 | 73.6% | 0.032 |
+| **Doubles win model, 8 features** | **0.464** | **0.155** | **76.4%** | **0.022** |
+
+It also clears M1's absolute bar (log-loss ≤ 0.50). Standardised weights: Pokémon left 1.02, HP left 0.79, HP on the field 0.61, hits into the field 0.58, speed 0.34, boosts 0.19, status 0.14, field −0.04 — the robots never set Tailwind or a screen, so that weight waits for human battles (F6). A point costs ~4 ms (p95 7 ms). `actions.js` `winPoint` keeps the HP share as the fallback: no model, or a model that throws, never costs the player a move.
 
 ## Champions (2026-11-05)
 

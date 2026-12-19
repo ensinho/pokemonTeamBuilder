@@ -3501,14 +3501,19 @@
 .ds-report {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: calc(4 * var(--px));
+    container: ds-report / size;
     padding: calc(6 * var(--px));
     background:
         repeating-linear-gradient(135deg, transparent 0 calc(6 * var(--px)), color-mix(in srgb, var(--ds-box-inner) 12%, transparent) calc(6 * var(--px)) calc(8 * var(--px))),
         var(--ds-paper);
     color: var(--ds-ink);
+}
+
+.ds-report__body {
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--px));
+    height: 100%;
 }
 
 .ds-report__head {
@@ -3623,6 +3628,40 @@
 .ds-report__line.is-soft {
     color: var(--ds-ink-soft);
     font-size: calc(8 * var(--px));
+}
+
+/* A wide, short top screen (the desktop console, ~3:1): stacked, the swing
+   card left the chart a sliver (2026-12-19: 52 px in singles, 9 in doubles,
+   whose swing reads longer). Side by side, the chart keeps the height. */
+@container ds-report (min-aspect-ratio: 2 / 1) {
+    .ds-report__body {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: calc(4 * var(--px)) calc(8 * var(--px));
+    }
+
+    .ds-report__head {
+        grid-column: 1;
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+
+    .ds-report__chart { grid-column: 1; }
+
+    .ds-report__swing {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        align-self: center;
+    }
+
+    .ds-report__line {
+        font-size: calc(7 * var(--px));
+        line-height: calc(10 * var(--px));
+        white-space: normal;
+    }
+
+    .ds-report__line.is-soft { font-size: calc(6 * var(--px)); }
 }
 
 /* ── Motion ──────────────────────────────────────────────────────────── */

@@ -1,6 +1,6 @@
 # Plano — Steven e a Mega do dia, a batalha mais fluida e a Batalha Dupla
 
-> **Status (2026-12-19): F0, F1, F2, F3 e F4 estão feitas.** O Steven e a Mega
+> **Status (2026-12-19): F0 a F5 estão feitas.** O Steven e a Mega
 > do dia estão no ar no branch, calibrados e testados. A passada de UX da
 > batalha (B0–B6) também. A Batalha Dupla entre amigos (F3) e os campeões em
 > dupla (F4) estão prontos e liberados primeiro para o admin e os `devFriend`
@@ -8,7 +8,8 @@
 > vivas são as seções "Steven and the Mega of the day", "Champions in doubles"
 > e "The battle UX pass" de [`daily_challenge.md`](../modules/daily_challenge.md)
 > e "Double battles" de [`friend_battles.md`](../modules/friend_battles.md). A
-> F5 (o M2 de duplas) continua como plano. Onde a implementação divergiu deste
+> F5 (o M2 de duplas) também: a curva de dupla é dele ("The doubles win model"
+> em `daily_challenge.md`). Onde a implementação divergiu deste
 > texto, a nota "**Feito:**" da seção diz como ficou.
 > Os sprites do Steven estão no repositório, em `assets-src/challenge/steven/`.
 > O sistema atual está em [`daily_challenge.md`](../modules/daily_challenge.md)
@@ -512,7 +513,15 @@ Regras:
 > - **Calibração** (100 jogos por casa, contra o robô guloso): Cynthia
 >   37/49/48/77%, Blue 29/49/59/71%, Steven 37/48/51/55% (dp/platinum/
 >   rematch/world). O dp do Blue e o world do Steven ficam um passo abaixo do
->   alvo — "melhor fácil do que injusto"; o M2 é a alavanca.
+>   alvo — "melhor fácil do que injusto".
+>
+> **Feito (F5):** o M2 de duplas (`winprob-doubles-v1`, oito variáveis que
+> leem as duas posições) desenha a curva e alimenta as falas da campeã. No
+> teste (2.000 batalhas de autojogo, divisão por batalha): log-loss **0,464**
+> contra **0,579** da parcela de HP (0,514 mesmo calibrada), Brier 0,155
+> contra 0,197, ECE 0,022. A parcela de HP ficou como reserva. A IA de dupla
+> **não** decide com ele: isso pede um lookahead de dupla e recalibrar as doze
+> casas — é o próximo passo para o dp do Blue e o world do Steven.
 
 ### C3. O ranking organizado: a cartela 2×2
 
@@ -583,7 +592,7 @@ Time do dia ou Seu time. Para isso não virar uma tabela confusa:
 | **F2** UX rápida | B1, B2, B3 (dicas Seg–Qui), B4, B5 | Linha de base −30% · `/verify-ui` a 1440 e 390, escuro e claro | baixo |
 | **F3** Dupla entre amigos | C0, C1, C4, C5, **sem IA** | Batalha real com duas contas · desmaio com pedido de um lado · uma Mega por turno · replay idêntico · liberada primeiro para `devFriend` | médio |
 | **F4** Campeões em dupla | C2 e C3 (IA, cartela, dados) | `ai:arena --doubles` dentro do alvo · zero ilegais no fuzz · cartela a 390 px | **alto**: é IA nova |
-| **F5** Fino | M2 de duplas, B6 selos | M2 com log-loss abaixo da aproximação por HP | médio |
+| **F5** Fino ✅ | M2 de duplas, B6 selos | M2 com log-loss abaixo da aproximação por HP (0,464 contra 0,579) | médio |
 
 **Por que os amigos vêm antes da IA.** A F3 testa o cliente de dupla **com
 pessoas** antes de um robô depender dele. É ensaiar a peça com atores antes de

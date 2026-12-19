@@ -147,11 +147,17 @@ describe('the Champion Challenge in doubles', () => {
         expect(['won', 'lost']).toContain(finished.status);
         expect(refusedByTheSim).toBeLessThan(5);
         expect(roundLines(runId).join('\n')).toMatch(/\|win\|/);
-        // The curve in doubles is the HP share (the M1 model reads one Pokémon a side): it ends where the battle did.
+        // The curve in doubles is the doubles win model's (F5; M1 reads one Pokémon a side).
+        // The opening's HP share is exactly 0.5: a point off it is the model, not the fallback.
         const curve = finished.winChanceCurve;
         expect(curve.length).toBeGreaterThan(2);
-        expect(curve[0]).toBe(0.5);
-        expect(curve[curve.length - 1]).toBe(finished.status === 'won' ? 1 : 0);
+        expect(curve.every((p) => p >= 0 && p <= 1)).toBe(true);
+        expect(curve[0]).not.toBe(0.5);
+        expect(curve[0]).toBeGreaterThan(0.05);
+        expect(curve[0]).toBeLessThan(0.95);
+        // It ends on the winner's side.
+        if (finished.status === 'won') expect(curve[curve.length - 1]).toBeGreaterThan(0.5);
+        else expect(curve[curve.length - 1]).toBeLessThan(0.5);
         // Her answers were legal every time: nothing fell back to the sim's default.
         expect(secretDoc(runId).aiTrace.filter((trace) => trace?.refused)).toEqual([]);
 

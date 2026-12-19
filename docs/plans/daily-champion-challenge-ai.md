@@ -50,8 +50,8 @@ api/_lib/ai/
   estimate.js           createEstimator(clone) → damage, actsFirst, threatOf, bestMoveAgainst (§6)
   features.js           variáveis dos modelos (fonte única: jogo, coleta e treino) — documento de ML
   model.js              predictWin / predictActions — documento de ML
-  models/               winprob-v1.js (treinado), foe-v0.js (pesos de mão)
-  observe.js            trainingRow (linha anônima) e winProbFull (ponto da curva pós-batalha)
+  models/               winprob-v1.js (treinado), winprob-doubles-v1.js (curva de dupla, F5), foe-v0.js (pesos de mão)
+  observe.js            trainingRow (linha anônima), winProbFull e winProbDoublesFull (ponto da curva pós-batalha)
   options.js            legalOptions(request) → [{choice, kind, moveId?, slot?, species?}]
   foeModel.js           predictFoe({est, foe, me, memory}) → {moves: [{id, p, exp}], pSwitch, top}
   evaluators/

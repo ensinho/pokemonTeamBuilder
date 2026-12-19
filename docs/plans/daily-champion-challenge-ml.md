@@ -93,6 +93,18 @@ O que cada linha ensinou:
    - a curva;
    - o turno da maior virada, com a jogada que a causou (por exemplo, "Turno 12: Garchomp nocauteou Pelipper").
 
+### M1 de dupla (2026-12-19)
+
+O M1 lê um Pokémon de cada lado (`active[0]`); numa batalha dupla ele descreveria
+metade do campo. A batalha dupla contra os campeões tem um modelo próprio, do
+mesmo tipo (logística), com oito variáveis que leem as duas posições:
+`winprob-doubles-v1` em `api/_lib/ai/doubles/features.js`. Ele só desenha a curva
+pós-batalha e alimenta as falas; a IA de dupla não decide com ele. Log-loss 0,464
+no teste, contra 0,579 da parcela de HP que ele substituiu. Treino, números e
+limites: "The doubles win model" em
+[`daily_challenge.md`](../modules/daily_challenge.md). (O plano da temporada do
+Steven o chama de "M2 de duplas"; aqui M2 é a previsão da jogada.)
+
 ### M2 — Próxima jogada do jogador
 - **Forma:** para cada opção legal do jogador `a`, um vetor `φ(a)`; `P(a) = softmax(w·φ(a))`.
 - A previsão heurística de hoje (`exp(E[dano]/15)`, documento da IA §9) **é este mesmo modelo** com uma variável só e peso `1/15`. Começamos com esses pesos "de mão" e trocamos pelos aprendidos quando houver dados. A estrutura do código não muda.
