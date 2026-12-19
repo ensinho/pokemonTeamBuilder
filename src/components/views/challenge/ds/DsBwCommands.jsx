@@ -8,6 +8,7 @@ import { hpTone } from '../../../../utils/battleState';
 import { moveMatchup, multiplierLabel } from '../../../../utils/moveMatchup';
 import { play } from '../../../../utils/challengeSfx';
 import { moveChoosable } from '../../../../hooks/useBattleCommands';
+import { megaDisplayName } from '../../../../hooks/useMegaStones';
 import { DsTeamSheet } from './DsTeamSheet';
 import { DsTextBox } from './DsTextBox';
 
@@ -266,14 +267,17 @@ function DossierGrid({ cmd, foe, championName, title, typesOf }) {
             <p className="bw-sheet__title">{title || t('challenge.poketch.dossier', { name: championName })}</p>
             <ul className="bw-sheet__grid">
                 {foe.map((mon, index) => {
-                    const icon = mon.species ? getBattleIcon(mon.species) : null;
-                    const name = mon.revealed ? mon.species : t('challenge.poketch.unknown');
-                    const types = mon.revealed && typesOf ? typesOf(mon.species) : [];
+                    // The Mega of the day (Steven) is announced: its Mega and its types from the start.
+                    const drawn = mon.mega || mon.species;
+                    const icon = drawn ? getBattleIcon(drawn) : null;
+                    const known = mon.revealed || Boolean(mon.mega);
+                    const name = mon.mega ? megaDisplayName(mon.mega) : mon.revealed ? mon.species : t('challenge.poketch.unknown');
+                    const types = known && typesOf ? typesOf(drawn) : [];
                     return (
                         // Her sending order is fixed for the day.
-                        <li key={index} className={`bw-card is-foe ${mon.revealed ? 'is-revealed' : ''} ${mon.fainted ? 'is-fainted' : ''}`}>
+                        <li key={index} className={`bw-card is-foe ${known ? 'is-revealed' : ''} ${mon.mega ? 'is-mega' : ''} ${mon.fainted ? 'is-fainted' : ''}`}>
                             {icon?.url
-                                ? <img src={icon.url} alt={name} width={40} height={30} decoding="async" draggable="false" onError={(e) => handleBattleSpriteError(e, mon.species)} />
+                                ? <img src={icon.url} alt={name} width={40} height={30} decoding="async" draggable="false" onError={(e) => handleBattleSpriteError(e, drawn)} />
                                 : <span className="bw-card__unknown" aria-label={name}>?</span>}
                             <span className="bw-card__text">
                                 <span className="bw-card__name">{name}</span>

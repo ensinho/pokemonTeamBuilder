@@ -1,7 +1,11 @@
 # Plano — Steven e a Mega do dia, a batalha mais fluida e a Batalha Dupla
 
-> **Status: plano com as decisões do Enzo (2026-12-19).** Ainda não há código.
-> Os sprites do Steven já estão no repositório, em `assets-src/challenge/steven/`.
+> **Status (2026-12-19): a F1 está feita** — o Steven e a Mega do dia estão no
+> ar no branch, calibrados e testados; a referência viva é a seção "Steven and
+> the Mega of the day" de [`daily_challenge.md`](../modules/daily_challenge.md).
+> F0 e F2–F5 continuam como plano. Onde a implementação divergiu deste texto, a
+> nota "**Feito:**" da seção diz como ficou.
+> Os sprites do Steven estão no repositório, em `assets-src/challenge/steven/`.
 > O sistema atual está em [`daily_challenge.md`](../modules/daily_challenge.md)
 > e [`friend_battles.md`](../modules/friend_battles.md).
 > Os números "medidos" vêm do `@pkmn/sim` 0.10.11 em `node_modules`, rodado em
@@ -152,6 +156,14 @@ que a IA já usa:
 | Qua/Qui | platinum | ≤ 610 | 43 |
 | Sex/Sáb | rematch | ≤ 630 | 59 |
 | **Dom** | world | — | **Mega Metagross, sempre** (decisão 3) |
+
+> **Feito:** as faixas ficaram **disjuntas**, para a Mega de cada dia ter a
+> cara do dia (uma Mega fraca não cai num sábado): dp ≤ 590 → **29**,
+> platinum 591–610 → **12**, rematch 611–640 + Mawile e Medicham → **22**,
+> domingo a Metagross. A **Mega Golisopod** saiu (Emergency Exit tira a Mega do
+> campo no primeiro golpe forte; a IA não a joga bem). Os sets são curados à mão
+> em `megaSets.js` (não gerados), e `spreadOf` dá à sexta o spread completo da
+> natureza dela.
 
 **A exceção de propósito: a Mega Metagross.** Ela tem BST 700 e é Uber na
 NatDex, ou seja, fica **fora da faixa**. Ela é o chefe da semana, e o "não tanto"
@@ -591,14 +603,17 @@ trazer o autômato.
 
 ## 8. O que ainda falta decidir
 
-1. **PvP em dupla: uma Mega por batalha**, como nos jogos? Recomendo **sim**.
-   O Multi Mega Mod fica só para os campeões.
-2. **Selos (B6):** aparecem no cartão de treinador, ou só no resultado?
-   Recomendo **só no resultado** até o M2.
-3. **Créditos da arte:** o "Steven Hair" é do **kimmylube**. Os outros três
-   arquivos não têm autor registrado. Você sabe de onde vieram?
-4. **A Mega Metagross de domingo:** o set canônico do ORAS (recomendo) ou um set
-   competitivo, se a calibração pedir mais?
+Respondido pelo Enzo em 2026-12-19:
+
+1. **PvP em dupla: uma Mega por batalha** — **sim**. O Multi Mega Mod fica só
+   para os campeões.
+2. **Selos (B6):** **nos dois** — no resultado e no cartão de treinador.
+3. **Créditos da arte:** overworld do **aveontrainer**; pose de batalha
+   "Steven Stone Re-Sprite" do **StarsOverCotesa**; retrato ORAS do
+   **JetFiremaster**; "Steven Hair" do **kimmylube** (registrados em
+   `daily_challenge.md`).
+4. **A Mega Metagross de domingo:** "pode decidir" — ficou o **set canônico do
+   ORAS**. Com ele o domingo fecha em ~72,5% (a meta é ≥ 70).
 
 ---
 

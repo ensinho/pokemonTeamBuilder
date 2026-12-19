@@ -108,6 +108,20 @@ describe('railTeams', () => {
         expect(foe.map((m) => [m.species, m.revealed, m.hpPct])).toEqual([['Spiritomb', true, 40], [null, false, 100]]);
         expect(railTeams(lines, [], lines).mine[0]).toEqual({ species: 'Jolteon', hpPct: 0, fainted: true });
     });
+
+    it("follows Steven's Mega of the day through its Mega Evolution", () => {
+        const lineup = [{ species: 'Skarmory' }, { species: 'Aerodactyl', mega: 'Aerodactyl-Mega' }];
+        const lines = [
+            '|switch|p2a: Aerodactyl|Aerodactyl, L50, M|100/100',
+            '|detailschange|p2a: Aerodactyl|Aerodactyl-Mega, L50, M',
+            '|-damage|p2a: Aerodactyl|35/100',
+        ];
+        const before = railTeams([], lineup, []).foe[1];
+        // Announced before the battle, so never a "???", but not out yet: no HP of its own.
+        expect(before).toMatchObject({ species: 'Aerodactyl', mega: 'Aerodactyl-Mega', revealed: false, hpPct: 100 });
+        // After the Mega Evolution its HP lives under the Mega's name.
+        expect(railTeams([], lineup, lines).foe[1]).toMatchObject({ revealed: true, hpPct: 35, fainted: false });
+    });
 });
 
 describe('rankingStart', () => {

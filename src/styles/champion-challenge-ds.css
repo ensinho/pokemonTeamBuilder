@@ -760,6 +760,26 @@
     animation: ds-breathe 1.2s steps(2, jump-none) infinite;
 }
 
+/* The Mega of the day at its trainer's side (Steven, 2026-12-19): a gen 5
+   front sprite drawn small, feet on the trainer's ground line, breathing with
+   him. Public before the walk, like the plate. */
+.ds-actor__mega {
+    position: absolute;
+    left: calc(100% - 12 * var(--px));
+    bottom: calc(-3 * var(--px));
+    width: calc(28 * var(--px));
+    height: calc(28 * var(--px));
+    image-rendering: pixelated;
+    pointer-events: none;
+    filter: drop-shadow(0 calc(1 * var(--px)) 0 color-mix(in srgb, var(--ds-room-wall) 70%, transparent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ds-arena:not(.is-reduced) .ds-actor__mega {
+        animation: ds-breathe 1.2s steps(2, jump-none) infinite;
+    }
+}
+
 /* Who is who in the room: a name plate over each Champion, gold once beaten today. */
 .ds-actor__plate {
     position: absolute;
@@ -1853,6 +1873,10 @@
     opacity: 0.5;
 }
 
+.bw-card.is-mega {
+    box-shadow: inset 0 0 0 calc(1 * var(--px)) var(--ds-flare-mega);
+}
+
 .bw-card.is-fainted .bw-card__name {
     text-decoration: line-through;
 }
@@ -2910,6 +2934,13 @@
     opacity: 0.6;
 }
 
+/* The announced Mega: "Mega Aerodactyl" over two lines, the cell has the room. */
+.ds-poketch__foe.is-mega .ds-poketch__name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+
 .ds-poketch__foe.is-fainted .ds-poketch__name {
     text-decoration: line-through;
 }
@@ -3946,6 +3977,19 @@
     filter: grayscale(1);
 }
 
+/* Steven's Mega of the day is announced, so it is drawn — edged in the Mega's
+   flare, the one slot that is known before it is sent out. */
+.challenge-team__mon.is-mega:not(.is-active) {
+    box-shadow: inset 0 0 0 0.0625rem var(--ds-flare-mega);
+}
+
+/* Before it is out there is no HP bar, so "Mega Aerodactyl" takes both lines. */
+.challenge-team__mon.is-mega:not(:has(.challenge-team__hp)) > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+}
+
 .challenge-team__hp {
     height: 0.25rem;
     overflow: hidden;
@@ -4221,6 +4265,12 @@
 .challenge-rank__champ.is-blue img {
     transform: scale(2.4);
     transform-origin: 41% 5%;
+}
+
+/* Steven's head is small and right of centre: rows 4–24, columns 34–58. */
+.challenge-rank__champ.is-steven img {
+    transform: scale(2.6);
+    transform-origin: 57% 12%;
 }
 
 /* Figures: the attempt's four, or your record's three — tiles of one size. */

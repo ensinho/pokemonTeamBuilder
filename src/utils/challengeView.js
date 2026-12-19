@@ -80,6 +80,8 @@ export const championRoster = (lines = [], lineup = []) => {
             species: mon.wildcard && !revealed ? null : species,
             dexNum: mon.dexNum || null,
             wildcard: Boolean(mon.wildcard),
+            // The Mega of the day (Steven) is public before the battle: its forme.
+            mega: mon.mega || null,
             revealed,
             fainted: revealed && fainted.has(species),
         };
@@ -209,10 +211,11 @@ export const railTeams = (lines = [], lineup = [], shown = lines, rosterOf = nul
         const hpPct = myHp.has(species) ? myHp.get(species) : 100;
         return { species, hpPct, fainted: hpPct === 0 };
     });
-    const foe = (rosterOf ? rosterOf(shown) : championRoster(shown, lineup)).map((mon) => ({
-        ...mon,
-        hpPct: mon.species && foeHp.has(mon.species) ? foeHp.get(mon.species) : 100,
-    }));
+    const foe = (rosterOf ? rosterOf(shown) : championRoster(shown, lineup)).map((mon) => {
+        // Steven's Mega: once it Mega Evolves, its HP lives under the Mega's name (`sideHp`).
+        const key = [mon.mega, mon.species].find((name) => name && foeHp.has(name));
+        return { ...mon, hpPct: key ? foeHp.get(key) : 100 };
+    });
     return { mine, foe };
 };
 

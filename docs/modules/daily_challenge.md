@@ -1,4 +1,4 @@
-# Champion Challenge (daily battle vs a Champion AI — Cynthia, Blue)
+# Champion Challenge (daily battle vs a Champion AI — Cynthia, Blue, Steven)
 
 > The system as built. The *why* and the full design are in the plans:
 > [product](../plans/daily-champion-challenge.md) ·
@@ -12,6 +12,58 @@
 > search, OG, guide, patch notes 1.16.0, account deletion. M1 accepted at
 > log-loss 0.501 (Enzo, 2026-10-15). F3 finished the same day: the win-chance
 > report, the Pokétch dossier, WebAudio sound. Next: F6 (ranking, share card, push).
+
+## Steven and the Mega of the day (2026-12-19)
+
+Enzo asked for a champion "com a mesma lógica, porém o sexto pokémon tem que ser um aleatório MEGA… difícil e bem desafiador, mas não tanto", and chose Steven. The plan, with the reasons for each decision, is `docs/plans/battle-season-steven-doubles.md`.
+
+- **Room:** Steven stands at the back of the room on its axis. In `arenaMap` he is the letter `V` and takes two tiles: `championTiles` returns `span`/`cx`, and `encounterTile(map, id, from)` picks the nearer tile.
+- **Team:** five regulars (Skarmory, Claydol, Aggron, Cradily, Armaldo — his team in RS, Emerald and ORAS), one of four occasionals (Excadrill, Archeops, Carbink, Aerodactyl), the wildcard, and **the Mega of the day** as his sixth. `STEVEN_POOL`'s comment lists every source and every calibration step.
+- **The Mega of the day** (`megaSets.js`, `megaPool.js`, `rotation.dayMegaFor`):
+  - The fair band holds 64 Megas: BST ≤ 640, none Restricted, Mythical or Sub-Legendary, none Uber/AG/CAP in National Dex. The Z-A Megas are kept.
+  - Each Mega has one curated set, real and legal for its species (`megaPool.test.js`). No set carries a pivot or self-KO move: the ace never leaves on its own.
+  - The band splits into disjoint tiers tied to weekdays:
+    - Mon/Tue, BST ≤ 590: 29 Megas.
+    - Wed/Thu, 591–610: 12.
+    - Fri/Sat, 611–640 plus Mawile and Medicham: 22.
+    - **Sunday is always Mega Metagross**, with Steven's ORAS set.
+  - Each tier is dealt in shuffled cycles:
+    - the same Mega never comes back within 7 days;
+    - never beside its own base form;
+    - every Mega is used.
+  - Golisopod-Mega is excluded: Emergency Exit is a pivot the AI can't control.
+  - The Mega carries a full spread for its nature (`spreadOf`). The regulars keep the even 84s.
+- **Public before the battle** (Enzo's decision):
+  - The day doc carries `mega` (`publicMega`: forme, species, dexNum, types, stone, ability; never the set).
+  - So do `state.champions[].mega` and `state.day.mega` (the `state` action whitelists the day's fields: a new public field goes on that list too). Steven's lineup entry carries `mega`.
+  - The client shows the Mega in these places:
+    - beside Steven in the room (`DsArena` `megas`);
+    - in his greeting (`challenge.champions.steven.arena.mega`);
+    - in all three dossiers — the Pokétch, the desktop rail (`ChallengeTeamsRail`) and the battle's BW sheet (`DossierGrid`) — drawn as `mon.mega || mon.species`, named with `megaDisplayName`, edged in `--ds-flare-mega` (`is-mega`, never a "???"). A dossier rule changes in the three at once;
+    - in battle, once it Mega Evolves its HP lives under the Mega's name (`sideHp` follows `detailschange`), so `railTeams` reads `mon.mega` before `mon.species`;
+    - on Home, where the hero's ace and the sixth mini are the Mega's own sprite, resolved from `mega-stones.json` by its stone, never a silhouette.
+- **The sim trap:** after `-mega`, `mon.species.name` **and** `mon.baseSpecies.name` both become `Metagross-Mega`; only `species.baseSpecies` stays `Metagross`. Every "is this the ace?" check goes through `ai/ace.js` `isAce`, never a name comparison. The AI is at `AI_VERSION` 1.0.2.
+- **Dialogue:** `challenge.{id}.mega` is said on p2's `-mega` line with `{species, stone}`. The ace line matches the base form, so `Charizard-Mega-X` dragged back in still counts as the ace.
+- **Calibration** (`npm run ai:arena -- --champion steven`, 800 games a day over four date windows, Cynthia measured on the same days):
+
+  | Days | Steven | Cynthia |
+  |---|---|---|
+  | Mon/Tue | 49.4% | 42.5% |
+  | Wed/Thu | 57.8% | 58.9% |
+  | Fri/Sat | 69.3% | 71.7% |
+  | Sun | 72.5% | 89.7% |
+
+  - Every day falls inside Cynthia's targets.
+  - Steven's regulars are a weaker line than hers, so on Wed–Sat he plays a step sharper: `ai/profiles.js` `CHAMPION_PROFILES`, merged by `profileFor(key, championId)`. Cynthia and Blue get the shared profile object itself.
+  - Rejected levers, all measured: type-boosting stones, Leftovers and Shell Bell on Emerald; lookahead on Emerald; four Stealth Rock setters on Sunday.
+- **Record and badges:**
+  - `challengeRecord.js` keeps the "both" facts to **Cynthia and Blue by name** (`PAIR`). Coroa Dupla, Rival à Altura and the Grand Slam keep their meaning, and past days stay counted.
+  - `tripleWonDays` counts the days all three fell.
+  - New badges: **Pedra-Chave** (beat Steven) and **Coroa Tripla** (all three in one day). They reach the result screen through `challengeBadgesEarned`.
+- **Art** (credits, Enzo 2026-12-19):
+  - The room sheet `steven-overworld.png` is built from **kimmylube**'s "Steven Hair" walking frames, in Cynthia's sheet layout.
+  - The battle pose `steven-battle.png` is **StarsOverCotesa**'s "Steven Stone Re-Sprite".
+  - **aveontrainer**'s overworld sheet and **JetFiremaster**'s ORAS portrait are kept in `assets-src/challenge/steven/`.
 
 ## Champions (2026-11-05)
 
@@ -40,7 +92,9 @@ api/_lib/challenge/
   constants.js   FORMAT, LEVEL, ENGINE_VERSION, BANNED_MOVES, CHOICE_PATTERN, CHAMPIONS
   seed.js        hashSeed(...parts) → 4×16-bit sim seed (cyrb128)
   day.js         Brasília day: dayKeyAt, nextResetAt, weekdayOf, isoWeekOf…
-  pool.js        Cynthia's and Blue's species × {dp, platinum, rematch, world} sets, each with a source
+  pool.js        Cynthia's, Blue's and Steven's species × {dp, platinum, rematch, world} sets, each with a source
+  megaSets.js    the 63 curated Mega sets + Sunday's Mega Metagross (Steven's sixth)
+  megaPool.js    tierDayIndex / megaFor / publicMega: the Mega of the day, its cycles and its public face
   rotation.js    championLineupFor / championTeamTextFor / difficultyFor / publicLineup
   dailyTeam.js   the Time do dia (random-battle team at level 50, same for everyone)
   validateTeam.js saved team → packed text or a list of {slot, code}

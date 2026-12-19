@@ -5,6 +5,7 @@ import {
 } from '../../../../utils/arenaMap';
 import { ACTOR_CELL, PLAYER_SHEET, championArt, sheetStyle } from '../../../../utils/challengeArt';
 import { CHAMPION_NAMES } from '../../../../utils/challengeChampions';
+import { getBattleIcon, handleBattleSpriteError } from '../../../../utils/battleSprites';
 import { useTranslation } from '../../../../hooks/useTranslation';
 import { play } from '../../../../utils/challengeSfx';
 import { DsTextBox } from './DsTextBox';
@@ -61,7 +62,7 @@ const bodyBox = (x, y) => {
  */
 export function DsArena({
     mode, dialogue = [], championName, inputRef, onArrive, onDialogueDone, reducedMotion, startAtChampion = false,
-    championId = CHAMPIONS[0].id, beaten = [],
+    championId = CHAMPIONS[0].id, beaten = [], megas = {},
 }) {
     const { t } = useTranslation();
     const startPos = startAtChampion ? encounterTile(MAP, championId) : spawnTile(MAP);
@@ -259,6 +260,19 @@ export function DsArena({
             {CHAMPIONS.map((c) => (
                 <div key={c.id} className="ds-actor ds-actor--champion" style={actorStyle(c.cx, c.y)}>
                     <div className="ds-sheet" style={sheetStyle(championArt(c.id).sheet, faceToward({ x: c.cx, y: c.y }, pos))} />
+                    {/* The Mega of the day stands beside its trainer: public before the walk. */}
+                    {megas[c.id] && (
+                        <img
+                            className="ds-actor__mega"
+                            src={getBattleIcon(megas[c.id]).url}
+                            alt=""
+                            width={96}
+                            height={96}
+                            decoding="async"
+                            draggable="false"
+                            onError={(e) => handleBattleSpriteError(e, megas[c.id])}
+                        />
+                    )}
                     {/* Who is who, before you walk: the choice is the walk. The "!" takes its place. */}
                     {bang === c.id ? <span className="ds-actor__bang" aria-hidden="true">!</span> : (
                         <button

@@ -30,7 +30,7 @@ export default {
             frequent: 'Frequent visitor',
             visitor: 'Always around',
         },
-        champions: { cynthia: 'Cynthia', blue: 'Blue' },
+        champions: { cynthia: 'Cynthia', blue: 'Blue', steven: 'Steven' },
         slides: {
             intro: {
                 title: 'Your year on PokemonBuilder',
@@ -452,7 +452,7 @@ export default {
             challenge: {
                 kicker: 'New team in {{time}}',
                 name: 'Champion Challenge',
-                line: 'Cynthia and Blue, one official battle a day.',
+                line: 'Cynthia, Blue and Steven, one official battle a day.',
                 cta: 'Challenge',
             },
             puzzle: {
@@ -1552,6 +1552,7 @@ export default {
             challenge: 'Challenge {{name}}',
             day: '{{n}}/{{total}} today',
             ready: '{{difficulty}} · two boards, one official battle on each',
+            readyMega: '{{difficulty}} · today his sixth is {{mega}}',
             waiting: 'Two boards, one official battle on each',
         },
         // The hero's scenes (constants/heroScenes.js, 2026-11-12).
@@ -2575,7 +2576,7 @@ export default {
         },
         challenge: {
             kicker: 'new team in {{time}}',
-            line: 'Cynthia and Blue: one official battle a day against each.',
+            line: 'Cynthia, Blue and Steven: one official battle a day against each.',
             done: '{{done}} of {{total}} official battles played today.',
             cta: 'Challenge',
             again: 'Back to the room',
@@ -3353,6 +3354,7 @@ export default {
             intro: 'So you made it all the way here. Let\'s see what you and your Pokémon have built.',
             firstLoss: '{{species}}, well fought. …You\'re stronger than you look.',
             ace: 'Now it\'s {{species}}\'s turn. From here on, it\'s serious.',
+            mega: '{{species}}, show them a power beyond evolution!',
             lastOne: 'Only one left. It doesn\'t change how I battle.',
             playerLow: 'Your last Pokémon. Don\'t hold anything back.',
             superEffective: 'A good read. You\'ve studied your matchups.',
@@ -3365,6 +3367,7 @@ export default {
             intro: "So you finally made it. Took you long enough — let's see if you've got what it takes.",
             firstLoss: '{{species}}, come back! …Fine. That was only a warm-up.',
             ace: "{{species}}, you're up! Show them why I'm the Champion.",
+            mega: "{{stone}}'s glowing — {{species}}, Mega Evolve! Smell ya later!",
             lastOne: "Down to one? Doesn't matter. One is all I need.",
             playerLow: 'Your last Pokémon. This is where it ends.',
             superEffective: 'Tch. Lucky shot.',
@@ -3373,11 +3376,32 @@ export default {
             win: 'Not bad, but not good enough. Come back tomorrow and try again.',
             lose: "No way… I lost? …Fine. You earned it. I'll be back stronger.",
         },
+        steven: {
+            intro: "I've been waiting for you. Let's see how brightly the bond between you and your Pokémon shines.",
+            firstLoss: '{{species}}, thank you. …You and your Pokémon are well polished.',
+            ace: "{{species}}, it's your turn. Let's show them what we've forged together.",
+            mega: '{{stone}}, answer our bond! {{species}}, Mega Evolve!',
+            lastOne: 'One left. A true gem only shows its worth under pressure.',
+            playerLow: "Your last Pokémon. Let's see what it's made of.",
+            superEffective: "A sharp choice. You've studied this well.",
+            turned: "Fascinating… you found a crack I hadn't seen.",
+            confident: 'I can see the shape of this battle now.',
+            win: "A fine battle. Come back tomorrow — I'll have found a new stone by then.",
+            lose: 'Splendid. Like a rare stone, your strength was there all along.',
+        },
         champions: {
             blue: {
                 title: 'CHAMPION',
                 arena: { greet1: 'So you made it here. I am {{name}}, the Champion.' },
                 difficulty: { dp: 'Red & Blue', platinum: 'Yellow', rematch: 'Rematch', world: 'World Champion' },
+            },
+            steven: {
+                title: 'CHAMPION',
+                arena: {
+                    greet1: 'Welcome. I am {{name}}, the Champion.',
+                    mega: "Today {{mega}} fights at my side. Today's stone: {{stone}}.",
+                },
+                difficulty: { dp: 'Ruby & Sapphire', platinum: 'Emerald', rematch: 'Omega Ruby & Alpha Sapphire', world: 'World Tournament' },
             },
         },
         buddy: {
@@ -3688,6 +3712,7 @@ export default {
             earlier: 'Earlier',
             champion_cynthia: 'Cynthia',
             champion_blue: 'Blue',
+            champion_steven: 'Steven',
             champion: '{{name}} beat {{champion}} in {{n}} turns',
             place_daily: '#{{n}} on Team of the Day',
             place_free: '#{{n}} on Open',
@@ -4034,6 +4059,9 @@ export default {
         haveSuggestion: 'Have a suggestion?'
     },
     patchNotes: {
+        v131StevenTitle: 'Steven is here — with a Mega a day',
+        v131StevenDesc: "Hoenn's Champion joined the Challenge room, with his Ruby, Sapphire and Emerald team. His sixth Pokémon is a different Mega every day, and he shows you which before the battle: in the room, on the Pokétch and on Home. On Sundays it's always Mega Metagross. Each Champion keeps a ranking of their own, and beating all three on the same day earns the Triple Crown.",
+        v131StevenCta: 'Challenge Steven',
         v130WrappedTitle: 'Your year on PokemonBuilder: Wrapped',
         v130WrappedDesc: 'The little ghost put your 2026 into a story: days with us, streaks, Champion wins, puzzles and quizzes, your Pokémon and type of the year — and your trainer style. At the end, a poster ready for your story or feed.',
         v130WrappedCta: 'See my Wrapped',
@@ -4590,7 +4618,7 @@ export default {
             heroTeam: 'Your team in progress',
             heroChallenge: 'Champion Challenge',
             heroSubTeam: 'Live coverage, blind spots and next tweak',
-            heroSubChallenge: 'Cynthia & Blue with fair Team of the day',
+            heroSubChallenge: 'Cynthia, Blue & Steven with a fair Team of the day',
             nav: {
                 teamBuilding: 'Competitive',
                 guessing: 'Daily games',
@@ -4846,7 +4874,7 @@ export default {
             pPuzzles: { title: 'Win three PokéPuzzles', hint: 'Guess the Pokémon of the day. Every win counts.' },
             pStreak: { title: 'Three days in a row', hint: 'Check in (or play the daily puzzle) three days running.' },
             pPerfectQuiz: { title: 'Ace a quiz', hint: 'Get every question of a Quiz round right.' },
-            pChampionWin: { title: 'Beat a Champion', hint: 'Defeat Cynthia or Blue in the Champion Challenge.' },
+            pChampionWin: { title: 'Beat a Champion', hint: 'Defeat Cynthia, Blue or Steven in the Champion Challenge.' },
             partner: { title: 'Pick your partner', hint: 'It shows on your Home and your trainer card. Tap it on Home to swap whenever you like.' },
             pokedex: { title: 'Open the Pokédex', hint: 'Search by name or filter by type, generation and game.' },
             pokemonDetail: { title: 'Open a Pokémon’s entry', hint: 'Tap any Pokémon in the Pokédex to see its stats, moves, abilities and evolutions.' },

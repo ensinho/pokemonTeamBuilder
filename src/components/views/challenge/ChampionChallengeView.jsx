@@ -23,6 +23,7 @@ import { buildChallengeShare } from '../../../utils/challengeShare';
 import { useForumStore } from '../../../store/useForumStore';
 import { track } from '../../../services/analytics';
 import { championArt } from '../../../utils/challengeArt';
+import { megaDisplayName } from '../../../hooks/useMegaStones';
 import { CHAMPION_IDS, CHAMPION_NAMES, difficultyLabel as championDifficulty, isChampion } from '../../../utils/challengeChampions';
 import { championRoster, railTeams, timeUntil } from '../../../utils/challengeView';
 import { CHAMPION_ROOM } from '../../../utils/arenaMap';
@@ -233,7 +234,7 @@ export function ChampionChallengeView() {
     const practice = useMemo(() => ({ daily: dailyDone, free: freeDone }), [dailyDone, freeDone]);
     const officialDone = dailyDone || freeDone;
 
-    const dialogue = useMemo(() => {
+    const baseDialogue = useMemo(() => {
         // "I am Cynthia, the Champion" is gendered in Portuguese: each champion has their own.
         const greet = t(championId === 'cynthia' ? 'challenge.arena.greet1' : `challenge.champions.${championId}.arena.greet1`, { name: championName });
         if (isAnonymous) return [greet, t('challenge.arena.guest')];
@@ -244,9 +245,17 @@ export function ChampionChallengeView() {
         }
         return [greet, t('challenge.arena.greet2')];
     }, [isAnonymous, practice, officialDone, championId, championName, t]);
+    // A champion with a Mega of the day (Steven) names it right after the first line.
+    const dayMega = challenge.day?.mega || null;
+    const dialogue = useMemo(() => (dayMega
+        ? [baseDialogue[0], t(`challenge.champions.${championId}.arena.mega`, { mega: megaDisplayName(dayMega.forme), stone: dayMega.stone }), ...baseDialogue.slice(1)]
+        : baseDialogue), [baseDialogue, dayMega, championId, t]);
 
     // Who you beat today: a ✓ on their plate in the room.
     const beaten = useMemo(() => (challenge.champions || []).filter((c) => c.won).map((c) => c.id), [challenge.champions]);
+    // The Megas of the day, by champion: drawn beside their trainer before the walk.
+    const megas = useMemo(() => Object.fromEntries((challenge.champions || [])
+        .filter((c) => c.mega?.forme).map((c) => [c.id, c.mega.forme])), [challenge.champions]);
 
     // Another champion waiting: for a trainer who has beaten this one (ever) and
     // hasn't played the other today.
@@ -554,6 +563,7 @@ export function ChampionChallengeView() {
                     championName={championName}
                     championId={championId}
                     beaten={beaten}
+                    megas={megas}
                     inputRef={arenaInput}
                     reducedMotion={reducedMotion}
                     startAtChampion
@@ -731,6 +741,7 @@ export function ChampionChallengeView() {
                 championName={championName}
                 championId={championId}
                 beaten={beaten}
+                megas={megas}
                 inputRef={arenaInput}
                 onArrive={handleArrive}
                 onDialogueDone={handleDialogueDone}

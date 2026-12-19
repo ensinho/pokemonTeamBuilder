@@ -34,7 +34,7 @@ const writeCache = (summary) => {
  * `state`: 'guest' | 'new' (nobody has opened today's day yet) | 'ready' |
  * 'active' | 'won' | 'lost' (lost or expired — a practice rematch is open).
  * `boards`: `{ daily, free }`, each official run's stored status (null: not played).
- * `champions`: the same for every champion (`[{ id, state, difficulty, lineup, streak, boards }]`).
+ * `champions`: the same for every champion (`[{ id, state, difficulty, lineup, streak, boards, mega }]`).
  */
 export function useChallengeSummary(userId, isAnonymous) {
     const [summary, setSummary] = useState(() => readCache(userId));
@@ -77,6 +77,8 @@ export function useChallengeSummary(userId, isAnonymous) {
                         // Their six for the Home's silhouettes; null is the wildcard.
                         lineup: (dayData?.lineup || []).map((mon) => (mon.wildcard ? null : mon.dexNum || null)),
                         streak: championStats ? effectiveStreak(championStats, dayKey) : 0,
+                        // The Mega of the day (Steven): public, shown before the battle.
+                        mega: dayData?.mega?.forme ? { forme: dayData.mega.forme, stone: dayData.mega.stone } : null,
                         // Each board on its own (utils/challengeBoards.js): 0/2 · 1/2 · 2/2.
                         boards: { daily: statuses[0], free: statuses[1] },
                     };

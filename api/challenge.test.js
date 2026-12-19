@@ -290,7 +290,7 @@ describe('POST /api/challenge', () => {
         expect(state.body.champions).toEqual([
             { id: 'cynthia', name: 'Cynthia', played: true, won: false },
             { id: 'blue', name: 'Blue', played: false, won: false },
-            { id: 'steven', name: 'Steven', played: false, won: false },
+            { id: 'steven', name: 'Steven', played: false, won: false, mega: expect.objectContaining({ forme: expect.stringMatching(/-Mega/), stone: expect.any(String) }) },
         ]);
         const blue = await call({ action: 'start', championId: 'blue', team: { source: 'daily' } });
         expect(blue.body.runId).toBe(`${UID}_2026-10-14_blue`);
@@ -303,6 +303,12 @@ describe('POST /api/challenge', () => {
         // Any champion's state carries every ranking, each its own and without uids.
         const both = (await call({ action: 'state', championId: 'cynthia' })).body;
         expect(Object.keys(both.ranksByChampion)).toEqual(['cynthia', 'blue', 'steven']);
+        // Steven's day names its Mega (public), Cynthia's has none; the set never leaves.
+        expect(both.day.mega).toBeUndefined();
+        const steven = (await call({ action: 'state', championId: 'steven' })).body;
+        expect(steven.day.mega).toMatchObject({ forme: expect.stringMatching(/-Mega/), stone: expect.any(String) });
+        expect(steven.day.lineup[5]).toMatchObject({ mega: steven.day.mega.forme });
+        expect(JSON.stringify(steven.day)).not.toMatch(/showdownText|EVs:|Nature/);
         expect(both.ranksByChampion.cynthia.played).toEqual({ daily: 1, free: 1 });
         expect(both.ranksByChampion.blue.played).toEqual({ daily: 1, free: 0 });
         expect(both.ranks).toEqual(both.ranksByChampion.cynthia);

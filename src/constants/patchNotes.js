@@ -34,6 +34,28 @@ export const RELEASES = [
         version: PATCH_NOTES_VERSION,
         month: '2026-12',
         thanks: false,
+        // Steven and the Mega of the day (2026-12-19): the Champion Challenge's
+        // third champion, whose sixth is a different Mega every day
+        // (docs/modules/daily_challenge.md, "Steven e a Mega do dia").
+        notes: [
+            {
+                key: 'steven-mega',
+                featured: true,
+                icon: 'trophy',
+                visual: 'stevenMega',
+                title: 'patchNotes.v131StevenTitle',
+                description: 'patchNotes.v131StevenDesc',
+                cta: 'patchNotes.v131StevenCta',
+                path: '/challenge?champion=steven',
+            },
+            // Fixed rule (Enzo, 2026-11-11): every release asks for support.
+            { key: 'buy-me-a-coffee', icon: 'coffee', title: 'patchNotes.supportTitle', description: 'patchNotes.supportShort', cta: 'patchNotes.supportCta', href: SUPPORT_URL, prominent: true },
+        ],
+    },
+    {
+        version: '1.30.0',
+        month: '2026-12',
+        thanks: false,
         // PokemonBuilder Wrapped (2026-12-03): the trainer's year as a story,
         // told by the mascot, ending on a poster to share (docs/modules/wrapped.md).
         notes: [

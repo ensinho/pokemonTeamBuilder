@@ -1,3 +1,7 @@
+import { CHAMPION_NAMES, DEFAULT_CHAMPION, isChampion } from './challengeChampions';
+
+const championOf = (entry) => (isChampion(entry?.champion) ? entry.champion : DEFAULT_CHAMPION);
+
 /**
  * What one Pokégear entry says and where it leads (2026-11-06). Pure, so the
  * wording rules are tested: the translation key, its params, and the route.
@@ -24,8 +28,8 @@ export function describeInboxEntry(entry) {
         case 'friend': return { key: 'pokegear.friend', params: { name }, to: '/friends?tab=requests' };
         case 'passed': return {
             key: 'pokegear.passed',
-            params: { name, champion: entry.champion === 'blue' ? 'Blue' : 'Cynthia' },
-            to: `/challenge?champion=${entry.champion === 'blue' ? 'blue' : 'cynthia'}`,
+            params: { name, champion: CHAMPION_NAMES[championOf(entry)] },
+            to: `/challenge?champion=${championOf(entry)}`,
         };
         // The meadow (2026-11-17): a friend poked this trainer's dozing ghost.
         case 'poke': return { key: 'pokegear.poke', params: { name }, to: '/games' };

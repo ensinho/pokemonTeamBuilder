@@ -14,7 +14,8 @@ import {
     effectiveStreak, nextStats, resultOf, statsOf, withStats,
 } from './outcome.js';
 import { boardOf, forgetPlayer, nextRanks, nextWeekRanks, passedFriends, placeOf, publicRanks, publicWeekRanks } from './ranking.js';
-import { aceFor, championTeamTextFor, difficultyFor } from './rotation.js';
+import { publicMega } from './megaPool.js';
+import { aceFor, championTeamTextFor, dayMegaFor, difficultyFor } from './rotation.js';
 import {
     buildDayDoc, officialRunId, paths, practiceRunId,
 } from './runs.js';
@@ -184,7 +185,8 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
     /**
      * Whether the caller finished and beat each champion today — the selector
      * and the "another champion is waiting" card. `known` spares the reads of
-     * the champion already loaded.
+     * the champion already loaded. A champion with a Mega of the day (Steven)
+     * also names it, so the room can show it before the walk: it is public.
      */
     const championsToday = async (uid, dayKey, known) => Promise.all(CHAMPION_IDS.map(async (id) => {
         const officials = known[id] || (uid
@@ -193,11 +195,13 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
                 return snap.exists ? snap.data() : null;
             }))
             : []);
+        const mega = dayMegaFor(dayKey, id);
         return {
             id,
             name: CHAMPIONS[id].name,
             played: officials.some((run) => run && run.status !== 'active'),
             won: officials.some((run) => run?.status === 'won'),
+            ...(mega ? { mega: publicMega(mega) } : {}),
         };
     }));
 
@@ -245,6 +249,8 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
                 championName: day.championName,
                 lineup: day.lineup,
                 dailyTeam: { members: day.dailyTeam?.members || [] },
+                // The Mega of the day (Steven): public, named before the battle.
+                ...(day.mega ? { mega: day.mega } : {}),
             },
         };
         // Every champion's ranking, so the screen can show either board without

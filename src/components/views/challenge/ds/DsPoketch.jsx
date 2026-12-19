@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { useTranslation } from '../../../../hooks/useTranslation';
 import { getBattleIcon, handleBattleSpriteError } from '../../../../utils/battleSprites';
+import { megaDisplayName } from '../../../../hooks/useMegaStones';
 import { timeUntil } from '../../../../utils/challengeView';
 
 const APPS = ['party', 'dossier', 'clock', 'counter'];
@@ -58,13 +59,15 @@ export function DsPoketch({ team = [], foe = null, championName = 'Cynthia', nex
                 {app === 'dossier' && foe && (
                     <ul className="ds-poketch__party ds-poketch__dossier" aria-label={t('challenge.poketch.dossier', { name: championName })}>
                         {foe.map((mon, index) => {
-                            const icon = mon.species ? getBattleIcon(mon.species) : null;
-                            const name = mon.revealed ? mon.species : t('challenge.poketch.unknown');
+                            // The Mega of the day is announced: shown as its Mega, never a "???".
+                            const drawn = mon.mega || mon.species;
+                            const icon = drawn ? getBattleIcon(drawn) : null;
+                            const name = mon.mega ? megaDisplayName(mon.mega) : mon.revealed ? mon.species : t('challenge.poketch.unknown');
                             return (
                                 // Her sending order is fixed for the day.
-                                <li key={index} className={`ds-poketch__foe ${mon.revealed ? 'is-revealed' : ''} ${mon.fainted ? 'is-fainted' : ''}`}>
+                                <li key={index} className={`ds-poketch__foe ${mon.revealed || mon.mega ? 'is-revealed' : ''} ${mon.mega ? 'is-mega' : ''} ${mon.fainted ? 'is-fainted' : ''}`}>
                                     {icon?.url
-                                        ? <img src={icon.url} alt={name} width={40} height={30} decoding="async" draggable="false" onError={(e) => handleBattleSpriteError(e, mon.species)} />
+                                        ? <img src={icon.url} alt={name} width={40} height={30} decoding="async" draggable="false" onError={(e) => handleBattleSpriteError(e, drawn)} />
                                         : <span className="ds-poketch__unknown" aria-label={name}>?</span>}
                                     <span className="ds-poketch__name">{name}</span>
                                 </li>

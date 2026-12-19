@@ -74,11 +74,11 @@ export function challengeLink({ champion = 'cynthia', board = null, view = null 
 }
 
 /**
- * The whole day across the champions (Cynthia and Blue, two boards each):
+ * The whole day across the champions (every one, two boards each):
  * `champions` is `[{ id, boards }]` in the room's order. Each gets its
  * `challengeBoardsOutcome`; `focus` is the one the Home leads with — a battle
  * in progress, else the first with a board still to play, else the first.
- * `done`/`total` count every official battle of the day (0/4 … 4/4).
+ * `done`/`total` count every official battle of the day (0/6 … 6/6).
  */
 export function challengeDayPlan(champions = []) {
     const days = champions.map((c) => ({ id: c.id, ...challengeBoardsOutcome(c.boards) }));

@@ -40,6 +40,7 @@ import { CheckinWeek } from '../rewards/CheckinWeek';
 import { HomeGreeting } from '../home/HomeGreeting';
 import { DayHero } from '../home/DayHero';
 import { HeroSprite } from '../home/HeroSprite';
+import { megaDisplayName, stoneSlug, useMegaStones } from '../../hooks/useMegaStones';
 import { useCardFx } from '../../hooks/useCardFx';
 import '../../styles/card-fx.css';
 import { HomeParty } from '../home/HomeParty';
@@ -189,7 +190,7 @@ const useNow = () => {
 const CHALLENGE_SEEN_KEY = 'ptb:challenge:seenOutcome';
 
 /** A champion's ace before the day is read: Cynthia's Garchomp; Blue's is one of his starters, by day. */
-const CHAMPION_ACE = { cynthia: 445, blue: 6 };
+const CHAMPION_ACE = { cynthia: 445, blue: 6, steven: 376 };
 
 const Panel = ({ title, meta, action, card = true, children }) => (
     <section className={`section cozy-panel ${card ? 'card' : ''}`}>
@@ -443,9 +444,11 @@ export function CozyHomeView({
             sub: fresh
                 ? (isChallengeGuest
                     ? t('cozyHome.challengeGuest')
-                    : focus.difficulty
-                        ? t('cozyHome.champions.ready', { difficulty: difficultyLabel(t, focusId, focus.difficulty) })
-                        : t('cozyHome.champions.waiting'))
+                    : focus.difficulty && focus.mega
+                        ? t('cozyHome.champions.readyMega', { difficulty: difficultyLabel(t, focusId, focus.difficulty), mega: megaDisplayName(focus.mega.forme) })
+                        : focus.difficulty
+                            ? t('cozyHome.champions.ready', { difficulty: difficultyLabel(t, focusId, focus.difficulty) })
+                            : t('cozyHome.champions.waiting'))
                 : t(`cozyHome.boards.sub.${boardsDay.outcome}`, { board: next ? t(`cozyHome.boards.inline.${next}`) : '', n: focus.streak || 0, name: focusName }),
             action,
             // Straight to that battle (or that ranking), on the right champion.
@@ -480,7 +483,25 @@ export function CozyHomeView({
     // protagonist — official artwork, big, cut by the hero's edge — with the
     // champion on her platform in front of it. A silhouette until she has
     // been beaten today ("Quem é esse Pokémon?": not known yet).
-    const aceDex = focus.lineup?.[5] || CHAMPION_ACE[focusId] || CHAMPION_ACE.cynthia;
+    // Steven's ace is the Mega of the day — public, so drawn as itself, never a
+    // silhouette (2026-12-19). Its form's sprite id comes from the stone.
+    const focusMega = focus.mega || null;
+    const megaStones = useMegaStones({ enabled: Boolean(focusMega) });
+    const megaSprite = focusMega ? megaStones[stoneSlug(focusMega.stone)]?.spriteId || null : null;
+    const aceDex = megaSprite || focus.lineup?.[5] || CHAMPION_ACE[focusId] || CHAMPION_ACE.cynthia;
+    const aceKnown = lineupRevealed || Boolean(focusMega);
+    // Their six as minis, silhouettes until beaten today — the sixth of a Mega
+    // day is the Mega itself, in the open. The hero and the day card share it.
+    const lineupMinis = herSix.map((dex, index) => {
+        const mega = index === 5 ? megaSprite : null;
+        return (
+            <span key={index} className={`cozy-day__mini ${dex ? '' : 'cozy-day__mini--unknown'}`}>
+                {dex
+                    ? <Sprite src={dexSprite(mega || dex)} className={`cozy-day__mini-sprite ${lineupRevealed || mega ? '' : 'pokepuzzle-silhouette'}`} />
+                    : '?'}
+            </span>
+        );
+    });
 
     // ── The hero of the day ─────────────────────────────────────────────────
     // The team in progress: tinted by its lead's type (the partner's with no
@@ -523,7 +544,7 @@ export function CozyHomeView({
                     <HeroSprite
                         key={`ace-${aceDex}`}
                         id={aceDex}
-                        className={`day-hero__ace ${lineupRevealed ? '' : 'is-unknown'}`}
+                        className={`day-hero__ace ${aceKnown ? '' : 'is-unknown'}`}
                     />
                     <span className="day-hero__pad" />
                     <img key={focusId} src={CHAMPION_FACES[focusId]} alt="" width={80} height={80} decoding="async" fetchPriority="high" className="day-hero__trainer" />
@@ -541,13 +562,7 @@ export function CozyHomeView({
             ].filter(Boolean).join(' · ')}
             status={(
                 <span className="day-hero__lineup" aria-hidden="true">
-                    {herSix.map((dex, index) => (
-                        <span key={index} className={`cozy-day__mini ${dex ? '' : 'cozy-day__mini--unknown'}`}>
-                            {dex
-                                ? <Sprite src={dexSprite(dex)} className={`cozy-day__mini-sprite ${lineupRevealed ? '' : 'pokepuzzle-silhouette'}`} />
-                                : '?'}
-                        </span>
-                    ))}
+                    {lineupMinis}
                 </span>
             )}
             action={{ ...challengeCopy.action, onClick: () => navigate(challengeCopy.href) }}
@@ -698,13 +713,7 @@ export function CozyHomeView({
             extra: (
                 <>
                     <span className="cozy-day__lineup" aria-hidden="true">
-                        {herSix.map((dex, index) => (
-                            <span key={index} className={`cozy-day__mini ${dex ? '' : 'cozy-day__mini--unknown'}`}>
-                                {dex
-                                    ? <Sprite src={dexSprite(dex)} className={`cozy-day__mini-sprite ${lineupRevealed ? '' : 'pokepuzzle-silhouette'}`} />
-                                    : '?'}
-                            </span>
-                        ))}
+                        {lineupMinis}
                     </span>
                     <span className="route-now__ledger">
                         <ChampionLedger plan={dayPlan} info={championInfo} focus={focusId} isGuest={isChallengeGuest} onOpen={openChampion} />

@@ -14,6 +14,24 @@ and the **files** touched. Severity tags: `bug` · `dispattern` · `perf` · `se
 
 ## Resolved wounds
 
+### 2026-12-19 — Steven's Mega of the day vanished between the day doc and the screen `bug`
+- **Symptom:** Steven's room greeting never said which Mega he had, although the day doc carried it. The desktop rail and the BW battle dossier showed the announced Mega as "???". And once a champion's Pokémon Mega Evolved, its HP on the rail froze at 100% and it lost its "on the field" ring.
+- **Root cause:** Three readers of the same fact each had their own copy of the rules:
+  - the `state` action in `api/_lib/challenge/actions.js` whitelists the fields of `day` it returns, and `mega` was not on the list;
+  - the Pokétch learned to draw `mon.mega`, but `ChallengeTeamsRail` and `DsBwCommands` `DossierGrid` each repeat the dossier logic and still read only `revealed`;
+  - `railTeams` looked the foe's HP up by `mon.species`, but `sideHp` follows `detailschange`, so after the Mega Evolution the HP lives under "Aerodactyl-Mega". `active.foe` (the field's species) moves the same way. Champions never Mega Evolved before Steven, so nothing had exercised that path.
+- **Fix:**
+  - `state` returns `day.mega`;
+  - the rail and the dossier sheet draw `mon.mega || mon.species` and its name with `megaDisplayName`;
+  - `railTeams` checks the Mega's name before the base's;
+  - the rail's active check accepts either name.
+  - Tests: `api/challenge.test.js` (Steven's state has the Mega, Cynthia's has none, no set leaks) and `src/utils/challengeView.test.js` (HP after `detailschange`).
+- **Correct pattern:**
+  - A new public field on a day doc must also be added to the `state` action's `day` whitelist.
+  - A dossier rule changes in all three dossiers at once: the Pokétch, the desktop rail and the BW sheet.
+  - Any foe reader keyed by species checks the Mega's name too.
+- **Files:** `api/_lib/challenge/actions.js`, `src/utils/challengeView.js`, `src/components/views/challenge/ChallengeTeamsRail.jsx`, `src/components/views/challenge/ds/DsBwCommands.jsx`
+
 ### 2026-12-01 — PokéPuzzle re-awarded badges the trainer already owned `bug`
 - **Symptom:** completing a PokéPuzzle sometimes popped `BadgeUnlockModal` for a badge the trainer already had (including already-equipped badges or badges earned from other features/devices).
 - **Root cause:** `ptb:celebratedBadges` lived only in `localStorage` (not synced to Firestore, cleared on sign-out / absent on a second browser), and `checkBadgeCelebration()` scanned every badge in `BADGES_LIST` without diffing against pre-win unlocked badges or filtering by category, breaking after showing one uncelebrated badge — so any already-owned badge missing from local storage drip-fed one per PokéPuzzle completion.
