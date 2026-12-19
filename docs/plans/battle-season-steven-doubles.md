@@ -1,10 +1,12 @@
 # Plano — Steven e a Mega do dia, a batalha mais fluida e a Batalha Dupla
 
-> **Status (2026-12-19): a F1 está feita** — o Steven e a Mega do dia estão no
-> ar no branch, calibrados e testados; a referência viva é a seção "Steven and
-> the Mega of the day" de [`daily_challenge.md`](../modules/daily_challenge.md).
-> F0 e F2–F5 continuam como plano. Onde a implementação divergiu deste texto, a
-> nota "**Feito:**" da seção diz como ficou.
+> **Status (2026-12-19): F0, F1 e F2 estão feitas.** O Steven e a Mega do dia
+> estão no ar no branch, calibrados e testados. A passada de UX da batalha
+> (B0–B6) também. As referências vivas são as seções "Steven and the Mega of the
+> day" e "The battle UX pass" de
+> [`daily_challenge.md`](../modules/daily_challenge.md). F3–F5 (Batalha Dupla)
+> continuam como plano. Onde a implementação divergiu deste texto, a nota
+> "**Feito:**" da seção diz como ficou.
 > Os sprites do Steven estão no repositório, em `assets-src/challenge/steven/`.
 > O sistema atual está em [`daily_challenge.md`](../modules/daily_challenge.md)
 > e [`friend_battles.md`](../modules/friend_battles.md).
@@ -285,6 +287,13 @@ As regras vêm de `/ux` (≤ 100 ms no toque, menos toques, espera honesta), de
 
 ### B0. Medir antes de mexer (F0)
 
+> **Feito:** `challenge_start` carrega `rematch`. `challenge_finish` carrega
+> `turns`, `seals` e `wait_p50`/`wait_p95`/`waits` (toque → resposta, por
+> turno, `utils/battlePace.js`). As marcas `challenge:tap`/`challenge:wait`
+> aparecem no DevTools. Ainda não há `Server-Timing` nem os segundos de
+> playback por turno: o playback é determinístico (`toBeats` + `durationOf`) e
+> se mede offline.
+
 Instrumentação com `track()` (só com consentimento) e `performance.mark`:
 
 | Métrica | Por quê |
@@ -321,6 +330,12 @@ informação.
 
 ### B3. Dicas de KO nos dias fáceis (decisão 5)
 
+> **Feito:** o chip fica **ao lado** do de eficácia, não embaixo. No celular os
+> dois dividem a linha sob o nome; no desktop a dica é o adesivo do canto de
+> baixo do card. Ele some com MEGA/Z/TERA armado. Ao construir isso apareceu
+> um vazamento real do I5: depois que o **jogador** megaevoluía, a IA via o set
+> dele. Está corrigido na IA 1.0.3 (`docs/wounds.md`).
+
 Cada golpe ganha *"derruba"*, *"2 golpes"* ou *"3+"*, **só de segunda a quinta**
 (perfis `dp` e `platinum`), em todos os campeões e nos dois formatos.
 - É calculado no servidor a partir **do que o jogador já viu**, com a névoa do
@@ -339,6 +354,15 @@ Cada golpe ganha *"derruba"*, *"2 golpes"* ou *"3+"*, **só de segunda a quinta*
 
 ### B5. A Mega do dia como gancho diário
 
+> **Feito:**
+> - O push diz o nome da Mega, sem a pedra (assim cabe numa linha), e abre no
+>   Steven.
+> - O contra-time é `/builder?counter=<pedra>&vs=steven`. As fraquezas são
+>   botões de um tipo por vez no filtro do próprio builder, porque o celular
+>   filtra um tipo só.
+> - Ele aparece no resultado depois de perder para a Mega e na Home quando
+>   todas as casas contra o Steven foram perdidas.
+
 O ciclo é gatilho → ação → recompensa variável → investimento:
 - **Gatilho:** o push `dailyChallenge` diz o nome da Mega e da pedra.
 - **Recompensa variável:** a Home mostra a silhueta e depois o nome.
@@ -347,6 +371,11 @@ O ciclo é gatilho → ação → recompensa variável → investimento:
   para `challengeLink(steven, board=free)`.
 
 ### B6. Maestria visível
+
+> **Feito:** são fitas douradas (`<SealRibbon>`), no resultado e no cartão de
+> treinador, com a contagem. A contagem fica em
+> `publicProfiles/{uid}.challengeSeals` e só o servidor escreve (`firestore.rules`).
+> A página de privacidade foi atualizada.
 
 - **Selos por batalha**, escritos pelo servidor no resultado: *Sem desmaios*,
   *≤ 10 turnos*, *Venceu a Mega sem Mega*. Nenhum XP novo, nenhuma moeda.

@@ -14,6 +14,26 @@ and the **files** touched. Severity tags: `bug` · `dispattern` · `perf` · `se
 
 ## Resolved wounds
 
+### 2026-12-19 — After the player Mega Evolved, the AI read its real set (I5) `bug`
+- **Symptom:** after the trainer Mega Evolved a Pokémon, the champion's AI decided with that Pokémon's true item, EV spread and unrevealed moves. The new invariant test shows it: the same position with a bulky or a frail hidden Metagross made her pick different moves.
+- **Root cause:** `fogClone` (`api/_lib/ai/fog.js`) finds what was seen of a Pokémon by name, in `knowledge.foe`, which is keyed by the name on the switch line ("Metagross"). After `-mega` the sim renames **both** `species.name` and `baseSpecies.name` to "Metagross-Mega"; only `species.baseSpecies` stays "Metagross". So the lookup missed. On a miss `applyBelief` never runs, and the clone keeps the real set. This is the same sim trap as the ace (`ai/ace.js`, AI 1.0.2), on the other side of the board. Players have been able to Mega Evolve since 2026-10-20, so it was live from then. The KO hints (`koHints.js`), which fog the champion's side, hit it first and took the fallback; it was found when they were built.
+- **Fix:**
+  - `fogClone` falls back to `species.baseSpecies` on both sides.
+  - `AI_VERSION` is now 1.0.3.
+  - Test: `invariants.test.js` "I5 after the player Mega Evolves".
+  - `npm run ai:arena` can't see the change, because its robots never Mega Evolve. Steven world vs greedy is 71.7% over 60 games, inside his band.
+- **Correct pattern:**
+  - Anything that looks a Pokémon up by name falls back to `species.baseSpecies`. A Mega (or any forme change) renames `species.name` and `baseSpecies.name` together.
+  - When a fog lookup misses, the clone keeps the truth. Treat a miss as a leak, not as "nothing seen yet".
+- **Files:** `api/_lib/ai/fog.js`, `api/_lib/ai/index.js`, `api/_lib/ai/invariants.test.js`
+
+### 2026-12-19 — The sound comment had the log's order backwards `pattern`
+- **Symptom:** `challengeSfx.js` and `daily_challenge.md` said "super effective" comes **after** the damage in the log. The beat fold (`toBeats`, F2 · B1) was first written to that and never folded anything.
+- **Root cause:** It was written from memory. The sim prints `|move|` → `|-supereffective|` / `|-crit|` → `|-damage|`, effect before damage.
+- **Fix:** `toBeats` folds an effect into the **next** direct hit on the same target. The comment and the module doc now give the real order.
+- **Correct pattern:** check a protocol order in the sim (one `createMatch` and two `apply`) before you build on it, and say in the comment that it was checked.
+- **Files:** `src/utils/battleTimeline.js`, `src/utils/challengeSfx.js`, `docs/modules/daily_challenge.md`
+
 ### 2026-12-19 — Steven's Mega of the day vanished between the day doc and the screen `bug`
 - **Symptom:** Steven's room greeting never said which Mega he had, although the day doc carried it. The desktop rail and the BW battle dossier showed the announced Mega as "???". And once a champion's Pokémon Mega Evolved, its HP on the rail froze at 100% and it lost its "on the field" ring.
 - **Root cause:** Three readers of the same fact each had their own copy of the rules:

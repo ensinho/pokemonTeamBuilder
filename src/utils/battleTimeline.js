@@ -219,6 +219,83 @@ export const withDialogue = (events, dialogue = []) => {
     return tagged.sort((a, b) => a.key - b.key || a.order - b.order).map((entry) => entry.event);
 };
 
+/* ── Beats (2026-12-19, F2) ──────────────────────────────────────────────
+   A hit used to play as three moments — the move, "It's super effective!",
+   then the bar draining in silence — about 2.2 s. The log puts the
+   effectiveness before the damage (`move` → `-supereffective` → `-damage`), so
+   playback folds it into the hit that follows: the bar drains while the line
+   says how hard it landed. One beat, ~1.4 s. `toTimeline` stays the faithful
+   record (the comic strip and the share card read it); only playback beats. */
+
+const FOLDED = new Set(['supereffective', 'resisted', 'crit']);
+const isDirectHit = (event) => event.type === 'hp' && !event.from && !event.heal && Boolean(event.strike);
+const targetKey = (event) => `${event.side}|${event.species}`;
+
+/**
+ * Fold each crit / super effective / resisted into the direct hit on the same
+ * target that follows it (`effects` on the `hp` event, in log order). A spread
+ * move's effects wait per target. One that no hit claims — a Substitute or a
+ * Disguise took it — plays on its own, where it was.
+ *
+ * Runs after `withDialogue`: a champion's line anchored to the effect ("after
+ * the -supereffective line") waits for the hit, so the reaction still follows
+ * the blow.
+ */
+export const toBeats = (events = []) => {
+    const out = [];
+    let waiting = [];
+    let held = [];
+    const flush = () => {
+        out.push(...waiting, ...held);
+        waiting = [];
+        held = [];
+    };
+    for (const event of events) {
+        if (event.type === 'effect' && FOLDED.has(event.kind) && event.side) {
+            waiting.push(event);
+            continue;
+        }
+        if (event.type === 'dialogue' && waiting.length) {
+            held.push(event);
+            continue;
+        }
+        if (isDirectHit(event) && waiting.length) {
+            const key = targetKey(event);
+            const mine = waiting.filter((e) => targetKey(e) === key);
+            if (mine.length) {
+                waiting = waiting.filter((e) => targetKey(e) !== key);
+                out.push({ ...event, effects: mine.map((e) => e.kind) });
+                if (!waiting.length) {
+                    out.push(...held);
+                    held = [];
+                }
+                continue;
+            }
+        }
+        if (!isDirectHit(event)) flush();
+        out.push(event);
+    }
+    flush();
+    return out;
+};
+
+/**
+ * The effect a moment carries: an `effect` event's own kind, or the one a
+ * folded hit says out loud (super effective over a crit over resisted).
+ */
+export const effectOf = (event) => {
+    if (!event) return null;
+    if (event.type === 'effect') return event.kind;
+    if (event.type !== 'hp' || !event.effects?.length) return null;
+    return ['supereffective', 'crit', 'resisted'].find((kind) => event.effects.includes(kind)) || null;
+};
+
+/** A critical or super-effective landing: the flash, the heavy sound, his face. */
+export const isHardHit = (event) => {
+    if (event?.type === 'effect') return event.kind === 'supereffective' || event.kind === 'crit';
+    return Boolean(event?.type === 'hp' && event.effects?.some((kind) => kind === 'supereffective' || kind === 'crit'));
+};
+
 /**
  * How unhurried the text reads: scales the typewriter (`DsTextBox`) and the
  * time a line holds the screen together, so a slower line still finishes
@@ -230,7 +307,8 @@ export const TEXT_PACE = 1.1;
 const BASE_MS = {
     intro: 1500,
     switch: 1000,
-    move: 750,
+    // Long enough for "The opposing Garchomp used Earthquake!" to type out (14 ms × TEXT_PACE a letter).
+    move: 650,
     hp: 650,
     effect: 750,
     faint: 1000,
@@ -248,17 +326,28 @@ const BASE_MS = {
     turn: 0,
 };
 
+/** A hit with its effectiveness folded in: the bar drains under the line. */
+const HIT_WITH_LINE_MS = 600;
+/** Holding the screen (`rush`) plays at this speed. */
+export const RUSH = 3;
+
 /** Events that never show text and never hold the screen. */
 export const isSilent = (event) => event.type === 'turn'
-    || (event.type === 'hp' && !event.from)
+    || (event.type === 'hp' && !event.from && !event.effects?.length)
     || (event.type === 'effect' && event.kind === 'fail');
 
-export const durationOf = (event, { fast = false, reducedMotion = false } = {}) => {
+/**
+ * @param {{fast?: boolean, reducedMotion?: boolean, rush?: boolean}} options
+ *   `fast` is the 2× setting; `rush` a finger held on the screen (3×).
+ */
+export const durationOf = (event, { fast = false, reducedMotion = false, rush = false } = {}) => {
     const base = BASE_MS[event.type] ?? 700;
     // A silent HP change still needs time for the bar to drain.
-    const ms = event.type === 'hp' && !event.from ? 550 : base;
+    let ms = base;
+    if (event.type === 'hp' && !event.from) ms = event.effects?.length ? HIT_WITH_LINE_MS : 550;
     const pace = isSilent(event) ? 1 : TEXT_PACE;
-    return Math.round(ms * pace * (fast ? 0.5 : 1) * (reducedMotion ? 0.7 : 1));
+    const speed = rush ? 1 / RUSH : fast ? 0.5 : 1;
+    return Math.round(ms * pace * speed * (reducedMotion ? 0.7 : 1));
 };
 
 /* ── The playback reducer ────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 
 import {
-    durationOf, initialPlayback, isPlaying, isSilent, playbackReducer, toTimeline, withDialogue,
+    durationOf, initialPlayback, isPlaying, isSilent, playbackReducer, toBeats, toTimeline, withDialogue,
 } from '../utils/battleTimeline';
 
 /**
@@ -11,15 +11,17 @@ import {
  * New lines (a turn coming back from the server) are queued and played in
  * order; lines already in the log when the screen opened are shown at once —
  * resuming a battle never replays it. A fresh battle opens with `intro`
- * events. `skip()` (a tap, the A button) moves straight to the next moment.
+ * events. `skip()` (a tap, the A button) moves straight to the next moment;
+ * `rush` (a finger held on the screen) plays at `RUSH`× until it lifts. A hit
+ * and its effectiveness play as one beat (`toBeats`).
  *
  * @param {string[]} lines the player's log
- * @param {{dialogue?: Array<{key, params, lineIndex}>, intro?: object[], fast?: boolean, reducedMotion?: boolean}} options
+ * @param {{dialogue?: Array<{key, params, lineIndex}>, intro?: object[], fast?: boolean, reducedMotion?: boolean, rush?: boolean}} options
  */
-export function useBattlePlayback(lines, { dialogue = [], intro = [], fast = false, reducedMotion = false } = {}) {
+export function useBattlePlayback(lines, { dialogue = [], intro = [], fast = false, reducedMotion = false, rush = false } = {}) {
     const [state, dispatch] = useReducer(playbackReducer, null, () => initialPlayback(
         lines.length,
-        intro.length ? withDialogue([...intro, ...toTimeline(lines)], dialogue) : [],
+        intro.length ? toBeats(withDialogue([...intro, ...toTimeline(lines)], dialogue)) : [],
     ));
     const queued = useRef(lines.length);
     const dialogueRef = useRef(dialogue);
@@ -36,7 +38,7 @@ export function useBattlePlayback(lines, { dialogue = [], intro = [], fast = fal
         const from = queued.current;
         queued.current = lines.length;
         const fresh = dialogueRef.current.filter((d) => d.lineIndex >= from);
-        dispatch({ type: 'enqueue', events: withDialogue(toTimeline(lines, { from }), fresh), tail: lines.length });
+        dispatch({ type: 'enqueue', events: toBeats(withDialogue(toTimeline(lines, { from }), fresh)), tail: lines.length });
     }, [lines]);
 
     // Start the next moment when idle; hold the current one for its duration.
@@ -46,10 +48,10 @@ export function useBattlePlayback(lines, { dialogue = [], intro = [], fast = fal
             if (queue.length) dispatch({ type: 'next' });
             return undefined;
         }
-        const ms = isSilent(current) && current.type === 'turn' ? 0 : durationOf(current, { fast, reducedMotion });
+        const ms = isSilent(current) && current.type === 'turn' ? 0 : durationOf(current, { fast, reducedMotion, rush });
         const timer = setTimeout(() => dispatch({ type: 'next' }), ms);
         return () => clearTimeout(timer);
-    }, [current, queue.length, fast, reducedMotion]);
+    }, [current, queue.length, fast, reducedMotion, rush]);
 
     const skip = useCallback(() => dispatch({ type: 'next' }), []);
 

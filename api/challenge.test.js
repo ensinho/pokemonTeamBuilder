@@ -36,6 +36,7 @@ vi.mock('./_lib/serverAuth.js', async () => {
 
 const { default: handler } = await import('./challenge.js');
 const { replay, owes } = await import('./_lib/challenge/engine.js');
+const { nextSealCounts, sealsOf } = await import('./_lib/challenge/seals.js');
 
 const UID = 'uid-enzo';
 const BASE = 'artifacts/testApp';
@@ -170,6 +171,7 @@ describe('POST /api/challenge', () => {
     });
 
     it('plays a whole official battle, then records the result, the streak and an anonymous training row', async () => {
+        fake.store.set(`${BASE}/publicProfiles/${UID}`, { displayName: 'Enzo', challengeSeals: { swift: 2 } });
         const start = await call({ action: 'start', practice: false, team: { source: 'daily' }, trainerName: 'Enzo' });
         expect(start.statusCode).toBe(200);
         const { runId } = start.body;
@@ -210,6 +212,12 @@ describe('POST /api/challenge', () => {
         expect(JSON.stringify(shown.body.ranks)).not.toContain(UID);
         if (finished.status === 'won') expect(finished.result.place).toBe(1);
 
+        // The seals: a win's, from its own log (a Wednesday has no Mega); counted on the profile.
+        const expected = sealsOf(roundLines(runId), { won: finished.status === 'won', turns: finished.result.turns, championMega: false });
+        expect(finished.result.seals || []).toEqual(expected);
+        expect(fake.store.get(`${BASE}/publicProfiles/${UID}`).challengeSeals).toEqual(nextSealCounts({ swift: 2 }, expected));
+        expect(fake.store.get(`${BASE}/publicProfiles/${UID}`).displayName).toBe('Enzo');
+
         const stats = fake.store.get(`${BASE}/challengeStats/${UID}`);
         expect(stats.played).toBe(1);
         expect(stats.history['2026-10-14']).toBe(finished.status);
@@ -226,6 +234,38 @@ describe('POST /api/challenge', () => {
         expect(training[0].turns[0].m1).toHaveLength(6);
         expect(training[0].turns[0].m2.options[0].features).toHaveLength(6);
     }, 120_000);
+
+    it('hints how many hits each move takes on the easy days only, from the request the player answers', async () => {
+        const start = await call({ action: 'start', practice: false, team: { source: 'daily' }, trainerName: 'Enzo' });
+        const { runId, hints } = start.body;
+        const latestMoves = () => {
+            const requests = roundLines(runId).filter((line) => line.startsWith('|request|'));
+            const request = JSON.parse(requests[requests.length - 1].slice('|request|'.length));
+            return (request.active?.[0]?.moves || []).map((m) => m.id);
+        };
+        // A Wednesday (platinum): a hint per damaging move, by id, and nothing else.
+        expect(hints).toBeTruthy();
+        for (const [id, tier] of Object.entries(hints)) {
+            expect(latestMoves()).toContain(id);
+            expect(['ko', '2', '3']).toContain(tier);
+        }
+        // The run says it was played with them; the hints themselves are never stored.
+        expect(runDoc(runId).hints).toBe(true);
+        const turn = await call({ action: 'choose', runId, turn: 0, choice: nextChoice(runId) });
+        if (turn.body.status === 'active' && turn.body.hints) {
+            for (const id of Object.keys(turn.body.hints)) expect(latestMoves()).toContain(id);
+        }
+        const shown = await call({ action: 'state' });
+        expect(shown.body.run.hints).toEqual(turn.body.hints);
+
+        // A Saturday (rematch): none.
+        vi.setSystemTime(Date.parse('2026-10-17T12:00:00-03:00'));
+        const saturday = await call({ action: 'start', practice: false, team: { source: 'daily' }, trainerName: 'Enzo' });
+        expect(saturday.statusCode).toBe(200);
+        expect(saturday.body).not.toHaveProperty('hints');
+        expect(runDoc(saturday.body.runId)).not.toHaveProperty('hints');
+        expect((await call({ action: 'state' })).body.run).not.toHaveProperty('hints');
+    }, 60_000);
 
     it('allows one official run a day and practice only after it', async () => {
         const locked = await call({ action: 'start', practice: true, team: { source: 'daily' } });

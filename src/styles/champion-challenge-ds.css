@@ -1012,6 +1012,39 @@
     line-height: calc(11 * var(--px));
 }
 
+/* The server is taking longer than the Doherty limit (400 ms): a thin line
+   moves under the text — never a spinner for a wait under a second. */
+.ds-textbox__wait {
+    position: absolute;
+    right: calc(8 * var(--px));
+    bottom: calc(4 * var(--px));
+    left: calc(8 * var(--px));
+    height: calc(1 * var(--px));
+    overflow: hidden;
+    border-radius: calc(1 * var(--px));
+    background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.ds-textbox__wait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: currentColor;
+    opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ds-textbox__wait::after {
+        animation: ds-wait 900ms ease-in-out infinite;
+    }
+}
+
+@keyframes ds-wait {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+
 .ds-textbox__arrow {
     position: absolute;
     right: calc(-4 * var(--px));
@@ -1466,6 +1499,29 @@
     animation: ds-flash 240ms ease-out forwards;
 }
 
+/* A finger held on the battle plays it at 3× (useHoldToRush): said in the
+   corner, in the game's own ink, for as long as the finger stays. */
+.ds-rush {
+    position: absolute;
+    top: calc(4 * var(--px));
+    left: 50%;
+    z-index: 45;
+    padding: calc(1 * var(--px)) calc(5 * var(--px));
+    border-radius: calc(3 * var(--px));
+    background: color-mix(in srgb, var(--ds-ink) 85%, transparent);
+    color: var(--ds-paper);
+    font-size: calc(8 * var(--px));
+    letter-spacing: calc(-1 * var(--px));
+    translate: -50% 0;
+    pointer-events: none;
+}
+
+/* The long-press would select the band's text or open the menu. */
+.ds-battle {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
 .ds-battle.is-weather-sandstorm .ds-battle__sky,
 .ds-battle.is-weather-sandstorm .ds-battle__ground {
     filter: sepia(0.5);
@@ -1760,6 +1816,46 @@
 }
 
 .bw-touch .bw-eff {
+    padding: 0 calc(4 * var(--px));
+    font-size: calc(8 * var(--px));
+    line-height: calc(11 * var(--px));
+}
+
+/* The easy days' KO hint (api/_lib/challenge/koHints.js, 2026-12-19): how many
+   hits the move takes, beside how it lands. The knock-out is the filled one;
+   two hits outlined; three or more quieter still. */
+.bw-move__reads {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: calc(3 * var(--px));
+}
+
+.bw-hint {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    padding: 0 calc(3 * var(--px));
+    border-radius: calc(3 * var(--px));
+    box-shadow: inset 0 0 0 calc(0.5 * var(--px)) color-mix(in srgb, var(--bw-white) 55%, transparent);
+    color: var(--bw-white);
+    font-size: calc(7 * var(--px));
+    line-height: calc(10 * var(--px));
+    white-space: nowrap;
+}
+
+.bw-hint.is-ko {
+    background: var(--bw-white);
+    box-shadow: none;
+    color: var(--hud-ink);
+}
+
+.bw-hint.is-three {
+    box-shadow: inset 0 0 0 calc(0.5 * var(--px)) color-mix(in srgb, var(--bw-white) 30%, transparent);
+    color: color-mix(in srgb, var(--bw-white) 70%, transparent);
+}
+
+.bw-touch .bw-hint {
     padding: 0 calc(4 * var(--px));
     font-size: calc(8 * var(--px));
     line-height: calc(11 * var(--px));
@@ -2585,6 +2681,28 @@
     background: color-mix(in srgb, var(--eff) 22%, var(--hud-ink));
     font-size: calc(6 * var(--px));
     line-height: calc(7 * var(--px));
+}
+
+/* The hint is the card's other sticker, on the bottom corner; both stickers
+   sit on the edges, so their row costs the name nothing. */
+.bw-hud .bw-move__reads { display: contents; }
+
+.bw-hud .bw-move .bw-hint {
+    position: absolute;
+    right: calc(3 * var(--px));
+    bottom: calc(-3 * var(--px));
+    z-index: 1;
+    padding: 0 calc(2 * var(--px));
+    background: var(--hud-ink);
+    font-size: calc(6 * var(--px));
+    line-height: calc(7 * var(--px));
+}
+
+.bw-hud .bw-move .bw-hint.is-ko { background: var(--bw-white); }
+
+.bw-hud__info-line .bw-hint {
+    font-size: inherit;
+    line-height: calc(8 * var(--px));
 }
 
 /* In the left box the reading leads the line, the word beside its figure;
@@ -3579,6 +3697,53 @@
     margin: 0;
     color: var(--bw-gold);
     font-size: calc(8 * var(--px));
+    text-align: center;
+}
+
+/* A win's seals (utils/battleSeals.js, 2026-12-19): ribbons stamped in one
+   after the other. The gold is the ribbon's own — it was earned; the word
+   stays white. Reduced motion shows them already stamped. */
+.ds-result__seals {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(4 * var(--px)) calc(8 * var(--px));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ds-result__seal {
+    --seal-size: calc(18 * var(--px));
+    display: inline-flex;
+    align-items: center;
+    gap: calc(3 * var(--px));
+    color: var(--bw-white);
+    font-size: calc(8 * var(--px));
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ds-result__seal .seal-ribbon {
+        animation: ds-seal-stamp 420ms var(--ease-pop) both;
+        animation-delay: calc(240ms + var(--i, 0) * 160ms);
+    }
+}
+
+@keyframes ds-seal-stamp {
+    from { opacity: 0; transform: scale(1.8) rotate(-14deg); }
+    to { opacity: 1; transform: none; }
+}
+
+/* The honest "almost" under a loss (utils/nearMiss.js): full white, not gold —
+   gold is only for what was earned. */
+.ds-result__near {
+    margin: 0;
+    color: var(--bw-white);
+    font-size: calc(9 * var(--px));
+    font-weight: 700;
+    line-height: 1.35;
     text-align: center;
 }
 

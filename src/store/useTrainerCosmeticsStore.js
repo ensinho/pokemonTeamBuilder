@@ -3,6 +3,7 @@ import { collection, documentId, getDocs, query, where } from 'firebase/firestor
 import { db } from '../services/firebase';
 import { appId } from '../constants/firebase';
 import { validEquip } from '../utils/rewards';
+import { sealTally } from '../utils/battleSeals';
 
 /**
  * Other trainers' equipped rewards (2026-10-17, docs/modules/rewards.md): the
@@ -15,7 +16,7 @@ import { validEquip } from '../utils/rewards';
  *
  * `byUid[uid]` is `undefined` (not asked yet), `false` (no public profile — a
  * guest, or a lookup that failed: the post's stamped frame is used), or
- * `publicCard(doc)` (`{ frameId, titleId, level, streak, persona, memberSince, battleRecord }`).
+ * `publicCard(doc)` (`{ frameId, titleId, level, streak, persona, memberSince, battleRecord, challengeSeals }`).
  */
 
 const BATCH = 30; // Firestore's limit for an `in` filter
@@ -39,6 +40,8 @@ export const publicCard = (data = {}) => ({
     persona: PERSONA_IDS.has(data.persona) ? data.persona : null,
     memberSince: typeof data.memberSince === 'string' && /^\d{4}-\d{2}$/.test(data.memberSince) ? data.memberSince : null,
     battleRecord: data.battleRecord && Number.isInteger(data.battleRecord.wins) ? data.battleRecord : null,
+    // The Champion Challenge's seals, as `[[id, count]]` (server-written, 2026-12-19).
+    challengeSeals: sealTally(data.challengeSeals),
 });
 
 export const useTrainerCosmeticsStore = create((set, get) => {
@@ -83,6 +86,15 @@ export const useTrainerCosmeticsStore = create((set, get) => {
             if (get().byUid[uid] !== undefined || queued.has(uid) || inFlight.has(uid)) return;
             queued.add(uid);
             if (!timer) timer = setTimeout(flush, 0);
+        },
+
+        /** Read a trainer again next time: their own card after a win that earned a seal. */
+        forget: (uid) => {
+            if (!uid || get().byUid[uid] === undefined) return;
+            set((state) => {
+                const { [uid]: _gone, ...rest } = state.byUid;
+                return { byUid: rest };
+            });
         },
 
         /** What a profile doc already in hand says (friends list), so it needs no second read. */

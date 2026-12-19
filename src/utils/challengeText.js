@@ -27,6 +27,12 @@ export const megaName = (species) => {
  *   and `foeSimName` is the name `|win|` uses for the opponent.
  * @returns {{text: string|null, speaker: string|null}}
  */
+const EFFECT_KEYS = {
+    crit: 'challenge.text.crit',
+    supereffective: 'challenge.text.superEffective',
+    resisted: 'challenge.text.resisted',
+};
+
 export const eventText = (event, { t, mySide = 'p1', championName, foeSimName = null, rival = false }) => {
     const who = event.side === mySide ? event.species : t('challenge.text.foe', { species: event.species });
     const say = (key, params = {}) => ({ text: t(key, { who, name: championName, ...params }), speaker: null });
@@ -69,6 +75,8 @@ export const eventText = (event, { t, mySide = 'p1', championName, foeSimName = 
         case 'item':
             return say(event.consumed ? 'challenge.text.ateItem' : 'challenge.text.lostItem', { item: event.item });
         case 'hp': {
+            // A hit with its effectiveness folded in (`toBeats`): the line while the bar drains.
+            if (event.effects?.length) return { text: event.effects.map((kind) => t(EFFECT_KEYS[kind])).join(' '), speaker: null };
             if (!event.from) return { text: null, speaker: null };
             const item = fromItem(event.from);
             if (item) return say(event.heal ? 'challenge.text.healItem' : 'challenge.text.hurtItem', { item });

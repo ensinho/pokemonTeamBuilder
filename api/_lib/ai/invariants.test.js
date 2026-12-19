@@ -117,6 +117,19 @@ describe('Cynthia AI — invariants', () => {
         expect(withoutMs(decide(a.input))).toEqual(withoutMs(decide(b.input)));
     });
 
+    // 2026-12-19: after `-mega` the player's mon is named "Metagross-Mega" (its
+    // species *and* baseSpecies), and what she has seen is kept under
+    // "Metagross" — the lookup missed and the AI read the real set.
+    it("I5 after the player Mega Evolves: its hidden spread still can't change the decision", () => {
+        const p2 = 'Garchomp @ Yache Berry\nAbility: Rough Skin\nEVs: 252 Atk / 252 Spe\nJolly Nature\n- Swords Dance\n- Earthquake\n- Dragon Claw\n- Stone Edge';
+        const player = (spread) => `Metagross @ Metagrossite\nAbility: Clear Body\n${spread}\n- Meteor Mash\n- Iron Defense\n- Zen Headbutt\n- Bullet Punch`;
+        const run = (spread) => scenario({ p1: player(spread), p2, turns: [['move 2 mega', 'move 1']] });
+        const a = run('EVs: 252 HP / 252 Def\nImpish Nature');
+        const b = run('EVs: 252 Atk / 252 Spe\nJolly Nature');
+        expect(a.match.battle.sides[0].active[0].species.name).toBe('Metagross-Mega');
+        expect(withoutMs(decide(a.input))).toEqual(withoutMs(decide(b.input)));
+    });
+
     describe.each(Object.keys(PROFILES))('I6–I8 fuzz: %s', (profileKey) => {
         it(`plays ${FUZZ} battles against a random player with no illegal choice, the ace last, inside the budget`, () => {
             for (let n = 0; n < FUZZ; n += 1) {

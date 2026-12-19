@@ -39,7 +39,7 @@ import { rngFor } from './rng.js';
  * Bump AI_VERSION: patch for weights, minor for a new evaluator, major for a
  * new model. It is recorded on every run, day document and trace.
  */
-export const AI_VERSION = '1.0.2'; // 1.0.2: knows its ace by base form after it Mega Evolves (ace.js)
+export const AI_VERSION = '1.0.3'; // 1.0.3: the fog finds a Mega'd player Pokémon by its base form (I5). 1.0.2: knows its ace by base form after it Mega Evolves (ace.js)
 
 const EVALUATORS = {
     attack: evaluateAttack,

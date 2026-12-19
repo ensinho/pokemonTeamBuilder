@@ -6,6 +6,7 @@ import { useTranslation } from '../../../../hooks/useTranslation';
 import { getDsSprite, handleBattleSpriteError, spriteFeet } from '../../../../utils/battleSprites';
 import { FLARE_VARIANTS, flareOf } from '../../../../utils/battleFlare';
 import { BOOST_STATS, CONDITIONS, boostMultiplier, fieldConditions, hpTone, sideConditions } from '../../../../utils/battleState';
+import { isHardHit } from '../../../../utils/battleTimeline';
 import { trainerSpriteUrl } from '../../../../utils/challengeView';
 import { DsFlare } from './DsFlare';
 import { DsTextBox } from './DsTextBox';
@@ -309,17 +310,23 @@ function SceneFlare({ current, moveMeta, foeName }) {
 export const DsBattleScene = memo(function DsBattleScene({
     field, current, text, speaker, foeBalls, myBalls, switchKeys, moveMeta, championName, onAdvance, showArrow, reducedMotion,
     messageMode = 'band', foeSprite = null, foeName = championName, mascot = null,
+    holdBind = null, rush = false, instant = false, waiting = false,
 }) {
     const feetTable = useSpriteFeet();
     const foe = field?.theirs?.active || null;
     const mine = field?.mine?.active || null;
-    const flash = current?.type === 'effect' && (current.kind === 'supereffective' || current.kind === 'crit');
+    const flash = isHardHit(current);
+    // The move's effect lands on its hit (`toBeats` made them one beat): the
+    // move keeps drawing through the bar's drain instead of being cut off.
+    const lastMove = useRef(null);
+    if (current?.type === 'move') lastMove.current = current;
+    const fxEvent = current?.type === 'hp' && current.strike && lastMove.current?.move === current.strike.move ? lastMove.current : current;
     const weather = field?.weather || null;
     const moveMetaNow = current?.type === 'move' && !current.still && !current.miss ? moveMeta(current.move) : null;
     const shake = moveMetaNow?.category === 'Physical' && SHAKERS.has(moveMetaNow.type) && !reducedMotion;
 
     return (
-        <div className={`ds-battle ${weather ? `is-weather-${String(weather).toLowerCase()}` : ''} ${shake ? 'is-shake' : ''}`}>
+        <div className={`ds-battle ${weather ? `is-weather-${String(weather).toLowerCase()}` : ''} ${shake ? 'is-shake' : ''} ${rush ? 'is-rush' : ''}`} {...holdBind}>
             <div className="ds-battle__sky" aria-hidden="true" />
             <div className="ds-battle__ground" aria-hidden="true" />
             <div className="ds-platform is-foe" aria-hidden="true" />
@@ -339,7 +346,7 @@ export const DsBattleScene = memo(function DsBattleScene({
             <Combatant key={`foe-${switchKeys.p2}`} mon={foe} side="foe" current={current} feetTable={feetTable} reducedMotion={reducedMotion} />
             <Combatant key={`mine-${switchKeys.p1}`} mon={mine} side="mine" current={current} feetTable={feetTable} reducedMotion={reducedMotion} />
 
-            <MoveFx key={`fx-${current?.lineIndex ?? 'none'}`} event={current} meta={current?.type === 'move' ? moveMeta(current.move) : null} />
+            <MoveFx key={`fx-${fxEvent?.lineIndex ?? 'none'}`} event={fxEvent} meta={fxEvent?.type === 'move' ? moveMeta(fxEvent.move) : null} />
             {/* Keyed by the moment, so each one draws its own (and none under reduced motion). */}
             {!reducedMotion && <SceneFlare key={`flare-${current?.lineIndex ?? 'none'}`} current={current} moveMeta={moveMeta} foeName={foeName} />}
 
@@ -355,11 +362,13 @@ export const DsBattleScene = memo(function DsBattleScene({
             {!mine && <BallRow slots={myBalls} mine />}
 
             {flash && !reducedMotion && <div key={`flash-${current.lineIndex}`} className="ds-flash" aria-hidden="true" />}
+            {/* Held: the battle plays at 3×, and says so in the corner. */}
+            {rush && <span className="ds-rush" aria-hidden="true">▶▶</span>}
 
             {/* On a phone the message is a band across this screen; on a desktop the HUD strip carries it. */}
             {messageMode === 'band' && (
                 <>
-                    <DsTextBox text={text} speaker={speaker} showArrow={showArrow} onAdvance={onAdvance} reducedMotion={reducedMotion} msPerChar={14} variant="band" />
+                    <DsTextBox text={text} speaker={speaker} showArrow={showArrow} onAdvance={onAdvance} reducedMotion={reducedMotion} msPerChar={14} variant="band" instant={instant} waiting={waiting} />
                     {mascot}
                 </>
             )}

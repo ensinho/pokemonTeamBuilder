@@ -60,6 +60,8 @@ export const readMyRequest = (myLogLines = []) => {
     const zMoves = Array.isArray(active?.canZMove) ? active.canZMove : [];
     const moves = (active?.moves || []).map((move, index) => ({
         slot: index + 1,
+        // The sim's id (`hiddenpower` for every Hidden Power): what the KO hints are keyed by.
+        ...(move.id ? { id: move.id } : {}),
         name: move.move || move.id || `Move ${index + 1}`,
         pp: move.pp,
         maxpp: move.maxpp,

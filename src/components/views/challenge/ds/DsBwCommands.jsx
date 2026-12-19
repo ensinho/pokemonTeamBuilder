@@ -62,7 +62,27 @@ function MatchupTag({ reading, className = '' }) {
     );
 }
 
-function MoveButton({ move, meta, focused, onChoose, onFocus, cmd, target }) {
+/**
+ * The easy days' KO hint (api/_lib/challenge/koHints.js): how many hits the
+ * move takes on the Pokémon in front, estimated from what the player has seen.
+ * Gone while MEGA, Z or TERA is armed — the estimate doesn't know them.
+ */
+const hintFor = (hints, move, cmd) => (hints && move && !cmd.armed ? hints[move.id] || null : null);
+
+const HINT_KEY = { ko: 'ko', 2: 'two', 3: 'three' };
+
+function HintTag({ hint }) {
+    const { t } = useTranslation();
+    if (!HINT_KEY[hint]) return null;
+    const key = HINT_KEY[hint];
+    return (
+        <span className={`bw-hint is-${key}`} title={t(`challenge.command.hint.${key}Long`)}>
+            {t(`challenge.command.hint.${key}`)}
+        </span>
+    );
+}
+
+function MoveButton({ move, meta, focused, onChoose, onFocus, cmd, target, hint = null }) {
     const { t } = useTranslation();
     if (!move) return <span className="bw-move is-empty" aria-hidden="true" />;
     const category = meta?.category ? meta.category.toLowerCase() : null;
@@ -81,7 +101,12 @@ function MoveButton({ move, meta, focused, onChoose, onFocus, cmd, target }) {
         >
             <span className="bw-move__head">
                 <span className="bw-move__name">{asZ ? move.zMove : move.name}</span>
-                <MatchupTag reading={reading} />
+                {(reading || hint) && (
+                    <span className="bw-move__reads">
+                        <MatchupTag reading={reading} />
+                        <HintTag hint={hint} />
+                    </span>
+                )}
             </span>
             <span className="bw-move__meta">
                 {meta?.type && <span className="bw-move__type">{t(`types.${meta.type}`)}</span>}
@@ -124,7 +149,7 @@ function MegaToggle({ cmd }) {
     );
 }
 
-function MoveGrid({ cmd, request, moveMeta, target }) {
+function MoveGrid({ cmd, request, moveMeta, target, hints = null }) {
     const slots = Array.from({ length: 4 }, (_, i) => request.moves?.[i] || null);
     return (
         <div className="bw-moves__grid">
@@ -138,6 +163,7 @@ function MoveGrid({ cmd, request, moveMeta, target }) {
                     onFocus={() => cmd.setFocus(index)}
                     cmd={cmd}
                     target={target}
+                    hint={hintFor(hints, move, cmd)}
                 />
             ))}
         </div>
@@ -349,7 +375,7 @@ function ForfeitButton({ cmd, disabled, className = '' }) {
  * A phone's bottom screen. While the turn plays it stays on the menu, dimmed —
  * as the DS does — so the layout never jumps between turns.
  */
-export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, typesOf = null, myBalls, foeBalls, sheet, championName, clock, turn, labels = null }) {
+export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, typesOf = null, myBalls, foeBalls, sheet, championName, clock, turn, labels = null, hints = null }) {
     const { t } = useTranslation();
     const status = (
         <div className="bw-touch__status" aria-hidden="true">
@@ -361,7 +387,7 @@ export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, ty
         return (
             <div className="bw-touch is-moves">
                 {status}
-                <MoveGrid cmd={cmd} request={request} moveMeta={moveMeta} target={target} />
+                <MoveGrid cmd={cmd} request={request} moveMeta={moveMeta} target={target} hints={hints} />
                 <div className="bw-moves__foot">
                     <MegaToggle cmd={cmd} />
                     <button type="button" className="bw-cancel" onClick={() => cmd.open('main')}>{t('challenge.command.back')}</button>
@@ -400,12 +426,13 @@ export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, ty
  * buttons on the right — or, choosing a move, the moves on the right and what
  * the focused one does on the left. Party and her team open over the field.
  */
-export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf = null, message, foeBalls, sheet, championName, reducedMotion, labels = null, mascot = null }) {
+export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf = null, message, foeBalls, sheet, championName, reducedMotion, labels = null, mascot = null, hints = null }) {
     const { t } = useTranslation();
     const choosing = enabled && cmd.view === 'moves';
     const focused = choosing ? request.moves?.[cmd.focus] : null;
     const meta = focused ? moveMeta(focused.name) : null;
     const reading = focused ? matchupFor(focused, meta, target, cmd) : null;
+    const focusedHint = hintFor(hints, focused, cmd);
 
     return (
         <>
@@ -425,6 +452,7 @@ export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf 
                                         <span className="bw-eff__figure">{multiplierLabel(reading.multiplier)}</span>
                                     </span>
                                 )}
+                                <HintTag hint={focusedHint} />
                                 {meta?.type && <span className="bw-move__type" style={{ '--type': typeColors[meta.type] }}>{t(`types.${meta.type}`)}</span>}
                                 {/* The category as the games draw it (as on the phone's tiles): the word cost the line its room. */}
                                 {meta?.category && (
@@ -465,7 +493,7 @@ export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf 
                 {enabled && (
                     <div className="bw-hud__commands">
                         {choosing ? (
-                            <MoveGrid cmd={cmd} request={request} moveMeta={moveMeta} target={target} />
+                            <MoveGrid cmd={cmd} request={request} moveMeta={moveMeta} target={target} hints={hints} />
                         ) : (
                             <div className="bw-hud__grid">
                                 <button type="button" className="bw-btn is-fight" onClick={() => cmd.open('moves')} disabled={request.kind !== 'move'}>

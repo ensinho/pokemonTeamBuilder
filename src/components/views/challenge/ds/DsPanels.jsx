@@ -1,5 +1,7 @@
 import { useTranslation } from '../../../../hooks/useTranslation';
 import { promptSignIn } from '../../../../utils/navigation';
+import { resultSeals } from '../../../../utils/battleSeals';
+import { SealRibbon } from '../../../SealRibbon';
 
 /** Bottom screen for a guest at the encounter: sign in, and the screen carries on. */
 export function DsSignInGate({ championName, onCancel }) {
@@ -43,13 +45,26 @@ export function DsChampionHint({ beatenName, nextName, onGo, onDismiss }) {
  * row under the actions (2026-11-17: they were chips on the bar, cut off on a
  * phone and easy to miss at the moment they matter).
  */
-export function DsResult({ run, stats, onPractice, onShare, onBack, isSharing = false, inputRef, extras = [] }) {
+export function DsResult({
+    run, stats, onPractice, onShare, onBack, isSharing = false, inputRef, extras = [],
+    onRematch = null, next = null, nearMissLine = null,
+}) {
     const { t } = useTranslation();
     const won = run.status === 'won';
+    // The end pulls the next battle (2026-12-19, F2 · B4): a loss's primary is the
+    // rematch itself — same team, one tap — and a win's is the champion still
+    // waiting today. The team picker steps down to the quieter row.
+    const primary = (!won && onRematch && { label: t('challenge.result.practice'), onClick: onRematch })
+        || (won && next && { label: t('challenge.result.next', { name: next.name }), onClick: next.onGo })
+        || { label: t('challenge.result.practice'), onClick: onPractice };
+    const more = primary.onClick === onPractice
+        ? extras
+        : [{ id: 'pick', icon: null, label: t(won ? 'challenge.result.practice' : 'challenge.result.otherTeam'), onClick: onPractice }, ...extras];
     const headline = run.practice
         ? t(won ? 'challenge.result.practiceWon' : 'challenge.result.practiceLost')
         : t(`challenge.result.${run.status}`);
     const result = run.result || {};
+    const seals = resultSeals(result);
     const figures = [
         ['turns', result.turns],
         ['remaining', result.remaining],
@@ -60,7 +75,7 @@ export function DsResult({ run, stats, onPractice, onShare, onBack, isSharing = 
     if (inputRef) {
         inputRef.current = {
             onAction: (action) => {
-                if (action === 'a') onPractice();
+                if (action === 'a') primary.onClick();
                 else if (action === 'b') onBack?.();
             },
         };
@@ -77,12 +92,24 @@ export function DsResult({ run, stats, onPractice, onShare, onBack, isSharing = 
                     </div>
                 ))}
             </dl>
+            {seals.length > 0 && (
+                // What the win was like (utils/battleSeals.js): stamped in, one after the other.
+                <ul className="ds-result__seals" aria-label={t('challenge.seals.title')}>
+                    {seals.map((id, index) => (
+                        <li key={id} className="ds-result__seal" style={{ '--i': index }} title={t(`challenge.seals.${id}Desc`)}>
+                            <SealRibbon seal={id} />
+                            <span>{t(`challenge.seals.${id}`)}</span>
+                        </li>
+                    ))}
+                </ul>
+            )}
             {result.place && (
                 <p className="ds-result__place">{t('challenge.ranking.placeLine', { place: result.place, board: t(`challenge.ranking.${result.board || 'daily'}`) })}</p>
             )}
+            {!won && nearMissLine && <p className="ds-result__near">{nearMissLine}</p>}
             <p className="ds-panel__body">{run.practice ? t('challenge.result.practiceNote') : t('challenge.result.comeBack')}</p>
             <div className={`ds-panel__actions ${onShare ? 'is-three' : ''}`}>
-                <button type="button" className="ds-go" onClick={onPractice}>{t('challenge.result.practice')}</button>
+                <button type="button" className="ds-go" onClick={primary.onClick}>{primary.label}</button>
                 {onShare && (
                     <button type="button" className="ds-cmd is-share" onClick={onShare} disabled={isSharing}>
                         {isSharing ? '…' : t('challenge.share.button')}
@@ -90,9 +117,9 @@ export function DsResult({ run, stats, onPractice, onShare, onBack, isSharing = 
                 )}
                 <button type="button" className="ds-cmd is-plain" onClick={onBack}>{t('challenge.result.back')}</button>
             </div>
-            {extras.length > 0 && (
+            {more.length > 0 && (
                 <div className="ds-result__more">
-                    {extras.map((extra) => (
+                    {more.map((extra) => (
                         <button key={extra.id} type="button" className="ds-result__extra" onClick={extra.onClick}>
                             {extra.icon}
                             <span>{extra.label}</span>

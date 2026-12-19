@@ -118,7 +118,7 @@ service cloud.firestore {
               'displayName', 'displayNameLower', 'avatarPokemonId',
               'avatarIsShiny', 'trainerSprite', 'selectedBadgeId', 'battleRecord', 'updatedAt',
               'frameId', 'titleId', 'trainerLevel',
-              'streak', 'persona', 'memberSince', 'mascot', 'specialBadge'
+              'streak', 'persona', 'memberSince', 'mascot', 'specialBadge', 'challengeSeals'
             ])
             // Server-only special role badge ('admin' | 'dev_friend'): clients
             // must preserve whatever the Admin SDK stamped and can never forge it.
@@ -154,7 +154,11 @@ service cloud.firestore {
             // so records can't be self-inflated.
             && record.keys().hasOnly(['wins', 'losses'])
             && record.get('wins', -1) is int && record.get('losses', -1) is int
-            && record == priorRecord;
+            && record == priorRecord
+            // The Champion Challenge's seals (2026-12-19) are the challenge
+            // function's to count, the same way. No new variable: this
+            // function is at the language's limit of 10.
+            && d.get('challengeSeals', null) == (resource == null ? null : resource.data.get('challengeSeals', null));
         }
       }
 

@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 // Selected with useShallow, not whole stores: a bare useForumStore() re-rendered
 // the whole Home on every forum message and every unrelated store tick.
 import { useShallow } from 'zustand/react/shallow';
-import { ArrowLeftRight, ArrowUpRight, ChevronRight, CircleHelp, MoreHorizontal, Pencil, Play, Plus, RotateCcw, Sparkles, Swords, Trophy } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, ChevronRight, CircleHelp, Hammer, MoreHorizontal, Pencil, Play, Plus, RotateCcw, Sparkles, Swords, Trophy } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import { GuestAccountCard } from '../GuestAccountCard';
 import { useActiveTeamStore } from '../../store/useActiveTeamStore';
@@ -59,7 +59,7 @@ import { useOnboardingStore } from '../../store/useOnboardingStore';
 import { MascotTip } from '../Mascot';
 import { defaultHeroScene, getHeroScene } from '../../constants/heroScenes';
 import { HeroScene, ScenePicker } from '../home/HeroScene';
-import { challengeDayPlan, challengeLink, championAction } from '../../utils/challengeBoards';
+import { challengeDayPlan, challengeLink, championAction, counterTeamLink } from '../../utils/challengeBoards';
 import { CHAMPION_IDS, CHAMPION_NAMES, difficultyLabel } from '../../utils/challengeChampions';
 import { ChampionLedger, ChampionSwitch } from '../home/ChampionDay';
 import { RouteDuo, RouteEmblem } from '../home/RouteArt';
@@ -428,7 +428,14 @@ export function CozyHomeView({
     const challengeCopy = (() => {
         const fresh = isChallengeGuest || boardsDay.outcome === 'fresh';
         const next = boardsDay.next;
-        const action = fresh
+        // Beaten by the Mega on every board (2026-12-19, F2 · B5): the next step
+        // is a team built against it, not one more of the same rematch.
+        const counter = !fresh && !next && boardsDay.won === 0 && boardsDay.outcome !== 'active' && focus.mega?.stone
+            ? counterTeamLink(focus.mega.stone, focusId)
+            : null;
+        const action = counter
+            ? { Icon: Hammer, glyph: 'nudge', label: t('cozyHome.boards.counter', { mega: megaDisplayName(focus.mega.forme) }), short: t('cozyHome.boards.counterShort') }
+            : fresh
             ? { Icon: Swords, glyph: 'clash', label: t('cozyHome.champions.challenge', { name: focusName }), short: t('cozyHome.challengeGo') }
             : boardsDay.outcome === 'active'
                 ? { Icon: Play, glyph: 'nudge', label: t('cozyHome.boards.resume', { board: boardName(next) }), short: t('cozyHome.boards.resumeShort') }
@@ -452,7 +459,7 @@ export function CozyHomeView({
                 : t(`cozyHome.boards.sub.${boardsDay.outcome}`, { board: next ? t(`cozyHome.boards.inline.${next}`) : '', n: focus.streak || 0, name: focusName }),
             action,
             // Straight to that battle (or that ranking), on the right champion.
-            href: isChallengeGuest ? challengeLink({ champion: focusId }) : championAction(focusId, boardsDay),
+            href: counter || (isChallengeGuest ? challengeLink({ champion: focusId }) : championAction(focusId, boardsDay)),
         };
     })();
     const openChampion = (day) => navigate(isChallengeGuest ? challengeLink({ champion: day.id }) : championAction(day.id, day));

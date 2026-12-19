@@ -74,6 +74,15 @@ export function challengeLink({ champion = 'cynthia', board = null, view = null 
 }
 
 /**
+ * The builder against a champion's Mega (2026-12-19, F2 · B5): the stone
+ * names it (`/builder?counter=Metagrossite&vs=steven`); CounterBanner reads
+ * both and leads back to `challengeLink({ champion, board: 'free' })`.
+ */
+export function counterTeamLink(stone, champion = 'steven') {
+    return `/builder?${new URLSearchParams({ counter: String(stone || ''), vs: champion }).toString()}`;
+}
+
+/**
  * The whole day across the champions (every one, two boards each):
  * `champions` is `[{ id, boards }]` in the room's order. Each gets its
  * `challengeBoardsOutcome`; `focus` is the one the Home leads with — a battle

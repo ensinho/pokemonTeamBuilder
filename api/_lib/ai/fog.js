@@ -122,12 +122,22 @@ const applyBelief = (battle, mon, info) => {
 /**
  * @param {object} snapshotJSON `battle.toJSON()` taken before the player's choice
  * @param {import('./knowledge.js').Knowledge} knowledge
+ * @param {{foeSide?: 'p1'|'p2'}} options the side to fog: the player's (`p1`,
+ *   the AI's view) or, mirrored, the champion's (`p2`, the KO hints) — read
+ *   with `knowledgeFrom(p1Lines, {foeSide: 'p2'})`
  * @returns {Battle} a detached clone; its `send` is a no-op
  */
-export const fogClone = (snapshotJSON, knowledge) => {
+export const fogClone = (snapshotJSON, knowledge, { foeSide = 'p1' } = {}) => {
     const battle = cloneOf(snapshotJSON);
-    for (const mon of battle.sides[0].pokemon) {
-        const info = knowledge.foe.get(mon.species.name) || knowledge.foe.get(mon.baseSpecies?.name);
+    const mirrored = foeSide === 'p2';
+    for (const mon of battle.sides[mirrored ? 1 : 0].pokemon) {
+        // After `-mega` both `species.name` and `baseSpecies.name` are the Mega
+        // ("Metagross-Mega"); only `species.baseSpecies` is still "Metagross",
+        // the name what was seen is kept under. Without it a Mega'd Pokémon
+        // kept its real set in the fogged view — the AI read the player's
+        // (I5, docs/wounds.md 2026-12-19) and a hint would read hers.
+        const info = knowledge.foe.get(mon.species.name) || knowledge.foe.get(mon.baseSpecies?.name)
+            || knowledge.foe.get(mon.species.baseSpecies);
         if (info) applyBelief(battle, mon, info);
     }
     return battle;

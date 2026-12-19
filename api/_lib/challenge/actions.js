@@ -10,6 +10,8 @@ import { dayKeyAt, isoWeekOf, nextResetAt } from './day.js';
 import { dialogueEvents } from './dialogue.js';
 import { apply, battleNames, createMatch, outcome, owes, replay, requestOf, snapshot } from './engine.js';
 import { fail } from './errors.js';
+import { HINT_PROFILES, koHints } from './koHints.js';
+import { nextSealCounts, sealsOf } from './seals.js';
 import {
     effectiveStreak, nextStats, resultOf, statsOf, withStats,
 } from './outcome.js';
@@ -206,7 +208,7 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
     }));
 
     /** A run as the player may see it: no seed, no choices, no AI trace. */
-    const publicRun = (runId, run, lines) => ({
+    const publicRun = (runId, run, lines, hints = null) => ({
         runId,
         practice: Boolean(run.practice),
         status: run.status,
@@ -217,6 +219,8 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
         winChanceCurve: run.status === 'active' ? null : (run.winChanceCurve || null),
         winChanceMarks: run.status === 'active' ? null : (run.winChanceMarks || null),
         lines,
+        // The easy days' KO hints for the turn on screen (koHints.js).
+        ...(hints ? { hints } : {}),
     });
 
     /**
@@ -294,7 +298,8 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
         if (shown) {
             const secret = (await ref(p.secret(shown.runId)).get()).data();
             const match = replay({ format: secret.format, seed: secret.seed, teams: secret.teams, names: secret.names, choices: secret.choices });
-            run = publicRun(shown.runId, shown.run, match.lines.p1);
+            const hints = shown.run.status === 'active' ? koHints(match.battle, match.lines.p1, secret.profileKey) : null;
+            run = publicRun(shown.runId, shown.run, match.lines.p1, hints);
         }
 
         const summaryOf = (board) => (docs[board] ? { runId: ids[board], status: docs[board].status, result: docs[board].result || null } : null);
@@ -370,6 +375,8 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
                 teamSource: team.source,
                 teamName: team.name,
                 teamTier: team.tier,
+                // Played with the easy days' KO hints on (koHints.js): the replay and the ranking know.
+                ...(HINT_PROFILES.has(difficulty) ? { hints: true } : {}),
                 status: 'active',
                 turn: 0,
                 roundCount: 1,
@@ -399,7 +406,8 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
             });
             if (practice) tx.update(ref(p.run(officialId)), { practiceCount: practiceN, activePracticeId: runId, updatedAt: stamp });
             for (const id of openPractices) tx.update(ref(p.run(id)), { status: 'lost', updatedAt: stamp, endedAt: stamp });
-            return { runId, turn: 0, status: 'active', practice, lines, events: spoken.events };
+            const hints = koHints(match.battle, lines, difficulty);
+            return { runId, turn: 0, status: 'active', practice, lines, events: spoken.events, ...(hints ? { hints } : {}) };
         });
     };
 
@@ -485,6 +493,9 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
             winProb: { before: lastWin === null ? null : 1 - lastWin, after: winNow === null ? null : 1 - winNow },
         });
         const result = out.ended ? resultOf(out, status) : null;
+        // What the win was like (seals.js): on the result, and counted on the profile below.
+        const seals = sealsOf(match.lines.p1, { won: status === 'won', turns: out.turns, championMega: Boolean(dayMegaFor(run.dayKey, championId)) });
+        if (result && seals.length) result.seals = seals;
         const stamp = new Date(now()).toISOString();
         const trainingRows = training ? [...(secret.training || []), training] : (secret.training || []);
 
@@ -537,6 +548,11 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
                 });
                 tx.set(ref(p.ranks(run.dayKey, championId)), nextRanksDoc);
             }
+            // An official win's seals, on the trainer card. Server-only, like the
+            // friend battles' record: firestore.rules keeps clients from touching it.
+            if (profileSnap?.exists && seals.length) {
+                tx.set(ref(p.profile(caller.uid)), { challengeSeals: nextSealCounts(profileSnap.data().challengeSeals, seals) }, { merge: true });
+            }
             // The week's season: this day's best for this trainer, summed.
             if (weekSnap) {
                 tx.set(ref(p.week(isoWeekOf(run.dayKey), championId)), nextWeekRanks(weekSnap.exists ? weekSnap.data() : null, {
@@ -570,11 +586,13 @@ export const createChallengeService = ({ db, appId, now = () => Date.now(), rand
             await tellPassed({ uids: passed, caller, championId, name: secret.names?.p1, profile: winnerProfile });
         }
 
+        const hints = status === 'active' ? koHints(battle, match.lines.p1, secret.profileKey) : null;
         return {
             turn: run.turn + 1,
             status,
             lines: newLines,
             events: spoken.events,
+            ...(hints ? { hints } : {}),
             result: result ? {
                 ...result,
                 streak: stats ? effectiveStreak(stats, run.dayKey) : null,

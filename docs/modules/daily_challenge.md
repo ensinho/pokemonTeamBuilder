@@ -204,8 +204,49 @@ the six as tabs (icon + HP), then one in full — types, level, gender, HP, stat
 
 - **The report** (`DsBattleReport`, top screen of the result): the M1 curve, decision by decision, diverging fill around 50% (`--ds-chart-you` / `--ds-chart-her`, validated with the dataviz script), the biggest swing ringed and named from the log (`utils/winChart.js`: `biggestSwing`, `swingCause`). The server stores `winChanceMarks` beside the curve — per point, the battle turn and the player's log length — so a swing's lines are a slice of the log. A forfeit keeps the curve so far; fewer than two points shows the room instead.
 - **Dossier** (Pokétch app 2): her six from `championRoster`, dim silhouettes and "???" until sent out.
-- **Sound** (`utils/challengeSfx.js`): WebAudio recipes from the spec §3.12, no files; nothing before the first gesture on the route; mute on the bar, remembered (`ptb:challenge:muted`). Battle moments map through `soundFor(event)` — the hit sounds on the damage, "super effective" adds a second impact, because the log puts it after the damage. `versus` and `whoosh` belong to the VS card.
+- **Sound** (`utils/challengeSfx.js`): WebAudio recipes from the spec §3.12, no files; nothing before the first gesture on the route; mute on the bar, remembered (`ptb:challenge:muted`). Battle moments map through `soundFor(event)` — one sound per hit, on the damage: `hitSuper` for a super-effective hit or a crit, `hitWeak` for a resisted one, `hit` otherwise (the hit carries its effects since the beat fold, below; the sim prints the effect *before* the damage). `versus` and `whoosh` belong to the VS card.
 - **Music** (`utils/battleMusic.js`, 2026-10-20): an original chiptune loop per opponent (`champion` here, `rival` for friend battles), synthesized on the effects' context and master gain — one mute silences both — with its own switch on the bar (`ptb:battle:music`). Faster while your active Pokémon is at ≤ 25% HP; stops at the `end` moment so the result's jingle plays alone; nothing scheduled while the tab is hidden. The bar's three switches are `useBattleSound`.
+
+### The battle UX pass (2026-12-19, F2)
+
+The plan is `docs/plans/battle-season-steven-doubles.md` §B. It covers seven items:
+
+- **One beat per hit** (`battleTimeline.js` `toBeats`):
+  - A `supereffective` / `resisted` / `crit` effect folds into the next direct `hp` hit on the same target (`effects: [...]`). A line of dialogue waiting behind it plays after the hit.
+  - The bar drains while the whole line shows: about 1.4 s from move to prompt, where it was about 2.2 s.
+  - Readers get the hit through `effectOf` / `isHardHit`: the text (`challengeText`), the sound, the scene's flash and the mascot (`battleMood`, `battleBeat`). Don't read the effect as an event of its own.
+- **Hold to rush** (`useHoldToRush`):
+  - A finger held on the field for 220 ms plays the turn at 3× (`RUSH`): lines show whole and the `▶▶` badge appears.
+  - The click after a hold is swallowed, and so is the long-press menu. A plain tap still skips a line.
+- **The tap answers:**
+  - The message says "Você escolheu: X" at once.
+  - After 400 ms it shows the rival's thinking line with a thin progress line (`.ds-textbox__wait`, static under reduced motion).
+- **The end pulls the next** (`DsResult`):
+  - On a loss the primary is **Rematch**: practice with the same team, one tap, tracked as `rematch`.
+  - On a win it is the champion still waiting today; the trainer walks to them in the room.
+  - The team picker steps down to the quieter row.
+  - A loss says how close it was, from the log (`utils/nearMiss.js`).
+- **KO hints, Monday to Thursday** (`api/_lib/challenge/koHints.js`, Enzo's decision 5):
+  - Under each damaging move, "KO", "2 hits" or "3+". It counts from the middle roll, ignoring crits and accuracy.
+  - The hint is computed **on what the player has seen**. `knowledgeFrom(p1Lines, {foeSide: 'p2'})` → `fogClone(..., {foeSide: 'p2'})` is the mirror of the AI's I5: an unrevealed item or a bulky spread never shows through (`koHints.test.js` proves it, with real tiers that differ).
+  - The hints ride the `start` / `choose` / `state` answers and are never stored. The run carries `hints: true`.
+  - The chip is `.bw-hint` beside the matchup. It disappears while MEGA / Z / TERA is armed, because the estimate doesn't know them.
+  - Request moves carry the sim's `id` (`battleProtocol.js`), which is what hints are keyed by.
+  - To play a hint day locally: `CHALLENGE_DEV_DAY=2026-12-16 npm run dev`.
+- **Seals** (`api/_lib/challenge/seals.js`, client `utils/battleSeals.js`):
+  - A win earns *flawless* (no faint of yours), *swift* (≤ 10 turns) and *megaBreaker* (beat a champion's Mega without one of your own).
+  - The server stamps them on `result.seals`. An official win adds them to `publicProfiles/{uid}.challengeSeals` when the profile exists.
+  - That field is **server-only**: `firestore.rules` holds it equal to the stored one, like `battleRecord`.
+  - They are drawn as gold ribbons (`<SealRibbon>`), stamped in on the result and listed with their tally on the trainer card. Your own card reads your public doc again after a win that earned one (`useTrainerCosmeticsStore.forget`).
+- **The Mega as the daily hook:**
+  - The `dailyChallenge` push names Steven's Mega (`webPush.megaDisplayName`) and opens on Steven.
+  - **Build a counter team** is `/builder?counter=<stone>&vs=steven` (`counterTeamLink`). `CounterBanner`, in both builder layouts, shows the Mega, its weaknesses as toggles on the builder's own type filter (one type at a time, as the phone filters) and "Face Steven" on the free board.
+  - It is offered after a loss to the Mega (a result extra) and on the Home once every board against him is lost.
+- **Measured** (`utils/battlePace.js`):
+  - `challenge_start` carries `rematch`.
+  - `challenge_finish` adds `turns`, `seals`, `wait_p50` / `wait_p95` / `waits`: tap → answer, per turn.
+  - `performance` marks `challenge:tap` / `challenge:wait` show up in DevTools.
+  - The −30% target in the plan is held against these.
 
 ### The way in and the way out (2026-11-22, the living moments)
 
@@ -257,6 +298,7 @@ the six as tabs (icon + HP), then one in full — types, level, gender, HP, stat
 4. **Who owes a choice comes from the sim** (`engine.owes`), never assumed — after a faint only one side is asked. `choose` answers Cynthia's forced replacements in the same request.
 5. **The player's run can't be written by the player.** Runs and stats live outside `users/{uid}/` (`firestore.rules`, see [Firebase Security](./firebase_security.md)).
 6. **`api/challenge.js` imports only builtins and dependency-free modules at the top** (`challenge.deps.test.js`).
+7. **The fog holds both ways and through a Mega.** The AI sees the player's side only as seen (I5), and the KO hints see the champion's only as seen (`koHints.test.js`). Both find a Mega'd Pokémon by `species.baseSpecies` (`invariants.test.js`, "I5 after the player Mega Evolves"). Hints and seals are the server's; the client only draws them.
 
 ## Traps found while building it
 

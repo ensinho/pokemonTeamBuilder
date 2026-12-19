@@ -48,6 +48,11 @@ export const RELEASES = [
                 cta: 'patchNotes.v131StevenCta',
                 path: '/challenge?champion=steven',
             },
+            // The battle pass (F2): one beat per hit, hold to rush, the rematch
+            // in one tap, KO hints Monday to Thursday.
+            { key: 'battle-pace', icon: 'swords', title: 'patchNotes.v131PaceTitle', description: 'patchNotes.v131PaceDesc', cta: 'patchNotes.v131PaceCta', path: '/challenge' },
+            // Seals on the result and the trainer card; a team built against the Mega.
+            { key: 'battle-seals', icon: 'crown', title: 'patchNotes.v131SealsTitle', description: 'patchNotes.v131SealsDesc', cta: 'patchNotes.v131SealsCta', path: '/challenge?champion=steven' },
             // Fixed rule (Enzo, 2026-11-11): every release asks for support.
             { key: 'buy-me-a-coffee', icon: 'coffee', title: 'patchNotes.supportTitle', description: 'patchNotes.supportShort', cta: 'patchNotes.supportCta', href: SUPPORT_URL, prominent: true },
         ],

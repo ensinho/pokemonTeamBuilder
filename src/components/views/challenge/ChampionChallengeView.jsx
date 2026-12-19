@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-    Clock, Crown, FastForward, Flame, GalleryHorizontal, Music, Swords, Trophy, Volume2, VolumeX,
+    Clock, Crown, FastForward, Flame, GalleryHorizontal, Hammer, Music, Swords, Trophy, Volume2, VolumeX,
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
@@ -20,6 +20,7 @@ import { useAuthStore } from '../../../store/useAuthStore';
 import { useChampionChallengeStore } from '../../../store/useChampionChallengeStore';
 import { toast } from '../../../store/useToastStore';
 import { buildChallengeShare } from '../../../utils/challengeShare';
+import { counterTeamLink } from '../../../utils/challengeBoards';
 import { useForumStore } from '../../../store/useForumStore';
 import { track } from '../../../services/analytics';
 import { championArt } from '../../../utils/challengeArt';
@@ -39,6 +40,7 @@ import { DsConsole } from './ds/DsConsole';
 import { DsChampionHint, DsResult, DsSignInGate } from './ds/DsPanels';
 import { DsBlackout, DsHallOfFame, DsPowerOff, DsPowerOn } from './ds/DsMoments';
 import { NextGameCard } from '../../NextGameCard';
+import { nearMiss } from '../../../utils/nearMiss';
 import { DsPoketch } from './ds/DsPoketch';
 import { DsTeamPicker } from './ds/DsTeamPicker';
 import { DsVersusLazy } from './ds/DsVersusLazy';
@@ -294,9 +296,12 @@ export function ChampionChallengeView() {
 
     const handleDialogueDone = useCallback(() => setStage(isAnonymous ? 'gate' : 'pick'), [isAnonymous]);
 
-    const handleStart = async (team, isPractice) => {
-        const ok = await start({ practice: isPractice, team, trainerName: trainerDisplayName() });
+    // The team the last battle started with: the rematch reuses it in one tap.
+    const lastTeamRef = useRef(null);
+    const handleStart = async (team, isPractice, { rematch = false } = {}) => {
+        const ok = await start({ practice: isPractice, team, trainerName: trainerDisplayName(), rematch });
         if (!ok) return;
+        lastTeamRef.current = team;
         useAuthStore.getState().markJourney('challengePlayed');
         // Only a battle started here plays its opening; a resumed one picks up where it was.
         setStartedRunId(useChampionChallengeStore.getState().run?.runId || null);
@@ -389,6 +394,15 @@ export function ChampionChallengeView() {
         setStage('arena');
         setMoment(reducedMotion ? null : 'powerOn');
     }, [reducedMotion]);
+    // "Face Blue" from a win's result: back to the room, then straight to them.
+    const walkToRef = useRef(null);
+    useEffect(() => {
+        if (stage !== 'arena' || !walkToRef.current) return undefined;
+        const id = walkToRef.current;
+        walkToRef.current = null;
+        const timer = window.setTimeout(() => arenaInput.current?.skip?.(id), reducedMotion ? 0 : 700);
+        return () => window.clearTimeout(timer);
+    }, [stage, reducedMotion]);
     let momentNode = null;
     if (moment === 'powerOn') momentNode = <DsPowerOn origin={irisOrigin(CHAMPION_ROOM)} onDone={() => setMoment(null)} />;
     else if (moment === 'powerOff') momentNode = <DsPowerOff onDone={backToRoom} />;
@@ -599,22 +613,34 @@ export function ChampionChallengeView() {
                     setIsSharing(false);
                 }
             };
+            // A rematch is always practice: this battle already used its board's official.
+            const run = challenge.run;
+            const rematchTeam = run.teamSource === 'daily' ? { source: 'daily' } : (lastTeamRef.current?.source === 'saved' ? lastTeamRef.current : null);
+            const leave = () => {
+                setNextRises(false);
+                if (reducedMotion) backToRoom();
+                else setMoment('powerOff');
+            };
+            const near = run.status === 'lost' ? nearMiss(run.lines || [], { teamSize: challenge.day?.lineup?.length || 6 }) : null;
             const result = (
                 <DsResult
                     run={challenge.run}
                     stats={challenge.stats}
                     inputRef={screenInput}
+                    onRematch={rematchTeam && !isAnonymous ? () => handleStart(rematchTeam, true, { rematch: true }) : null}
+                    next={nextChampion ? { name: nextChampion.name, onGo: () => { walkToRef.current = nextChampion.id; leave(); } } : null}
+                    nearMissLine={near ? t(near.key, near.params) : null}
                     onPractice={() => setStage('pick')}
                     onShare={challenge.run.practice ? undefined : share}
                     isSharing={isSharing}
                     // Back to the room — where another champion may be waiting.
-                    onBack={() => {
-                        setNextRises(false);
-                        if (reducedMotion) setStage('arena');
-                        else setMoment('powerOff');
-                    }}
+                    onBack={leave}
                     // The comic strip and a friend's duel (social-heart C5) live in the result, not the bar.
                     extras={[
+                        // Beaten by the Mega of the day: a team built against it (F2 · B5).
+                        ...(run.status === 'lost' && challenge.day?.mega?.stone
+                            ? [{ id: 'counter', icon: <Hammer aria-hidden="true" />, label: t('challenge.result.counter', { mega: megaDisplayName(challenge.day.mega.forme) }), onClick: () => navigate(counterTeamLink(challenge.day.mega.stone, championId)) }]
+                            : []),
                         ...(challenge.run?.lines?.length > 0
                             ? [{ id: 'strip', icon: <GalleryHorizontal aria-hidden="true" />, label: t('challenge.strip.chip'), onClick: () => setShowStrip(true) }]
                             : []),

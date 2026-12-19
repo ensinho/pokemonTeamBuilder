@@ -13,18 +13,22 @@ import { play } from '../../../../utils/challengeSfx';
  * `msPerChar` is the base speed; `TEXT_PACE` scales it with the time a
  * battle line holds the screen, so the two never drift apart.
  *
+ * `instant` shows each line whole (a finger held on the battle, `useHoldToRush`);
+ * `waiting` draws a thin moving line under the text while the server answers.
+ *
  * `advanceRef` receives the same press, for the console's A button.
  * `variant`: 'box' (a dialogue box), 'band' (the BW battle message across a
  * phone's top screen) or 'hud' (the message slot of the desktop strip).
  */
 export function DsTextBox({
     text, speaker = null, showArrow = false, onAdvance, advanceRef, reducedMotion = false, msPerChar = 16, blip = false, variant = 'box',
+    instant = false, waiting = false,
 }) {
     const [count, setCount] = useState(reducedMotion ? Infinity : 0);
     const timerRef = useRef(null);
 
     useEffect(() => {
-        if (reducedMotion || !text) {
+        if (reducedMotion || instant || !text) {
             setCount(Infinity);
             return undefined;
         }
@@ -37,7 +41,7 @@ export function DsTextBox({
             if (n >= text.length) clearInterval(timerRef.current);
         }, msPerChar * TEXT_PACE);
         return () => clearInterval(timerRef.current);
-    }, [text, reducedMotion, msPerChar, blip]);
+    }, [text, reducedMotion, instant, msPerChar, blip]);
 
     const done = count >= (text?.length || 0);
     const visible = text ? text.slice(0, count) : '';
@@ -64,6 +68,7 @@ export function DsTextBox({
                 </span>
                 {showArrow && done && <span className="ds-textbox__arrow" aria-hidden="true">▼</span>}
             </span>
+            {waiting && <span className="ds-textbox__wait" aria-hidden="true" />}
         </button>
     );
 }

@@ -7,6 +7,13 @@ import { promptSignIn } from '../utils/navigation';
 import { t } from '../utils/translate';
 import { toast } from './useToastStore';
 import { markGameDone } from '../hooks/useGamesToday';
+import { paceFields } from '../utils/battlePace';
+
+// This run's tap → answer times (utils/battlePace.js), sent with challenge_finish.
+let runWaits = [];
+const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+const mark = (name) => { try { performance.mark(name); } catch { /* no User Timing */ } };
+const measure = (name, from) => { try { performance.measure(name, from); } catch { /* no User Timing */ } };
 
 /** An official run's stored status once it is over (an expired one is a loss). */
 const FINISHED = new Set(['won', 'lost', 'expired']);
@@ -172,7 +179,7 @@ export const useChampionChallengeStore = create((set, get) => ({
      * Open the official run or a practice rematch.
      * @param {{practice?: boolean, team: {source: 'daily'} | {source: 'saved', teamId, name, showdownText}, trainerName?: string}} input
      */
-    start: async ({ practice = false, team, trainerName }) => {
+    start: async ({ practice = false, team, trainerName, rematch = false }) => {
         if (get().isStarting) return false;
         set({ isStarting: true, teamErrors: null });
         try {
@@ -190,6 +197,8 @@ export const useChampionChallengeStore = create((set, get) => ({
                 return false;
             }
             const p = res.payload;
+            runWaits = [];
+            track('challenge_start', { champion: get().championId, board: boardOfRun({ teamSource: team.source }), practice: Boolean(practice), rematch: Boolean(rematch) });
             set({
                 run: {
                     runId: p.runId,
@@ -201,6 +210,8 @@ export const useChampionChallengeStore = create((set, get) => ({
                     result: null,
                     winChanceCurve: null,
                     lines: p.lines || [],
+                    // The easy days' KO hints for this turn, by move id (or none).
+                    hints: p.hints || null,
                 },
                 events: p.events || [],
                 eventsBase: 0,
@@ -217,8 +228,14 @@ export const useChampionChallengeStore = create((set, get) => ({
         const { run, pending } = get();
         if (!run || run.status !== 'active' || pending) return false;
         set({ pending: { choice, label, turn: run.turn } });
+        const tapAt = nowMs();
+        mark('challenge:tap');
 
         const res = await safely(() => challengeApi.choose({ runId: run.runId, turn: run.turn, choice }));
+        if (res.ok) {
+            runWaits.push(Math.round(nowMs() - tapAt));
+            measure('challenge:wait', 'challenge:tap');
+        }
         if (!res.ok) {
             set({ pending: null });
             if (RELOAD_ERRORS.has(res.error)) {
@@ -247,6 +264,7 @@ export const useChampionChallengeStore = create((set, get) => ({
                     turn: p.turn,
                     status: p.status,
                     lines: [...s.run.lines, ...(p.lines || [])],
+                    hints: p.hints || null,
                     result: p.result || s.run.result,
                     winChanceCurve: p.result?.winChanceCurve ?? s.run.winChanceCurve,
                     winChanceMarks: p.result?.winChanceMarks ?? s.run.winChanceMarks,
@@ -256,7 +274,17 @@ export const useChampionChallengeStore = create((set, get) => ({
                 next.ranks = p.ranks;
                 next.ranksByChampion = withChampionRanks(s.ranksByChampion, s.championId, p.ranks);
             }
-            if (ended) track('challenge_finish', { champion: s.championId, board: boardOfRun(s.run), result: p.status, practice: Boolean(s.run.practice) });
+            if (ended) {
+                track('challenge_finish', {
+                    champion: s.championId,
+                    board: boardOfRun(s.run),
+                    result: p.status,
+                    practice: Boolean(s.run.practice),
+                    turns: p.result?.turns ?? null,
+                    seals: p.result?.seals?.length || 0,
+                    ...paceFields(runWaits),
+                });
+            }
             // The Rival chapter's marks (2026-11-06): a podium, a friend passed.
             // Imported on demand: this store must not pull Firebase Auth in
             // with it (its test runs with no Firebase config).
@@ -267,6 +295,12 @@ export const useChampionChallengeStore = create((set, get) => ({
                 const me = league.find((row) => row.me);
                 if (me && league.some((row) => !row.me && row.place > me.place)) marks.push('beatFriend');
                 if (marks.length) import('./useAuthStore').then((m) => marks.forEach((mark) => m.markJourney(mark))).catch(() => {});
+                // A seal was counted on the public profile: the trainer card reads it again.
+                if (p.result?.seals?.length) {
+                    Promise.all([import('./useAuthStore'), import('./useTrainerCosmeticsStore')])
+                        .then(([auth, cosmetics]) => cosmetics.useTrainerCosmeticsStore.getState().forget(auth.useAuthStore.getState().userId))
+                        .catch(() => {});
+                }
             }
             if (ended && !s.run.practice) {
                 markGameDone('challenge');
