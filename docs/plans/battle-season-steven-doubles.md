@@ -288,7 +288,8 @@ Instrumentação com `track()` (só com consentimento) e `performance.mark`:
 ### B1. Ritmo: uma batida por ação
 
 Hoje um golpe com dano e "super eficaz" toca três eventos:
-`move` 750 + `hp` 650 + `effect` 750 ms, ×1,1, ≈ **2,6 s**.
+`move` 825 ms (750 ×1,1) + `hp` 550 ms (dano direto, sem texto) + `effect` 825 ms
+(750 ×1,1) ≈ **2,2 s** (`durationOf` em `battleTimeline.js`).
 
 A proposta é fundir tudo numa **batida** de ~1,3 s, com a barra descendo
 enquanto o texto completo aparece. É uma mudança pura em `battleTimeline.js`
