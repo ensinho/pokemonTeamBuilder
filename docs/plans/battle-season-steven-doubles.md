@@ -512,8 +512,9 @@ Regras:
 >   treino e o aviso "te passou" do Pokégear ficam só em simples.
 > - **Calibração** (100 jogos por casa, contra o robô guloso): Cynthia
 >   37/49/48/77%, Blue 29/49/59/71%, Steven 37/48/51/55% (dp/platinum/
->   rematch/world). O dp do Blue e o world do Steven ficam um passo abaixo do
->   alvo — "melhor fácil do que injusto".
+>   rematch/world). O dp do Blue, o world do Steven e o rematch da Cynthia
+>   (2 pontos, dentro do ruído de 100 jogos) ficam um passo abaixo do alvo —
+>   "melhor fácil do que injusto".
 >
 > **Feito (F5):** o M2 de duplas (`winprob-doubles-v1`, oito variáveis que
 > leem as duas posições) desenha a curva e alimenta as falas da campeã. No
