@@ -5,6 +5,7 @@ import { evaluateStatus, evaluateOther } from './evaluators/status.js';
 import { evaluateRecovery } from './evaluators/recovery.js';
 import { evaluateUtility } from './evaluators/utility.js';
 import { evaluateSwitch } from './evaluators/switch.js';
+import { decideDoubles, isDoublesRequest } from './doubles/index.js';
 import { createEstimator, hpPctOf } from './estimate.js';
 import { winFeatures } from './features.js';
 import { estimationClone, fogClone } from './fog.js';
@@ -77,6 +78,10 @@ export const decide = ({
     snapshot, request, p2Lines = [], seed, turn, profileKey, championId = 'cynthia', aceSpecies = null, model = WIN_MODEL,
 }) => {
     if (!request || request.wait) return { choice: null, trace: null };
+    // A double battle (F4) has its own AI: two positions, one line.
+    if (isDoublesRequest(request)) {
+        return decideDoubles({ snapshot, request, p2Lines, seed, turn, profileKey, championId, aceSpecies });
+    }
     const started = performance.now();
     const profile = profileFor(profileKey, championId);
     const base = personalityFor(championId);

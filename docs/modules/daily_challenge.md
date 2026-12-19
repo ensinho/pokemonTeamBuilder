@@ -65,6 +65,30 @@ Enzo asked for a champion "com a mesma lógica, porém o sexto pokémon tem que 
   - The battle pose `steven-battle.png` is **StarsOverCotesa**'s "Steven Stone Re-Sprite".
   - **aveontrainer**'s overworld sheet and **JetFiremaster**'s ORAS portrait are kept in `assets-src/challenge/steven/`.
 
+## Champions in doubles (2026-12-19, F4)
+
+Every champion is also played **two on two** (Enzo, 2026-12-19: "cada campeão em dupla, porém devemos manter ranking visualmente organizado"). Opened with the friend battles' doubles: `canChallengeInDoubles` (`utils/battle.js`, `DOUBLES_FOR_EVERYONE`) shows the format to the admin and the dev friends first — one flag opens both. The server takes `gameType` from anyone; the gate is the rollout, not a rule.
+
+- **Format:** `DOUBLES_FORMAT` (`constants.js`) — `gen9doublesubers` with the singles format's rules, Multi Mega Mod included (a free team may hold several stones; the friend battles keep one Mega a battle). No team preview: her **same six of the day, in the same order** — slots 1 and 2 lead, the ace (Steven's Mega) last.
+- **The Time do dia de dupla:** `dailyTeamFor(day, champion, 'doubles')` draws from `gen9randomdoublesbattle` (doubles sets: Follow Me, Protect, Fake Out…), the same six for everyone, cached apart (`:d`). The day doc carries it as `doublesTeam`; `state` draws it for a day written before.
+- **Runs:** `{uid}_{day}{_champ}{_free}_d` (`officialRunId(…, gameType)`), `gameType: 'doubles'` on the run, `aiVersion: DOUBLES_AI_VERSION`. Four officials a champion a day; **one battle at a time** across all four (`start` reads them all). `state` shows a battle in progress of either type first and says which (`gameType`), and sends `officialsByGameType`; the picker's switch reads it, so changing format fetches nothing.
+- **Grammar:** a doubles run takes `DOUBLES_CHOICE_PATTERN` only (`move 1 2, switch 4`, `pass`, targets `-2…2`), a singles run `CHOICE_PATTERN` only; a newline never passes either.
+- **Boards:** `challengeRanks/{day}{_champ}_doubles` and `week-…{_champ}_doubles` — today's readers (Home, Centro, recap, notes) never see them. `state.ranksByChampion[id].doubles` rides beside the singles boards. Stats and streak are **shared**: a day counts once per champion whatever was played (as the two boards already did).
+- **Not in doubles (yet):** KO hints (they read one Pokémon a side), the anonymous training rows (singles features — so the privacy line is hidden on the doubles picker), the Pokégear "passed you" note (it names no format). **The curve** is the player's share of the HP left until the doubles model (M2, F5); the M1 model reads one Pokémon a side.
+- **The AI** (`api/_lib/ai/doubles/`, `decide` hands it any request with two positions): each position's actions scored with the singles estimator, then every pair (focus fire, overkill, spread ×0.75, a partner hit, Protect under fire, Fake Out, Helping Hand, Follow Me, Tailwind, Trick Room, screens), `pick` at doubles' own temperatures (`DOUBLES_PROFILES`), and the pick checked against the sim on a clone — a refused pair is never sent. No lookahead. ~8 ms a decision (p95 ≤ 17 ms). The fuzz (`doubles/index.test.js`) plays a week × every champion to the end with zero refusals.
+- **Calibration** (`npm run ai:arena -- --doubles --champion <id>`, 100 games a cell, vs the greedy robot; targets a step below singles: dp 30–45, platinum 40–55, rematch 50–65, world ≥ 60):
+
+  | | dp | platinum | rematch | world |
+  |---|---|---|---|---|
+  | Cynthia | 37.0% | 49.0% | 48.0% | 77.0% |
+  | Blue | 29.0% | 49.0% | 59.0% | 71.0% |
+  | Steven | 37.0% | 48.0% | 51.0% | 55.0% |
+
+  vs random 85–100%; zero illegal, zero unfinished. Blue's Monday is his Red & Blue sets (no temperature moved it); Steven's steel line is the weakest in doubles and already picks outright from Thursday — both "better easy than unfair", and the M2 is the lever.
+- **Client:** the picker's **Simples | Dupla** (`DsTeamPicker` `gameType`/`onGameType`, ◀ ▶ on the console; the second pip steps out) swaps the Time do dia below in the same frame and the A button says "Dupla contra Steven". Remembered per champion in `ptb:challenge:gameType` (a trainer key). The VS card wears a Dupla badge. The battle is the friend battles' doubles stage (`DsBattleSceneDoubles`, per-slot picks, the target picker) — nothing challenge-specific.
+- **The ranking's card** (`RankingCard` in `ChallengeRanking.jsx`, `rankingCard` in `utils/challengeView.js`): Simples and Dupla down the side, Do dia · Seu time · Semana across; one cell = one list, so the card is the only filter (it replaces the board tabs once doubles is open or on a board). A cell shows your place on the one gold pill, ✗ for a loss, ▶ for a battle in progress, a dot when open, and how many played. `rankingStart` / `boardAfterSwitch` take the game type.
+- **Verify:** `npx vitest run api/challenge-doubles.test.js api/_lib/ai/doubles src/utils/challengeView.test.js src/store/useChampionChallengeStore.test.js`.
+
 ## Champions (2026-11-05)
 
 Two champions **in one room** (Enzo, 2026-11-05): Cynthia on the left, Blue on the right (`arenaMap` letters `C` / `U`, `CHAMPION_ROOM.champions`, mirrored around the door), each under a name plate — gold with ✓ once beaten today. **The choice is the walk:** arriving in front of one (`DsArena` `onArrive(id)`) loads that champion's day (`selectChampion` resolves with the load) and then plays their lines, or resumes their battle in progress. The plates are buttons ("Go to Blue"), the keyboard's and screen reader's path; the bar has no champion chips. The last one faced is remembered in `ptb:challenge:champion` and in `?champion=blue`, which also deep-links. **Cynthia's documents keep every id they launched with**; any other champion's carry `_{id}` (`runs.js` `championSuffix`), so nothing stored moved.
@@ -319,7 +343,7 @@ The plan is `docs/plans/battle-season-steven-doubles.md` §B. It covers seven it
 ## Data
 
 See the spec §4 for every field. Paths under `artifacts/{appId}/`:
-`public/data/challengeDays/{day}` (public) · `challengeRuns/{uid}_{day}[_p{n}]` + `rounds/{seq}` (owner reads) + `secret/state` (nobody reads) · `challengeStats/{uid}` · `aiTraining/{autoId}` (anonymous, no uid).
+`public/data/challengeDays/{day}` (public) · `challengeRuns/{uid}_{day}[_champ][_free][_d][_p{n}]` + `rounds/{seq}` (owner reads) + `secret/state` (nobody reads) · `challengeStats/{uid}` · `public/data/challengeRanks/{day}[_champ][_doubles]` · `aiTraining/{autoId}` (anonymous, no uid; singles only).
 
 A `choose` does the replay and the AI **outside** the transaction; the transaction re-reads `turn` and writes, so a second tab gets `staleTurn` and nothing it computed is stored.
 
@@ -347,6 +371,7 @@ Changing the AI: bump `AI_VERSION` (patch: weights; minor: evaluator; major: mod
 npx vitest run api/_lib/challenge api/_lib/ai api/challenge.test.js api/challenge.deps.test.js
 AI_FUZZ=200 npx vitest run api/_lib/ai/invariants.test.js   # the full fuzz (default 6 per profile)
 npm run ai:arena -- --cynthia all --vs random,greedy --games 80
+npm run ai:arena -- --doubles --champion steven --vs greedy --games 100   # the champions in doubles
 npm run ai:dataset -- --battles 1500 && npm run ai:train      # retrain M1
 curl https://pokemonbuilder.app/api/challenge?ping=1           # then the bare GET for the self-check
 ```

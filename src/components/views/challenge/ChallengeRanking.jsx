@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, IdCard, Trophy } from 'lucide-react';
+import { ArrowLeftRight, Check, ChevronLeft, ChevronRight, IdCard, Play, Trophy, Users, X } from 'lucide-react';
 
 import { useModalA11y } from '../../../hooks/useModalA11y';
 import { useTrainerCosmetics } from '../../../hooks/useTrainerCosmetics';
@@ -10,7 +10,7 @@ import { openTrainerCard } from '../../../store/useTrainerCardStore';
 import { challengeApi } from '../../../services/challengeApi';
 import { championArt } from '../../../utils/challengeArt';
 import { CHAMPION_IDS, CHAMPION_NAMES } from '../../../utils/challengeChampions';
-import { boardAfterSwitch, rankingStart } from '../../../utils/challengeView';
+import { boardAfterSwitch, rankingCard, rankingStart, ranksOf } from '../../../utils/challengeView';
 import { AvatarSprite } from '../../AvatarSprite';
 import { openWeekCard } from './openWeekCard';
 import { CloseIcon, PokeballIcon } from '../../icons';
@@ -198,15 +198,15 @@ function Figures({ items, label }) {
  * of the server only when the detail opens (api/_lib/challenge/actions.js
  * `report`).
  */
-function WinStory({ championId, board, uid, dayKey, t }) {
+function WinStory({ championId, board, uid, dayKey, gameType = 'singles', t }) {
     const [curve, setCurve] = useState(null);
     useEffect(() => {
         let alive = true;
-        challengeApi.report({ championId, board, uid, dayKey })
+        challengeApi.report({ championId, board, uid, dayKey, gameType })
             .then((res) => { if (alive && res?.ok && Array.isArray(res.payload?.curve) && res.payload.curve.length > 1) setCurve(res.payload.curve); })
             .catch(() => {});
         return () => { alive = false; };
-    }, [championId, board, uid, dayKey]);
+    }, [championId, board, uid, dayKey, gameType]);
     if (!curve) return null;
     const w = 100;
     const h = 36;
@@ -225,7 +225,7 @@ function WinStory({ championId, board, uid, dayKey, t }) {
 }
 
 /** One attempt, opened from its row: who it was, and how the battle went. */
-function RankDetail({ entry, place, board, onBack, championId, dayKey }) {
+function RankDetail({ entry, place, board, onBack, championId, dayKey, gameType = 'singles' }) {
     const { t, language } = useTranslation();
     const face = useRowFace(entry);
     const at = entry.at ? new Date(entry.at) : null;
@@ -272,7 +272,69 @@ function RankDetail({ entry, place, board, onBack, championId, dayKey }) {
                 )}
             </div>
             <Figures items={figures.map(([key, value]) => [t(`challenge.ranking.${key}`), value])} />
-            {place <= 3 && entry.uid && dayKey && <WinStory championId={championId} board={board} uid={entry.uid} dayKey={dayKey} t={t} />}
+            {place <= 3 && entry.uid && dayKey && <WinStory championId={championId} board={board} uid={entry.uid} dayKey={dayKey} gameType={gameType} t={t} />}
+        </div>
+    );
+}
+
+const CARD_ICONS = { won: Check, lost: X, active: Play };
+
+/**
+ * The ranking's card (F4, the plan's C3): Simples and Dupla down the side, the
+ * Time do dia, your team and the week across — six cells, one list each, so
+ * the card is the only filter. A cell shows what you did there (your place
+ * with the one gold ✓, a loss, a battle in progress, or open) and how many
+ * played it (rankingCard in utils/challengeView.js).
+ */
+function RankingCard({ rows, picked, onPick }) {
+    const { t } = useTranslation();
+    return (
+        <div className="challenge-card" role="group" aria-label={t('challenge.ranking.card.label')}>
+            <span aria-hidden="true" />
+            {rows[0].cells.map((cell) => (
+                <span key={cell.board} className="challenge-card__colhead">{t(`challenge.ranking.tab.${cell.board}`)}</span>
+            ))}
+            {rows.map((row) => (
+                <Fragment key={row.gameType}>
+                    <span className="challenge-card__rowhead">
+                        <span className="challenge-card__pips" aria-hidden="true"><i />{row.gameType === 'doubles' && <i />}</span>
+                        {t(`battle.${row.gameType}`)}
+                    </span>
+                    {row.cells.map((cell) => {
+                        const Icon = CARD_ICONS[cell.status] || null;
+                        const status = cell.status === 'won'
+                            ? t('challenge.ranking.card.won', { place: cell.place })
+                            : t(`challenge.ranking.card.${cell.status}`);
+                        const label = [
+                            t('challenge.ranking.card.cell', { format: t(`battle.${row.gameType}`), board: t(`challenge.ranking.tab.${cell.board}`) }),
+                            status,
+                            ...(cell.played != null ? [t('challenge.ranking.card.played', { n: cell.played })] : []),
+                        ].join(' · ');
+                        return (
+                            <button
+                                key={cell.board}
+                                type="button"
+                                className={`challenge-card__cell is-${cell.status}`}
+                                aria-pressed={picked.gameType === row.gameType && picked.board === cell.board}
+                                aria-label={label}
+                                title={label}
+                                onClick={() => onPick(row.gameType, cell.board)}
+                            >
+                                <span className="challenge-card__mark" aria-hidden="true">
+                                    {Icon ? <Icon /> : <span className="challenge-card__dot" />}
+                                    {cell.place ? <span className="tabular-nums">{t('challenge.ranking.card.won', { place: cell.place })}</span> : null}
+                                </span>
+                                {cell.played != null && (
+                                    <span className="challenge-card__played tabular-nums" aria-hidden="true">
+                                        <Users />
+                                        {cell.played}
+                                    </span>
+                                )}
+                            </button>
+                        );
+                    })}
+                </Fragment>
+            ))}
         </div>
     );
 }
@@ -286,18 +348,28 @@ function RankDetail({ entry, place, board, onBack, championId, dayKey }) {
  *
  * Two homes: a desktop's side rail, where it also carries your record
  * (`stats`), and `ChallengeRankingSheet` where there is no room for a rail.
+ *
+ * With the champions in doubles (F4: `showDoubles`, or doubles already on a
+ * board) the board tabs become the card — Simples and Dupla × Do dia, Seu
+ * time and Semana (`RankingCard`). `officialsByGameType` is the room
+ * champion's, for the cells' "how did yours go".
  */
-export function ChallengeRanking({ ranksByChampion, championId, defaultBoard = 'daily', stats = null, showTitle = true, note = null, onOpenRecap = null }) {
+export function ChallengeRanking({
+    ranksByChampion, championId, defaultBoard = 'daily', stats = null, showTitle = true, note = null, onOpenRecap = null,
+    gameType = 'singles', showDoubles = false, officialsByGameType = null,
+}) {
     const { t } = useTranslation();
     const preferred = BOARDS.includes(defaultBoard) ? defaultBoard : 'daily';
+    const cardOn = showDoubles || Object.values(ranksByChampion || {}).some((r) => r?.doubles);
     // Until the trainer picks, the panel follows the data to a ranking with
     // players in it (rankingStart); a pick is kept.
     const [picked, setPicked] = useState(null);
     const [open, setOpen] = useState(null);
-    const view = picked || rankingStart(ranksByChampion, CHAMPION_IDS, championId, preferred);
+    const view = picked || rankingStart(ranksByChampion, CHAMPION_IDS, championId, preferred, cardOn ? gameType : 'singles');
     const { board } = view;
     const shownId = view.championId;
-    const ranks = ranksByChampion?.[shownId] || null;
+    const shownType = cardOn ? view.gameType || 'singles' : 'singles';
+    const ranks = ranksOf(ranksByChampion, shownId, shownType);
     // Sua liga (2026-11-06): the same board, only you and your friends, each
     // at their real place. Offered only when the server sent a friends list.
     const [scope, setScope] = useState('all');
@@ -315,14 +387,26 @@ export function ChallengeRanking({ ranksByChampion, championId, defaultBoard = '
     const isRoomChampion = shownId === championId;
     const switchChampion = () => {
         setOpen(null);
-        setPicked({ championId: nextId, board: boardAfterSwitch(ranksByChampion, nextId, board) });
+        setPicked({ championId: nextId, board: boardAfterSwitch(ranksByChampion, nextId, board, shownType), gameType: shownType });
     };
-    const pickBoard = (key) => setPicked({ championId: shownId, board: key });
+    const pickBoard = (key) => setPicked({ championId: shownId, board: key, gameType: shownType });
+    const pickCell = (type, key) => {
+        setOpen(null);
+        setPicked({ championId: shownId, board: key, gameType: type });
+    };
 
     if (opened) {
         return (
             <div className="challenge-rank">
-                <RankDetail entry={opened} place={opened.place || open + 1} board={board} onBack={() => setOpen(null)} championId={shownId} dayKey={ranks?.dayKey} />
+                <RankDetail
+                    entry={opened}
+                    place={opened.place || open + 1}
+                    board={board}
+                    onBack={() => setOpen(null)}
+                    championId={shownId}
+                    dayKey={ranks?.dayKey}
+                    gameType={shownType}
+                />
             </div>
         );
     }
@@ -339,7 +423,14 @@ export function ChallengeRanking({ ranksByChampion, championId, defaultBoard = '
                 heading={showTitle}
                 onSwitch={switchChampion}
             />
-            {/* Three tabs in a narrow rail: short labels, the full name on hover. */}
+            {cardOn ? (
+                <RankingCard
+                    rows={rankingCard(ranksByChampion, shownId, isRoomChampion ? officialsByGameType : null)}
+                    picked={{ gameType: shownType, board }}
+                    onPick={pickCell}
+                />
+            ) : (
+            /* Three tabs in a narrow rail: short labels, the full name on hover. */
             <div className="segmented segmented--sm segmented--block challenge-rank__boards" role="group" aria-label={t('challenge.ranking.title')}>
                 {[...BOARDS, ...(ranks?.week ? ['week'] : [])].map((key) => (
                     <button
@@ -354,6 +445,7 @@ export function ChallengeRanking({ ranksByChampion, championId, defaultBoard = '
                     </button>
                 ))}
             </div>
+            )}
             {hasFriends && (
                 <div className="challenge-rank__scope" role="group" aria-label={t('challenge.ranking.scopeLabel')}>
                     {['all', 'friends'].map((key) => (
@@ -422,7 +514,9 @@ export function ChallengeRanking({ ranksByChampion, championId, defaultBoard = '
  * its own: the sheet was as tall as the page, so nothing in it scrolled, and
  * the dock drew over its bottom (2026-10-29).
  */
-export function ChallengeRankingSheet({ ranksByChampion, championId, note, defaultBoard, stats, onClose, onOpenRecap = null }) {
+export function ChallengeRankingSheet({
+    ranksByChampion, championId, note, defaultBoard, stats, onClose, onOpenRecap = null, gameType = 'singles', showDoubles = false, officialsByGameType = null,
+}) {
     const { t } = useTranslation();
     const dialogRef = useModalA11y(onClose);
     return createPortal(
@@ -442,7 +536,19 @@ export function ChallengeRankingSheet({ ranksByChampion, championId, note, defau
                     </button>
                 </div>
                 <div className="modal-body">
-                    <ChallengeRanking key={championId} ranksByChampion={ranksByChampion} championId={championId} note={note} defaultBoard={defaultBoard} stats={stats} showTitle={false} onOpenRecap={onOpenRecap} />
+                    <ChallengeRanking
+                        key={championId}
+                        ranksByChampion={ranksByChampion}
+                        championId={championId}
+                        note={note}
+                        defaultBoard={defaultBoard}
+                        stats={stats}
+                        showTitle={false}
+                        onOpenRecap={onOpenRecap}
+                        gameType={gameType}
+                        showDoubles={showDoubles}
+                        officialsByGameType={officialsByGameType}
+                    />
                 </div>
             </div>
         </div>,

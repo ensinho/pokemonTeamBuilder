@@ -32,8 +32,8 @@ measures first.
 | `forum_post` / `forum_reply` | `useForumStore.sendMessage` (2026-11-06) | `kind` (text · team · puzzle · challenge · invite) |
 | `forum_react` | a battle-text reaction set | `kind` (super · crit · weak · confused), `target` (post · comment) |
 | `forum_answer_accepted` | Pergunte ao Professor: an answer accepted | — |
-| `challenge_start` | a Champion run starts (2026-12-19) | `champion`, `board`, `practice`, `rematch` (the result's one-tap rematch) |
-| `challenge_finish` | any Champion run ends | `champion`, `board`, `result`, `practice`, `turns`, `seals` (how many the win earned), `wait_p50` / `wait_p95` / `waits` (tap → server answer per turn, ms — `utils/battlePace.js`) |
+| `challenge_start` | a Champion run starts (2026-12-19) | `champion`, `board`, `practice`, `rematch` (the result's one-tap rematch), `game_type` (`singles`/`doubles`, F4) |
+| `challenge_finish` | any Champion run ends | `champion`, `board`, `game_type`, `result`, `practice`, `turns`, `seals` (how many the win earned), `wait_p50` / `wait_p95` / `waits` (tap → server answer per turn, ms — `utils/battlePace.js`) |
 | `challenge_share` | a Champion result posted to the Diário do dia | `champion`, `board` |
 | `puzzle_finish` | a PokéPuzzle ends | `mode`, `won`, `guesses`, `hints` |
 | `tierlist_export` | a tier list or chart is exported as an image | `template`, `placed` |

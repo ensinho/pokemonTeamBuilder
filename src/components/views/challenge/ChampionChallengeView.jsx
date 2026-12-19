@@ -20,6 +20,7 @@ import { useAuthStore } from '../../../store/useAuthStore';
 import { useChampionChallengeStore } from '../../../store/useChampionChallengeStore';
 import { toast } from '../../../store/useToastStore';
 import { buildChallengeShare } from '../../../utils/challengeShare';
+import { canChallengeInDoubles } from '../../../utils/battle';
 import { counterTeamLink } from '../../../utils/challengeBoards';
 import { useForumStore } from '../../../store/useForumStore';
 import { track } from '../../../services/analytics';
@@ -87,8 +88,19 @@ export function ChampionChallengeView() {
     // Read before the battle ends, so the result can tell what it just earned.
     useChallengeRecord(userId, isAnonymous);
     const challenge = useChampionChallenge();
-    const { load, reset, start, choose, forfeit, selectChampion } = challenge;
-    const { championId } = challenge;
+    const { load, reset, start, choose, forfeit, selectChampion, selectGameType } = challenge;
+    const { championId, gameType } = challenge;
+    // Champions in doubles (F4) open with the friend battles' doubles (utils/battle.js).
+    const isAdmin = useAuthStore((s) => s.isAdmin);
+    const specialBadge = useAuthStore((s) => s.specialBadge);
+    const doublesOpen = canChallengeInDoubles({ isAdmin, specialBadge });
+    useEffect(() => {
+        if (!doublesOpen && gameType === 'doubles') selectGameType('singles');
+    }, [doublesOpen, gameType, selectGameType]);
+    // The Time do dia of the game type on screen: doubles has its own six.
+    const dailyMembers = useMemo(() => (gameType === 'doubles'
+        ? challenge.day?.doublesTeam?.members
+        : challenge.day?.dailyTeam?.members) || [], [gameType, challenge.day]);
     const art = championArt(championId);
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     // One screen on a desktop (Black & White's single-screen battle), two on a phone.
@@ -298,8 +310,8 @@ export function ChampionChallengeView() {
 
     // The team the last battle started with: the rematch reuses it in one tap.
     const lastTeamRef = useRef(null);
-    const handleStart = async (team, isPractice, { rematch = false } = {}) => {
-        const ok = await start({ practice: isPractice, team, trainerName: trainerDisplayName(), rematch });
+    const handleStart = async (team, isPractice, { rematch = false, gameType: asType } = {}) => {
+        const ok = await start({ practice: isPractice, team, trainerName: trainerDisplayName(), rematch, gameType: asType });
         if (!ok) return;
         lastTeamRef.current = team;
         useAuthStore.getState().markJourney('challengePlayed');
@@ -328,7 +340,9 @@ export function ChampionChallengeView() {
     const championBadges = useMemo(() => [
         { icon: 'crown', label: championTitle },
         ...(difficultyLabel ? [{ icon: 'chevrons', label: difficultyLabel }] : []),
-    ], [difficultyLabel, championTitle]);
+        // A double battle says so on the VS card, where the walk ends.
+        ...(gameType === 'doubles' ? [{ icon: 'swords', label: t('battle.doubles') }] : []),
+    ], [difficultyLabel, championTitle, gameType, t]);
     const versusMe = useVersusSide(userId, {
         name: trainerDisplayName(),
         tag: t('battle.stage.you'),
@@ -531,6 +545,9 @@ export function ChampionChallengeView() {
         <ChallengeRankingSheet
             ranksByChampion={challenge.ranksByChampion}
             championId={championId}
+            gameType={gameType}
+            showDoubles={doublesOpen}
+            officialsByGameType={challenge.officialsByGameType}
             note={difficultyLabel}
             defaultBoard={defaultBoard}
             stats={recordStats}
@@ -539,7 +556,17 @@ export function ChampionChallengeView() {
         />
     );
     const ranksRail = railsOn && (
-        <ChallengeRanking key={championId} ranksByChampion={challenge.ranksByChampion} championId={championId} defaultBoard={defaultBoard} stats={recordStats} onOpenRecap={weeklyRecap.hasRecap ? openRecap : null} />
+        <ChallengeRanking
+            key={championId}
+            ranksByChampion={challenge.ranksByChampion}
+            championId={championId}
+            gameType={gameType}
+            showDoubles={doublesOpen}
+            officialsByGameType={challenge.officialsByGameType}
+            defaultBoard={defaultBoard}
+            stats={recordStats}
+            onOpenRecap={weeklyRecap.hasRecap ? openRecap : null}
+        />
     );
     const recapDialog = (
         <>
@@ -627,7 +654,7 @@ export function ChampionChallengeView() {
                     run={challenge.run}
                     stats={challenge.stats}
                     inputRef={screenInput}
-                    onRematch={rematchTeam && !isAnonymous ? () => handleStart(rematchTeam, true, { rematch: true }) : null}
+                    onRematch={rematchTeam && !isAnonymous ? () => handleStart(rematchTeam, true, { rematch: true, gameType: challenge.run?.gameType }) : null}
                     next={nextChampion ? { name: nextChampion.name, onGo: () => { walkToRef.current = nextChampion.id; leave(); } } : null}
                     nearMissLine={near ? t(near.key, near.params) : null}
                     onPractice={() => setStage('pick')}
@@ -721,7 +748,7 @@ export function ChampionChallengeView() {
     const atChampion = stage === 'pick' || stage === 'gate' || stage === 'transition';
     let bottom = (
         <DsPoketch
-            team={(challenge.day?.dailyTeam?.members || []).map((m) => ({ species: m.species }))}
+            team={dailyMembers.map((m) => ({ species: m.species }))}
             foe={dossier}
             championName={championName}
             nextResetAt={nextResetAt}
@@ -746,7 +773,9 @@ export function ChampionChallengeView() {
         bottom = (
             <DsTeamPicker
                 savedTeams={savedTeams}
-                dailyMembers={challenge.day?.dailyTeam?.members || []}
+                dailyMembers={dailyMembers}
+                gameType={doublesOpen ? gameType : null}
+                onGameType={doublesOpen ? selectGameType : null}
                 practice={practice}
                 championName={championName}
                 isStarting={challenge.isStarting}
@@ -793,7 +822,7 @@ export function ChampionChallengeView() {
                     rails={railsWith(railsOn && (
                         <ChallengeTeamsRail
                             title={t('challenge.rail.dailyTeam')}
-                            mine={(challenge.day?.dailyTeam?.members || []).map((m) => ({ species: m.species }))}
+                            mine={dailyMembers.map((m) => ({ species: m.species }))}
                             foe={dossier}
                             championName={championName}
                         />

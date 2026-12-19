@@ -346,7 +346,11 @@ export function DsBattleStage({
                             foe={teams.foe}
                             championName={championName}
                             foeTitle={labels?.foeTitle}
-                            active={{ mine: field.mine?.active?.species, foe: field.theirs?.active?.species }}
+                            // Both out in a double battle (battleState `slots`).
+                            active={{
+                                mine: [field.mine?.slots?.a?.species ?? field.mine?.active?.species, field.mine?.slots?.b?.species].filter(Boolean),
+                                foe: [field.theirs?.slots?.a?.species ?? field.theirs?.active?.species, field.theirs?.slots?.b?.species].filter(Boolean),
+                            }}
                         />
                     ),
                 }}

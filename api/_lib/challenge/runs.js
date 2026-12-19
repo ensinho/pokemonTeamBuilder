@@ -32,9 +32,10 @@ export const paths = (appId) => {
         round: (runId, seq) => `${base}/challengeRuns/${runId}/rounds/${String(seq).padStart(4, '0')}`,
         secret: (runId) => `${base}/challengeRuns/${runId}/secret/state`,
         stats: (uid) => `${base}/challengeStats/${uid}`,
-        ranks: (dayKey, championId) => `${base}/public/data/challengeRanks/${dayKey}${championSuffix(championId)}`,
-        // The weekly season (2026-11-06): beside the days, `week-2026-W45[_blue]`.
-        week: (weekKey, championId) => `${base}/public/data/challengeRanks/week-${weekKey}${championSuffix(championId)}`,
+        // Doubles (F4) has its own boards beside each champion's: `{day}[_blue]_doubles`.
+        ranks: (dayKey, championId, gameType = 'singles') => `${base}/public/data/challengeRanks/${dayKey}${championSuffix(championId)}${gameTypeSuffix(gameType)}`,
+        // The weekly season (2026-11-06): beside the days, `week-2026-W45[_blue][_doubles]`.
+        week: (weekKey, championId, gameType = 'singles') => `${base}/public/data/challengeRanks/week-${weekKey}${championSuffix(championId)}${gameTypeSuffix(gameType)}`,
         profile: (uid) => `${base}/publicProfiles/${uid}`,
         training: (id) => `${base}/aiTraining/${id}`,
     };
@@ -46,13 +47,19 @@ export const paths = (appId) => {
  */
 export const championSuffix = (championId) => (!championId || championId === DEFAULT_CHAMPION ? '' : `_${championId}`);
 
+/** A double battle's documents carry it; a single battle's keep the ids they always had. */
+export const gameTypeSuffix = (gameType) => (gameType === 'doubles' ? '_doubles' : '');
+
 /**
  * The official run of one board (ranking.js `boardOf`): the first battle of
  * the day with the Time do dia, and the first with your own team, each count
  * once — so one trainer can stand on both boards. The daily board keeps the
- * original id.
+ * original id. A double battle (F4) has its own two boards, `_d`: four
+ * officials a champion a day.
  */
-export const officialRunId = (uid, dayKey, championId = DEFAULT_CHAMPION, board = 'daily') => `${uid}_${dayKey}${championSuffix(championId)}${board === 'free' ? '_free' : ''}`;
+export const officialRunId = (uid, dayKey, championId = DEFAULT_CHAMPION, board = 'daily', gameType = 'singles') => (
+    `${uid}_${dayKey}${championSuffix(championId)}${board === 'free' ? '_free' : ''}${gameType === 'doubles' ? '_d' : ''}`
+);
 export const practiceRunId = (officialId, n) => `${officialId}_p${n}`;
 
 /**
@@ -64,6 +71,7 @@ export const practiceRunId = (officialId, n) => `${officialId}_p${n}`;
 export const buildDayDoc = ({ dayKey, championId, aiVersion, nowMs }) => {
     const difficulty = difficultyFor(dayKey);
     const daily = dailyTeamFor(dayKey, championId);
+    const doubles = dailyTeamFor(dayKey, championId, 'doubles');
     const mega = dayMegaFor(dayKey, championId);
     return {
         dayKey,
@@ -74,6 +82,8 @@ export const buildDayDoc = ({ dayKey, championId, aiVersion, nowMs }) => {
         weekday: weekdayOf(dayKey),
         lineup: publicLineup(championLineupFor(dayKey, championId)),
         dailyTeam: { showdownText: daily.showdownText, members: daily.members },
+        // The doubles Time do dia (F4): its own rental team, open like the other.
+        doublesTeam: { showdownText: doubles.showdownText, members: doubles.members },
         ...(mega ? { mega: publicMega(mega) } : {}),
         nextResetAt: nextResetAt(nowMs),
         engineVersion: ENGINE_VERSION,

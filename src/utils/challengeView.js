@@ -226,31 +226,93 @@ export const railTeams = (lines = [], lineup = [], shown = lines, rosterOf = nul
 };
 
 const RANK_BOARDS = ['daily', 'free'];
-const hasRows = (all, championId, board) => (all?.[championId]?.boards?.[board]?.length || 0) > 0;
+const RANK_GAME_TYPES = ['singles', 'doubles'];
+
+/**
+ * One champion's ranking of one game type. The server keeps a champion's
+ * singles boards where clients from before read them, and the doubles ones
+ * beside them (`ranksByChampion[id].doubles`, F4).
+ */
+export const ranksOf = (all, championId, gameType = 'singles') => {
+    const ranks = all?.[championId] || null;
+    return gameType === 'doubles' ? (ranks?.doubles || null) : ranks;
+};
+
+const hasRows = (all, championId, board, gameType = 'singles') => (ranksOf(all, championId, gameType)?.boards?.[board]?.length || 0) > 0;
 
 /**
  * Which ranking the panel opens on (2026-11-05, Enzo: "sempre exibir o rank
  * que tiver gente"): the room's champion on the preferred board if anyone is
- * on it, then that champion's other board, then the other champions the same
- * way. Nobody anywhere: the room's champion and the preferred board.
+ * on it, then that champion's other board, then the other game type's (F4),
+ * then the other champions the same way. Nobody anywhere: the room's
+ * champion, the preferred board and game type.
  *
- * @param {object|null} all       `ranksByChampion` — `{ [championId]: publicRanks }`
+ * @param {object|null} all       `ranksByChampion` — `{ [championId]: publicRanks & {doubles?} }`
  * @param {string[]} championIds  every champion, in the room's order
  * @param {string} roomId         the champion the room is about
  * @param {'daily'|'free'} board  the board of today's official run
- * @returns {{ championId: string, board: 'daily'|'free' }}
+ * @param {'singles'|'doubles'} gameType  the game type on screen
+ * @returns {{ championId: string, board: 'daily'|'free', gameType: 'singles'|'doubles' }}
  */
-export const rankingStart = (all, championIds, roomId, board = 'daily') => {
+export const rankingStart = (all, championIds, roomId, board = 'daily', gameType = 'singles') => {
     const boards = [board, ...RANK_BOARDS.filter((b) => b !== board)];
+    const types = [gameType, ...RANK_GAME_TYPES.filter((type) => type !== gameType)];
     const champions = [roomId, ...championIds.filter((id) => id !== roomId)];
     for (const championId of champions) {
-        for (const b of boards) if (hasRows(all, championId, b)) return { championId, board: b };
+        for (const type of types) {
+            for (const b of boards) if (hasRows(all, championId, b, type)) return { championId, board: b, gameType: type };
+        }
     }
-    return { championId: roomId, board };
+    return { championId: roomId, board, gameType };
 };
 
-/** The board to show after switching to `championId`: the same one if it has players, else one that does. */
-export const boardAfterSwitch = (all, championId, board) => {
-    if (hasRows(all, championId, board)) return board;
-    return RANK_BOARDS.find((b) => hasRows(all, championId, b)) || board;
+/** The board to show after switching to `championId`: the same one if it has players, else one that does (same game type). */
+export const boardAfterSwitch = (all, championId, board, gameType = 'singles') => {
+    if (board === 'week') return ranksOf(all, championId, gameType)?.week ? 'week' : 'daily';
+    if (hasRows(all, championId, board, gameType)) return board;
+    return RANK_BOARDS.find((b) => hasRows(all, championId, b, gameType)) || board;
 };
+
+/** A stored official's status, as a cell of the card reads it (an expired run is a loss). */
+const cellStatus = (status) => {
+    if (status === 'won' || status === 'active') return status;
+    if (status === 'lost' || status === 'expired') return 'lost';
+    return 'open';
+};
+
+/**
+ * The ranking's card (F4, the plan's C3: "a cartela 2×2"): one row per game
+ * type, one column per board plus the week — each cell one list, so the card
+ * is the only filter. A cell carries what the trainer did there (your place,
+ * or how your official went today — `officialsByGameType`, the room
+ * champion's only) and how many played it.
+ *
+ * @param {object|null} all  `ranksByChampion`
+ * @param {string} championId
+ * @param {object|null} officials  `officialsByGameType` when `championId` is the room's, else null
+ * @returns {Array<{gameType, cells: Array<{gameType, board, status, place, played, hasRows}>}>}
+ */
+export const rankingCard = (all, championId, officials = null) => RANK_GAME_TYPES.map((gameType) => {
+    const ranks = ranksOf(all, championId, gameType);
+    const cells = [...RANK_BOARDS, 'week'].map((board) => {
+        if (board === 'week') {
+            const week = ranks?.week || null;
+            return {
+                // The week's document lists its top only: no count of players to show.
+                gameType, board, status: week?.mine ? 'won' : 'open', place: week?.mine || null,
+                played: null, hasRows: (week?.list?.length || 0) > 0,
+            };
+        }
+        const place = ranks?.mine?.[board] || null;
+        const official = officials?.[gameType]?.[board] || null;
+        return {
+            gameType,
+            board,
+            status: place ? 'won' : cellStatus(official?.status),
+            place,
+            played: ranks?.played?.[board] || 0,
+            hasRows: (ranks?.boards?.[board]?.length || 0) > 0,
+        };
+    });
+    return { gameType, cells };
+});

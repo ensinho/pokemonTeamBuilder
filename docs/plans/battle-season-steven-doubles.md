@@ -1,15 +1,15 @@
 # Plano — Steven e a Mega do dia, a batalha mais fluida e a Batalha Dupla
 
-> **Status (2026-12-19): F0, F1, F2 e F3 estão feitas.** O Steven e a Mega do
-> dia estão no ar no branch, calibrados e testados. A passada de UX da batalha
-> (B0–B6) também. A Batalha Dupla entre amigos (F3) está pronta e liberada
-> primeiro para o admin e os `devFriend` (`DOUBLES_FOR_EVERYONE` em
-> `utils/battle.js`). As referências vivas são as seções "Steven and the Mega of
-> the day" e "The battle UX pass" de
-> [`daily_challenge.md`](../modules/daily_challenge.md) e "Double battles" de
-> [`friend_battles.md`](../modules/friend_battles.md). F4–F5 (campeões em dupla)
-> continuam como plano. Onde a implementação divergiu deste texto, a nota
-> "**Feito:**" da seção diz como ficou.
+> **Status (2026-12-19): F0, F1, F2, F3 e F4 estão feitas.** O Steven e a Mega
+> do dia estão no ar no branch, calibrados e testados. A passada de UX da
+> batalha (B0–B6) também. A Batalha Dupla entre amigos (F3) e os campeões em
+> dupla (F4) estão prontos e liberados primeiro para o admin e os `devFriend`
+> (`DOUBLES_FOR_EVERYONE` em `utils/battle.js` abre os dois). As referências
+> vivas são as seções "Steven and the Mega of the day", "Champions in doubles"
+> e "The battle UX pass" de [`daily_challenge.md`](../modules/daily_challenge.md)
+> e "Double battles" de [`friend_battles.md`](../modules/friend_battles.md). A
+> F5 (o M2 de duplas) continua como plano. Onde a implementação divergiu deste
+> texto, a nota "**Feito:**" da seção diz como ficou.
 > Os sprites do Steven estão no repositório, em `assets-src/challenge/steven/`.
 > O sistema atual está em [`daily_challenge.md`](../modules/daily_challenge.md)
 > e [`friend_battles.md`](../modules/friend_battles.md).
@@ -502,6 +502,18 @@ Regras:
     campeão**, somando os dois formatos, como já vale para os dois quadros.
   - Nenhuma coleção nova.
 
+> **Feito (F4):** como acima, com estas diferenças.
+> - **Estatísticas compartilhadas**, não em `champions.{id}.doubles`: o dia
+>   já conta uma vez por campeão (`nextStats`), então um registro só basta.
+> - **Sem lookahead** em nenhum perfil de dupla; a dificuldade vem de uma
+>   tabela de temperatura própria (`DOUBLES_PROFILES`, `doubles/index.js`).
+> - A curva é a **parcela de HP**, como previsto; dicas de KO, linhas de
+>   treino e o aviso "te passou" do Pokégear ficam só em simples.
+> - **Calibração** (100 jogos por casa, contra o robô guloso): Cynthia
+>   37/49/48/77%, Blue 29/49/59/71%, Steven 37/48/51/55% (dp/platinum/
+>   rematch/world). O dp do Blue e o world do Steven ficam um passo abaixo do
+>   alvo — "melhor fácil do que injusto"; o M2 é a alavanca.
+
 ### C3. O ranking organizado: a cartela 2×2
 
 Cada campeão passa a ter **4 oficiais por dia**: Simples ou Dupla, cada um com
@@ -526,6 +538,12 @@ Time do dia ou Seu time. Para isso não virar uma tabela confusa:
 - **A semana** usa a mesma cartela.
 - Os componentes são os do design system: `.segmented` só na fileira de
   campeões, a cartela como grid de `--space-*`, o ouro só no ✓ conquistado.
+
+> **Feito (F4):** a cartela tem **3 colunas** — Do dia, Seu time e **Semana**
+> (a semana é por formato, então entra como uma casa, não como outro
+> controle). A cartela substitui as abas só quando a dupla está aberta (ou já
+> tem gente num quadro de dupla); quem não vê a dupla continua com as abas de
+> sempre. O estado na URL (`?format=`) ficou para depois.
 
 ### C4. Cliente
 

@@ -29,11 +29,15 @@ import { DsTeamSheet } from './DsTeamSheet';
  * `startLabel` and `showPrivacy` replace the challenge's copy; `headAction`
  * (a node) joins the head — the friend battle's "decline". `initialBoard`
  * opens on the Time do dia ('daily') or the trainer's own teams ('free').
+ *
+ * `gameType` + `onGameType` (F4, the champions in doubles) put the format on
+ * top: Simples | Dupla, one tap (or ◀ ▶ on the console) and the Time do dia
+ * below is that format's — the switch answers in the same frame.
  */
 export function DsTeamPicker({
     savedTeams, dailyMembers = [], practice, championName, isStarting, teamErrors, onStart, onCancel, inputRef,
     title = null, startLabel: startLabelProp = null, preferredTeamId = null, showPrivacy = true, headAction = null,
-    initialBoard = null,
+    initialBoard = null, gameType = null, onGameType = null,
 }) {
     const { t } = useTranslation();
     const hasDaily = dailyMembers.length > 0;
@@ -103,6 +107,13 @@ export function DsTeamPicker({
         }
     };
 
+    const pickFormat = (type) => {
+        if (!onGameType || type === gameType) return;
+        play('cursor');
+        setLocalErrors(null);
+        onGameType(type);
+    };
+
     if (inputRef) {
         inputRef.current = {
             onAction: (action) => {
@@ -111,6 +122,8 @@ export function DsTeamPicker({
                 else if (view === 'sheet' && (action === 'left' || action === 'right') && sheet.length) {
                     play('cursor');
                     setSheetIndex((sheetIndex + (action === 'left' ? sheet.length - 1 : 1)) % sheet.length);
+                } else if (onGameType && (action === 'left' || action === 'right')) {
+                    pickFormat(action === 'left' ? 'singles' : 'doubles');
                 }
             },
         };
@@ -123,7 +136,10 @@ export function DsTeamPicker({
         else onCancel?.();
     };
     const problems = teamErrors?.length ? teamErrors : localErrors;
-    const startLabel = startLabelProp || (isPractice ? t('challenge.picker.startPractice') : t('challenge.picker.start', { name: championName }));
+    const doubles = gameType === 'doubles';
+    const startLabel = startLabelProp || (isPractice
+        ? t('challenge.picker.startPractice')
+        : t(doubles ? 'challenge.picker.startDoubles' : 'challenge.picker.start', { name: championName }));
 
     return (
         <div className="ds-picker">
@@ -138,6 +154,18 @@ export function DsTeamPicker({
                 )}
                 {headAction}
             </div>}
+
+            {/* The format first (F4): what the teams below are for. */}
+            {onGameType && view !== 'sheet' && (
+                <div className="ds-format" role="group" aria-label={t('challenge.picker.format')}>
+                    {['singles', 'doubles'].map((type) => (
+                        <button key={type} type="button" className="ds-format__item" aria-pressed={gameType === type} onClick={() => pickFormat(type)}>
+                            <span className={`ds-format__pips is-${type}`} aria-hidden="true"><i />{type === 'doubles' && <i />}</span>
+                            {t(`battle.${type}`)}
+                        </button>
+                    ))}
+                </div>
+            )}
 
             {view === 'sheet' ? (
                 <div className="ds-picker__sheet">
@@ -214,7 +242,8 @@ export function DsTeamPicker({
                 </ul>
             )}
 
-            {view !== 'sheet' && showPrivacy && <p className="ds-picker__privacy">{t('challenge.privacy.notice')}</p>}
+            {/* Doubles records no training rows (api/_lib/challenge/actions.js): nothing to tell. */}
+            {view !== 'sheet' && showPrivacy && !doubles && <p className="ds-picker__privacy">{t('challenge.privacy.notice')}</p>}
             <div className="ds-picker__foot">
                 <button type="button" className="bw-cancel" onClick={cancel}>{t('challenge.command.back')}</button>
                 <button type="button" className="ds-go" onClick={start} disabled={isStarting || (!hasDaily && !selected)}>

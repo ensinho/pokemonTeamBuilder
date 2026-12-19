@@ -22,10 +22,15 @@ function HpBar({ pct }) {
  * the dossier (`championRoster` + `hpPct`) — a silhouette (a "?" for the
  * wildcard) and "???" until each one is sent out, as on the phone's Pokétch — but
  * Steven's Mega of the day is announced, so it is drawn as its Mega from the start.
- * `active` marks who is on the field (its Mega forme counts).
+ * `active` marks who is on the field (its Mega forme counts): a species a
+ * side, or a list of them — two in a double battle.
  */
+const onFieldOf = (value) => [].concat(value || []);
+
 export function ChallengeTeamsRail({ title, mine = [], foe = [], championName, active = {}, foeTitle = null }) {
     const { t } = useTranslation();
+    const mineOut = onFieldOf(active.mine);
+    const foeOut = onFieldOf(active.foe);
     return (
         <div className="challenge-teams">
             <h2 className="m-0 shrink-0 truncate text-sm">{title}</h2>
@@ -36,7 +41,7 @@ export function ChallengeTeamsRail({ title, mine = [], foe = [], championName, a
                         // The team's order is fixed for the day.
                         <li
                             key={`${mon.species}-${index}`}
-                            className={`challenge-team__mon rounded-lg bg-surface-raised ${mon.fainted ? 'is-fainted' : ''} ${active.mine === mon.species ? 'is-active' : ''}`}
+                            className={`challenge-team__mon rounded-lg bg-surface-raised ${mon.fainted ? 'is-fainted' : ''} ${mineOut.includes(mon.species) ? 'is-active' : ''}`}
                         >
                             {icon.url ? <img src={icon.url} alt="" width={40} height={30} loading="lazy" decoding="async" draggable="false" onError={(e) => handleBattleSpriteError(e, mon.species)} /> : <span />}
                             <span className="truncate text-xs font-medium">{mon.species}</span>
@@ -53,7 +58,7 @@ export function ChallengeTeamsRail({ title, mine = [], foe = [], championName, a
                     const icon = drawn ? getBattleIcon(drawn) : null;
                     const known = mon.revealed || Boolean(mon.mega);
                     const name = mon.mega ? megaDisplayName(mon.mega) : mon.revealed ? mon.species : t('challenge.poketch.unknown');
-                    const onField = mon.revealed && [mon.species, mon.mega].includes(active.foe);
+                    const onField = mon.revealed && foeOut.some((species) => [mon.species, mon.mega].includes(species));
                     return (
                         // Her sending order is fixed for the day.
                         <li
