@@ -20,7 +20,9 @@ describe('the Champion room', () => {
         expect(isSolid(map, 7, 1)).toBe(true); // banner
         expect(isSolid(map, 4, 2)).toBe(true); // Cynthia
         expect(isSolid(map, 11, 2)).toBe(true); // Blue
-        expect(isSolid(map, 7, 2)).toBe(false); // between them
+        expect(isSolid(map, 7, 2)).toBe(true); // Steven spans 7 and 8
+        expect(isSolid(map, 8, 2)).toBe(true);
+        expect(isSolid(map, 6, 2)).toBe(false); // between Cynthia and him
         expect(isSolid(map, 7, 6)).toBe(false); // the ring is floor
         expect(isSolid(map, -1, 0)).toBe(true); // off the map
     });
@@ -42,8 +44,14 @@ describe('the Champion room', () => {
         expect(path.length).toBe(Math.abs(7 - 2) + Math.abs(10 - 3));
     });
 
-    it('stands Cynthia on the left and Blue on the right, the same walk from the door', () => {
-        expect(championTiles(map)).toEqual([{ id: 'cynthia', x: 4, y: 2 }, { id: 'blue', x: 11, y: 2 }]);
+    it('stands Cynthia on the left, Blue on the right, the same walk from the door, and Steven on the axis', () => {
+        expect(championTiles(map)).toEqual([
+            { id: 'cynthia', x: 4, y: 2, span: 1, cx: 4 },
+            { id: 'steven', x: 7, y: 2, span: 2, cx: 7.5 },
+            { id: 'blue', x: 11, y: 2, span: 1, cx: 11 },
+        ]);
+        // On the room's axis (x 128), straight ahead of the door.
+        expect(championTiles(map)[1].cx * 16 + 8).toBe(128);
         const from = spawnTile(map);
         expect(findPath(map, from, encounterTile(map, 'cynthia')).length).toBe(findPath(map, { x: 8, y: 10 }, encounterTile(map, 'blue')).length);
     });
@@ -60,7 +68,16 @@ describe('the Champion room', () => {
             expect(facesChampion(map, end, 'up')).toBe(champion.id);
             expect(facesChampion(map, end, 'left')).toBe(null);
         }
-        expect(encounterAt(map, { x: 7, y: 3 })).toBe(null);
+        expect(encounterAt(map, { x: 6, y: 3 })).toBe(null);
+    });
+
+    it('meets Steven from either tile in front of him, the nearer one from where you are', () => {
+        expect(encounterAt(map, { x: 7, y: 3 })).toBe('steven');
+        expect(encounterAt(map, { x: 8, y: 3 })).toBe('steven');
+        expect(encounterAt(map, { x: 9, y: 3 })).toBe(null);
+        // Straight up from the door: the shortest walk of the three.
+        expect(findPath(map, spawnTile(map), { x: 7, y: 2 })).toEqual(Array(7).fill('up'));
+        expect(walk({ x: 9, y: 4 }, findPath(map, { x: 9, y: 4 }, { x: 7, y: 2 }))).toEqual({ x: 8, y: 3 });
     });
 
     it('converts DS pixels to tiles', () => {

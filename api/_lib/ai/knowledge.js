@@ -37,9 +37,14 @@ const emptyMon = (species) => ({
 
 /**
  * @param {string[]} lines p2's channel
+ * @param {{foeSide?: 'p1'|'p2'}} options whose side is "the foe": the player
+ *   (`p1`, the AI's view — the default) or, mirrored, the champion (`p2`: what
+ *   the player has seen of her, for the KO hints, `challenge/koHints.js`)
  * @returns {Knowledge}
  */
-export const knowledgeFrom = (lines = []) => {
+export const knowledgeFrom = (lines = [], { foeSide = 'p1' } = {}) => {
+    const FOE = foeSide;
+    const ME = foeSide === 'p1' ? 'p2' : 'p1';
     const nameToSpecies = { p1: new Map(), p2: new Map() };
     const foe = new Map();
     const foeOrder = [];
@@ -53,8 +58,8 @@ export const knowledgeFrom = (lines = []) => {
     let sleptByMe = null;
 
     const monOf = (subject) => {
-        if (!subject || subject.side !== 'p1') return null;
-        const species = nameToSpecies.p1.get(subject.name);
+        if (!subject || subject.side !== FOE) return null;
+        const species = nameToSpecies[FOE].get(subject.name);
         return species ? foe.get(species) : null;
     };
 
@@ -79,8 +84,8 @@ export const knowledgeFrom = (lines = []) => {
 
         switch (tag) {
             case 'teamsize':
-                if (parts[1] === 'p1') foeTeamSize = Number(parts[2]) || foeTeamSize;
-                if (parts[1] === 'p2') myTeamSize = Number(parts[2]) || myTeamSize;
+                if (parts[1] === FOE) foeTeamSize = Number(parts[2]) || foeTeamSize;
+                if (parts[1] === ME) myTeamSize = Number(parts[2]) || myTeamSize;
                 break;
             case 'turn':
                 turn = Number(parts[1]) || turn;
@@ -94,18 +99,18 @@ export const knowledgeFrom = (lines = []) => {
                 const species = Dex.species.get(String(parts[2] || '').split(',')[0]).name;
                 nameToSpecies[subject.side].set(subject.name, species);
                 const hp = String(parts[3] || '').split(' ')[0];
-                if (subject.side === 'p1') {
+                if (subject.side === FOE) {
                     if (!foe.has(species)) {
                         foe.set(species, emptyMon(species));
                         foeOrder.push(species);
                     }
                     const mon = foe.get(species);
                     if (hp.includes('/')) mon.hpPct = Math.round((100 * Number(hp.split('/')[0])) / Number(hp.split('/')[1] || 100));
-                    events.push({ type: 'switch', side: 'p1', species, turn, forced: foeActiveFaintedSinceSwitch || tag === 'drag', drag: tag === 'drag' });
+                    events.push({ type: 'switch', side: FOE, species, turn, forced: foeActiveFaintedSinceSwitch || tag === 'drag', drag: tag === 'drag' });
                     activeFoe = species;
                     foeActiveFaintedSinceSwitch = false;
                 } else {
-                    events.push({ type: 'switch', side: 'p2', species, turn, forced: activeMine === null || tag === 'drag' });
+                    events.push({ type: 'switch', side: ME, species, turn, forced: activeMine === null || tag === 'drag' });
                     activeMine = species;
                 }
                 break;
@@ -114,7 +119,7 @@ export const knowledgeFrom = (lines = []) => {
                 const subject = parseSubject(parts[1]);
                 if (!subject) break;
                 const species = nameToSpecies[subject.side].get(subject.name);
-                if (subject.side === 'p1') {
+                if (subject.side === FOE) {
                     const mon = foe.get(species);
                     if (mon) { mon.fainted = true; mon.hpPct = 0; }
                     foeActiveFaintedSinceSwitch = true;
@@ -132,7 +137,7 @@ export const knowledgeFrom = (lines = []) => {
                 // locked repeat are still the player's moves, but a `[from]`
                 // naming an *item* or *ability* is not a move choice.
                 const from = tagValue(parts, 'from');
-                if (subject.side === 'p1') {
+                if (subject.side === FOE) {
                     const mon = monOf(subject);
                     if (mon && !(from && /^(item|ability):/.test(from))) mon.moves.add(moveId);
                 }
@@ -155,8 +160,8 @@ export const knowledgeFrom = (lines = []) => {
                 const mon = monOf(subject);
                 if (mon) mon.status = parts[2];
                 // Sleep Clause Mod: a sleep Cynthia caused (not the player's own Rest).
-                if (subject?.side === 'p1' && parts[2] === 'slp' && tagValue(parts, 'from') !== 'move: Rest') {
-                    sleptByMe = nameToSpecies.p1.get(subject.name) || null;
+                if (subject?.side === FOE && parts[2] === 'slp' && tagValue(parts, 'from') !== 'move: Rest') {
+                    sleptByMe = nameToSpecies[FOE].get(subject.name) || null;
                 }
                 revealFrom(parts, subject);
                 break;
@@ -165,7 +170,7 @@ export const knowledgeFrom = (lines = []) => {
                 const subject = parseSubject(parts[1]);
                 const mon = monOf(subject);
                 if (mon) mon.status = '';
-                if (subject?.side === 'p1' && parts[2] === 'slp' && sleptByMe === nameToSpecies.p1.get(subject.name)) sleptByMe = null;
+                if (subject?.side === FOE && parts[2] === 'slp' && sleptByMe === nameToSpecies[FOE].get(subject.name)) sleptByMe = null;
                 break;
             }
             case '-item': {

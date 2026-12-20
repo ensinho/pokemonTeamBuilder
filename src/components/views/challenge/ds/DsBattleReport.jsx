@@ -150,7 +150,8 @@ const swingWords = (t, points, swing, lines) => {
 
 /**
  * Top screen after a battle: how your chance of winning moved, decision by
- * decision (the server's M1 curve, full information), and the biggest swing
+ * decision (the server's curve, full information: M1 in singles, the doubles
+ * win model in doubles), and the biggest swing
  * with what caused it — the plan's "chance only at the end, in a chart".
  */
 export function DsBattleReport({ run, championName }) {
@@ -163,17 +164,21 @@ export function DsBattleReport({ run, championName }) {
 
     return (
         <div className="ds-report">
-            <div className="ds-report__head">
-                <span className="ds-report__title">{t('challenge.result.chartTitle')}</span>
-                <span className="ds-report__sub">{t('challenge.result.chartSub')}</span>
-            </div>
-            <div className="ds-report__chart">
-                <DsWinChart points={points} swing={swing} championName={championName} />
-            </div>
-            <div className="ds-report__swing" aria-live="polite">
-                <span className="ds-report__plate">{t('challenge.result.chartSwing')}</span>
-                {words.head && <span className="ds-report__line">{words.head}</span>}
-                <span className="ds-report__line is-soft">{words.text}</span>
+            {/* The body is what the report's container query lays out: on a wide,
+                short top screen (the desktop console) the swing sits beside the chart. */}
+            <div className="ds-report__body">
+                <div className="ds-report__head">
+                    <span className="ds-report__title">{t('challenge.result.chartTitle')}</span>
+                    <span className="ds-report__sub">{t('challenge.result.chartSub')}</span>
+                </div>
+                <div className="ds-report__chart">
+                    <DsWinChart points={points} swing={swing} championName={championName} />
+                </div>
+                <div className="ds-report__swing" aria-live="polite">
+                    <span className="ds-report__plate">{t('challenge.result.chartSwing')}</span>
+                    {words.head && <span className="ds-report__line">{words.head}</span>}
+                    <span className="ds-report__line is-soft">{words.text}</span>
+                </div>
             </div>
         </div>
     );

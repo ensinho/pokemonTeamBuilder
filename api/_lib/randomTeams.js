@@ -40,6 +40,16 @@ import { TeamGenerators } from '@pkmn/randoms';
 export const RANDOM_BATTLE_FORMAT = 'gen9randombattle';
 
 /**
+ * A random battle in doubles (2026-12-19, F3): the generator's doubles sets
+ * (Follow Me, Fake Out, spread moves) and the format they belong with — no
+ * Team Preview, HP Percentage Mod, Species and Sleep Clause.
+ */
+export const RANDOM_DOUBLES_FORMAT = 'gen9randomdoublesbattle';
+
+/** The random format for a battle's `gameType`. */
+export const randomFormatFor = (gameType) => (gameType === 'doubles' ? RANDOM_DOUBLES_FORMAT : RANDOM_BATTLE_FORMAT);
+
+/**
  * Registering the factory mutates module-level state inside `@pkmn/sim`, so it's
  * done once and guarded: a second call would be harmless today, but the guard
  * makes the intent ("this is setup, not part of the request") explicit.

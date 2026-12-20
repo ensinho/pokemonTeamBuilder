@@ -24,7 +24,7 @@ import { toast } from './useToastStore';
 import { t } from '../utils/translate';
 import { navigateTo, promptSignIn } from '../utils/navigation';
 import {
-    BATTLE_FORMAT, BATTLE_LEVEL, RANDOM_BATTLE_FORMAT,
+    BATTLE_FORMAT, BATTLE_LEVEL, RANDOM_BATTLE_FORMAT, canChallengeInDoubles,
     battleOpponentId, buildBattleTeamText,
 } from '../utils/battle';
 import { readCachedLog, writeCachedLog } from '../utils/battleLogCache';
@@ -203,7 +203,7 @@ export const useBattlesStore = create((set, get) => ({
      * it decides the format the battle is played under, and the resolver reads
      * that from the document on every replay.
      */
-    challengeFriend: async (friend, { mode = 'standard', team = null } = {}) => {
+    challengeFriend: async (friend, { mode = 'standard', team = null, gameType = 'singles' } = {}) => {
         const authState = useAuthStore.getState();
         const { userId, isAnonymous } = authState;
 
@@ -220,6 +220,9 @@ export const useBattlesStore = create((set, get) => ({
         const myAvatar = authState.publicAvatar();
         const now = new Date().toISOString();
         const isRandom = mode === 'random';
+        // Doubles opens to the trainers the gate lets in; anyone else's choice
+        // falls back to singles rather than writing a battle the server refuses.
+        const doubles = gameType === 'doubles' && canChallengeInDoubles(authState);
 
         try {
             const battleRef = doc(collection(db, battlesPath()));
@@ -241,6 +244,9 @@ export const useBattlesStore = create((set, get) => ({
                 },
                 status: 'pending',
                 mode: isRandom ? 'random' : 'standard',
+                // Fixed at creation like the mode: the server reads it on every
+                // replay to pick the singles or the doubles ruleset.
+                gameType: doubles ? 'doubles' : 'singles',
                 format: isRandom ? RANDOM_BATTLE_FORMAT : BATTLE_FORMAT,
                 // Random battles have a level per Pokémon, chosen by the
                 // generator to balance the tiers, so there is no team-wide one.
@@ -273,7 +279,7 @@ export const useBattlesStore = create((set, get) => ({
                 description: t('toast.challengeSentDesc'),
                 actions: [{ label: t('toast.openBattle'), onClick: () => navigateTo(`/battles/${battleRef.id}`) }],
             });
-            track('battle_created', { mode, kind: 'friend' });
+            track('battle_created', { mode, kind: 'friend', game_type: doubles ? 'doubles' : 'singles' });
             return battleRef.id;
         } catch (err) {
             console.error('Failed to send the challenge:', err);

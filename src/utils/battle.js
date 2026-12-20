@@ -26,6 +26,31 @@ export const RANDOM_BATTLE_FORMAT = 'gen9randombattle';
 
 export const BATTLE_MODES = ['standard', 'random'];
 
+/**
+ * Singles or doubles (2026-12-19, F3): chosen with the challenge, fixed by the
+ * rules from then on, and the resolver's format follows it at `begin`
+ * (`api/_lib/pvpState.js` `pvpFormatFor`). Absent is singles, so every battle
+ * from before reads as one.
+ */
+export const GAME_TYPES = ['singles', 'doubles'];
+export const gameTypeOf = (battle) => (battle?.gameType === 'doubles' ? 'doubles' : 'singles');
+
+/**
+ * Doubles opens to the admin and the dev friends first — the plan's F3 gate
+ * (`docs/plans/battle-season-steven-doubles.md` §5): a real two-account battle
+ * on the deploy before everyone. Flip this to open it. Anyone can still
+ * *play* a double battle they were challenged to: only creating one is gated.
+ */
+export const DOUBLES_FOR_EVERYONE = false;
+export const canChallengeInDoubles = ({ isAdmin = false, specialBadge = null } = {}) => (
+    DOUBLES_FOR_EVERYONE || isAdmin === true || specialBadge === 'dev_friend'
+);
+
+/** The format a new challenge starts on: doubles for a trainer whose profile plays doubles, when it is open to them. */
+export const defaultGameType = (trainerProfile, allowed) => (
+    allowed && trainerProfile?.battleFormat === 'doubles' ? 'doubles' : 'singles'
+);
+
 /** A battle whose teams are dealt by the server. Absent mode = the old kind. */
 export const isRandomBattle = (battle) => battle?.mode === 'random';
 

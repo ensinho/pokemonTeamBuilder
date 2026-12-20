@@ -1,6 +1,6 @@
 import { Dex, Teams } from '@pkmn/sim';
 
-import { generateRandomTeam } from '../randomTeams.js';
+import { RANDOM_DOUBLES_FORMAT, generateRandomTeam } from '../randomTeams.js';
 import { LEVEL } from './constants.js';
 import { hashSeed } from './seed.js';
 
@@ -17,12 +17,21 @@ import { hashSeed } from './seed.js';
 
 const cache = new Map();
 
-/** @returns {{showdownText: string, members: Array<{species, dexNum, item, ability, moves: string[]}>}} */
-export const dailyTeamFor = (dayKey, championId = 'cynthia') => {
-    const cacheKey = `${championId}:${dayKey}`;
+/**
+ * A double battle's Time do dia (F4) is its own team, rolled by the random
+ * *doubles* generator — Follow Me, Fake Out, Protect, spread moves — for the
+ * same day and champion, so the fair board of doubles is fair too.
+ *
+ * @returns {{showdownText: string, members: Array<{species, dexNum, item, ability, moves: string[]}>}}
+ */
+export const dailyTeamFor = (dayKey, championId = 'cynthia', gameType = 'singles') => {
+    const doubles = gameType === 'doubles';
+    const cacheKey = `${championId}:${dayKey}${doubles ? ':d' : ''}`;
     if (cache.has(cacheKey)) return cache.get(cacheKey);
-    const seed = championId === 'cynthia' ? hashSeed('daily-team', dayKey) : hashSeed('daily-team', championId, dayKey);
-    const { showdownText } = generateRandomTeam({ seed });
+    const seed = doubles
+        ? hashSeed('daily-team-doubles', championId, dayKey)
+        : championId === 'cynthia' ? hashSeed('daily-team', dayKey) : hashSeed('daily-team', championId, dayKey);
+    const { showdownText } = generateRandomTeam({ seed, ...(doubles ? { format: RANDOM_DOUBLES_FORMAT } : {}) });
     const sets = Teams.import(showdownText);
     for (const set of sets) set.level = LEVEL;
     const result = {

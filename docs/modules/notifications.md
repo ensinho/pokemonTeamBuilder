@@ -50,7 +50,7 @@ Three channels, deliberately separate, all reachable from one switch:
 | Your turn / battle opened | `api/_lib/battleNotify.js` (push + email) | the turn resolver, `api/battle-turn.js` |
 | Challenge sent, team owed | `api/battle-notify.js` | the browser — `useBattlesStore` pings it |
 | New daily PokéPuzzle | `api/daily-puzzle.js` | Vercel cron, `0 12 * * *` (09:00 BRT) |
-| Cynthia's new team (Champion Challenge) | `api/daily-puzzle.js` (`DAILY_TOPICS`), topic `dailyChallenge` | the same cron — the Hobby cap of two crons means a daily topic rides this one |
+| The champions' new teams (Champion Challenge) | `api/daily-puzzle.js` (`DAILY_TOPICS`), topic `dailyChallenge` | the same cron — the Hobby cap of two crons means a daily topic rides this one. Since 2026-12-19 the body names Steven's Mega of the day (`megaOfDay`, which loads the rotation on the cron path only) and the push opens on Steven |
 
 On the Hobby plan a cron may run **once a day at most**, and fires within the
 scheduled hour rather than on the minute. This project now has two — the

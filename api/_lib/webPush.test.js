@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildPushPayload, shouldSendTo, battleUrl } from './webPush.js';
+import { buildPushPayload, shouldSendTo, battleUrl, megaDisplayName } from './webPush.js';
 
 describe('buildPushPayload', () => {
     it('writes the turn nudge in the language the device asked for', () => {
@@ -34,8 +34,15 @@ describe('buildPushPayload', () => {
     it("gives the Champion's daily team its own tray entry, in both languages", () => {
         const en = buildPushPayload({ kind: 'dailyChallenge', lang: 'en', url: '/challenge' });
         expect(en).toMatchObject({ group: 'ptb-challenge', url: '/challenge', groupUrl: '/challenge' });
-        expect(en.title).toMatch(/Cynthia/);
-        expect(buildPushPayload({ kind: 'dailyChallenge', lang: 'pt', url: '/challenge' }).title).toMatch(/time novo/);
+        expect(en.title).toMatch(/champions/);
+        expect(buildPushPayload({ kind: 'dailyChallenge', lang: 'pt', url: '/challenge' }).title).toMatch(/times novos/);
+    });
+
+    it("names Steven's Mega of the day when there is one", () => {
+        const pt = buildPushPayload({ kind: 'dailyChallenge', lang: 'pt', params: { mega: megaDisplayName('Metagross-Mega') }, url: '/challenge?champion=steven' });
+        expect(pt.body).toBe('O Steven traz Mega Metagross hoje — vá até ele e batalhe.');
+        expect(megaDisplayName('Charizard-Mega-X')).toBe('Mega Charizard X');
+        expect(megaDisplayName('Garchomp')).toBe(null);
     });
 
     it('returns null for a kind it has no copy for', () => {

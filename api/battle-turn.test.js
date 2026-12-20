@@ -345,6 +345,16 @@ describe('POST /api/battle-turn', () => {
         expect(requestFor(P1).active).toBeTruthy();
     });
 
+    it('refuses a choice that would smuggle a second command into the sim', async () => {
+        await post(P1, null);
+        for (const choice of ['move 1\n>forcewin uid-ash', 'move 1\n>eval process.env', 'move 1\r\n>forcelose p2']) {
+            const res = await post(P1, choice);
+            expect(res.statusCode).toBe(400);
+        }
+        expect(state.store.get(BATTLE).status).toBe('active');
+        expect(state.store.get(`${BATTLE}/secret/state`).pending.p1).toBeNull();
+    });
+
     it('rejects a caller who is not in the battle', async () => {
         const res = await post('uid-stranger', 'move 1');
         expect(res.statusCode).toBe(403);
@@ -416,6 +426,48 @@ describe('POST /api/battle-turn — begin', () => {
         expect(log.some((l) => l.startsWith('|-mega|p1a: Charizard|Charizard|Charizardite X'))).toBe(true);
         // Once per battle: the next request no longer offers it.
         expect(requestFor(P1).active?.[0]?.canMegaEvo).toBeFalsy();
+    });
+
+    it('starts a doubles challenge as a double battle: two a side, a target per move, one Mega a battle', async () => {
+        state.store.set(BATTLE, { ...state.store.get(BATTLE), gameType: 'doubles' });
+        state.store.set(`${BATTLE}/teams/${P1}`, {
+            showdownText: team([
+                ['Charizard', 'Charizardite Y', 'Blaze', ['Air Slash', 'Protect']],
+                ['Metagross', 'Metagrossite', 'Clear Body', ['Meteor Mash', 'Protect']],
+                ['Rattata', 'Life Orb', 'Guts', ['Quick Attack', 'Tackle']],
+            ]),
+        });
+        state.store.set(`${BATTLE}/teams/${P2}`, {
+            showdownText: team([
+                ['Magikarp', 'Life Orb', 'Swift Swim', ['Splash', 'Tackle']],
+                ['Caterpie', 'Life Orb', 'Shield Dust', ['String Shot', 'Tackle']],
+                ['Pidgey', 'Life Orb', 'Keen Eye', ['Quick Attack', 'Tackle']],
+            ]),
+        });
+        const res = await postAction(P2, 'begin');
+        expect(res.body.begun).toBe(true);
+        expect(state.store.get(BATTLE).format).toMatch(/^gen9doublesubers@@@!Team Preview/);
+        expect(requestFor(P1).active).toHaveLength(2);
+        expect(requestFor(P1).active.every((slot) => slot.canMegaEvo)).toBe(true);
+        // Two of theirs on the field, in percentages.
+        const foes = logFor(P2).filter((l) => /^\|switch\|p1[ab]:/.test(l));
+        expect(foes).toHaveLength(2);
+        expect(foes.every((l) => l.endsWith('/100'))).toBe(true);
+
+        // Two Megas at once: the sim refuses, and asks p1 again.
+        await post(P1, 'move 1 1 mega, move 1 2 mega');
+        await post(P2, 'move 1, move 1');
+        expect(logFor(P1).some((l) => /^\|error\|\[Invalid choice\].*once per battle/.test(l))).toBe(true);
+        // The refused side is asked again. (The other side's last request still
+        // reads as a prompt, so both answer the next round — the screen never
+        // sends two Megas: MEGA ② is off once ① has armed one.)
+        expect(state.store.get(BATTLE).awaitingChoiceFrom).toContain(P1);
+
+        await post(P1, 'move 1 1 mega, move 1 2');
+        await post(P2, 'move 1, move 1');
+        expect(logFor(P1).some((l) => l.startsWith('|-mega|p1a: Charizard|Charizard|Charizardite Y'))).toBe(true);
+        // One a battle: the partner's stone is spent with it.
+        expect(requestFor(P1).active?.[1]?.canMegaEvo).toBeFalsy();
     });
 
     it('starts a Mega saved as its Mega forme as its base, so it still Mega Evolves', async () => {

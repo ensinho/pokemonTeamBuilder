@@ -21,6 +21,7 @@ import { promptSignIn } from '../../../utils/navigation';
 import { confirmAction } from '../../../store/useConfirmStore';
 import { openTrainerCard } from '../../../store/useTrainerCardStore';
 import { Switch } from '../../Switch';
+import { gameTypeOf } from '../../../utils/battle';
 
 /**
  * Enable/disable notifications for battles — in-app while the tab is open, and
@@ -161,6 +162,7 @@ export function BattleListContent() {
                     {battles.map(({ battle, view }) => {
                         const outcome = outcomeOf(battle, userId);
                         const won = outcome === 'won' || outcome === 'forfeitWon';
+                        const doubles = gameTypeOf(battle) === 'doubles';
                         return (
                         <li key={battle.id} className={`battle-card ${statusTone(view)}`}>
                             <button
@@ -178,7 +180,10 @@ export function BattleListContent() {
                                             fallback={<PokeballIcon className="w-5 h-5 text-muted opacity-50" />}
                                         />
                                     </FramedAvatar>
-                                    <span className="battle-card__vs-mark">VS</span>
+                                    {/* A double battle says so where the VS stands. */}
+                                    <span className={`battle-card__vs-mark${doubles ? ' is-doubles' : ''}`}>
+                                        {doubles ? t('battle.doublesMark') : 'VS'}
+                                    </span>
                                     <FramedAvatar uid={view.opponentId} className="battle-card__avatar">
                                         <AvatarSprite
                                             trainerSprite={view.opponentAvatar?.trainerSprite}
@@ -194,7 +199,10 @@ export function BattleListContent() {
                                             ? t('battle.openInviteOpponent')
                                             : (view.opponentName || t('friends.unknownTrainer'))}
                                     </span>
-                                    <span className="battle-card__status">{statusLabel(view)}</span>
+                                    <span className="battle-card__status">
+                                        {statusLabel(view)}
+                                        {doubles && <span className="sr-only"> · {t('battle.doubles')}</span>}
+                                    </span>
                                 </span>
                                 {view.waitingOn === 'me' && (
                                     <span className="battle-card__flag">{t('battle.yourMove')}</span>

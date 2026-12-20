@@ -115,6 +115,11 @@
     image-rendering: pixelated;
 }
 
+/* Steven's head sits right of the canvas's centre (columns 34–58 of 80). */
+.champion-face.is-steven .champion-face__img {
+    translate: -57.5% 0;
+}
+
 .champion-switch {
     display: flex;
     flex-wrap: wrap;

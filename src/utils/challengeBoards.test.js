@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardStatus, challengeBoardsOutcome, challengeDayPlan, challengeLink, championAction } from './challengeBoards';
+import { boardStatus, challengeBoardsOutcome, challengeDayPlan, challengeLink, championAction, counterTeamLink } from './challengeBoards';
 
 describe('boardStatus', () => {
     it('reads an expired run as a loss and anything unknown as not played', () => {
@@ -53,6 +53,13 @@ describe('challengeLink', () => {
         expect(challengeLink({ champion: 'blue', board: 'free' })).toBe('/challenge?champion=blue&board=free');
         expect(challengeLink({ champion: 'blue', board: 'nope' })).toBe('/challenge?champion=blue');
         expect(challengeLink({ board: 'daily', view: 'ranking' })).toBe('/challenge?champion=cynthia&board=daily&view=ranking');
+    });
+});
+
+describe('counterTeamLink', () => {
+    it('names the stone and the champion to face after', () => {
+        expect(counterTeamLink('Metagrossite')).toBe('/builder?counter=Metagrossite&vs=steven');
+        expect(counterTeamLink('Charizardite X', 'steven')).toBe('/builder?counter=Charizardite+X&vs=steven');
     });
 });
 

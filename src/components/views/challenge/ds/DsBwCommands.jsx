@@ -8,6 +8,8 @@ import { hpTone } from '../../../../utils/battleState';
 import { moveMatchup, multiplierLabel } from '../../../../utils/moveMatchup';
 import { play } from '../../../../utils/challengeSfx';
 import { moveChoosable } from '../../../../hooks/useBattleCommands';
+import { megaDisplayName } from '../../../../hooks/useMegaStones';
+import { spreadOf } from '../../../../utils/doublesTurn';
 import { DsTeamSheet } from './DsTeamSheet';
 import { DsTextBox } from './DsTextBox';
 
@@ -61,7 +63,38 @@ function MatchupTag({ reading, className = '' }) {
     );
 }
 
-function MoveButton({ move, meta, focused, onChoose, onFocus, cmd, target }) {
+/**
+ * The easy days' KO hint (api/_lib/challenge/koHints.js): how many hits the
+ * move takes on the Pokémon in front, estimated from what the player has seen.
+ * Gone while MEGA, Z or TERA is armed — the estimate doesn't know them.
+ */
+const hintFor = (hints, move, cmd) => (hints && move && !cmd.armed ? hints[move.id] || null : null);
+
+const HINT_KEY = { ko: 'ko', 2: 'two', 3: 'three' };
+
+function HintTag({ hint }) {
+    const { t } = useTranslation();
+    if (!HINT_KEY[hint]) return null;
+    const key = HINT_KEY[hint];
+    return (
+        <span className={`bw-hint is-${key}`} title={t(`challenge.command.hint.${key}Long`)}>
+            {t(`challenge.command.hint.${key}`)}
+        </span>
+    );
+}
+
+/** Doubles: where a move that needs no aim lands — both foes, or everyone beside it. */
+function SpreadTag({ spread }) {
+    const { t } = useTranslation();
+    if (!spread) return null;
+    return (
+        <span className={`bw-spread is-${spread}`} title={t(`challenge.doubles.spread.${spread}Long`)}>
+            {t(`challenge.doubles.spread.${spread}`)}
+        </span>
+    );
+}
+
+function MoveButton({ move, meta, focused, onChoose, onFocus, cmd, target, hint = null, spread = null }) {
     const { t } = useTranslation();
     if (!move) return <span className="bw-move is-empty" aria-hidden="true" />;
     const category = meta?.category ? meta.category.toLowerCase() : null;
@@ -80,7 +113,13 @@ function MoveButton({ move, meta, focused, onChoose, onFocus, cmd, target }) {
         >
             <span className="bw-move__head">
                 <span className="bw-move__name">{asZ ? move.zMove : move.name}</span>
-                <MatchupTag reading={reading} />
+                {(reading || hint || spread) && (
+                    <span className="bw-move__reads">
+                        <MatchupTag reading={reading} />
+                        <HintTag hint={hint} />
+                        <SpreadTag spread={spread} />
+                    </span>
+                )}
             </span>
             <span className="bw-move__meta">
                 {meta?.type && <span className="bw-move__type">{t(`types.${meta.type}`)}</span>}
@@ -123,7 +162,7 @@ function MegaToggle({ cmd }) {
     );
 }
 
-function MoveGrid({ cmd, request, moveMeta, target }) {
+function MoveGrid({ cmd, request, moveMeta, target, hints = null }) {
     const slots = Array.from({ length: 4 }, (_, i) => request.moves?.[i] || null);
     return (
         <div className="bw-moves__grid">
@@ -137,6 +176,8 @@ function MoveGrid({ cmd, request, moveMeta, target }) {
                     onFocus={() => cmd.setFocus(index)}
                     cmd={cmd}
                     target={target}
+                    hint={hintFor(hints, move, cmd)}
+                    spread={request.doubles ? spreadOf(move) : null}
                 />
             ))}
         </div>
@@ -266,14 +307,17 @@ function DossierGrid({ cmd, foe, championName, title, typesOf }) {
             <p className="bw-sheet__title">{title || t('challenge.poketch.dossier', { name: championName })}</p>
             <ul className="bw-sheet__grid">
                 {foe.map((mon, index) => {
-                    const icon = mon.species ? getBattleIcon(mon.species) : null;
-                    const name = mon.revealed ? mon.species : t('challenge.poketch.unknown');
-                    const types = mon.revealed && typesOf ? typesOf(mon.species) : [];
+                    // The Mega of the day (Steven) is announced: its Mega and its types from the start.
+                    const drawn = mon.mega || mon.species;
+                    const icon = drawn ? getBattleIcon(drawn) : null;
+                    const known = mon.revealed || Boolean(mon.mega);
+                    const name = mon.mega ? megaDisplayName(mon.mega) : mon.revealed ? mon.species : t('challenge.poketch.unknown');
+                    const types = known && typesOf ? typesOf(drawn) : [];
                     return (
                         // Her sending order is fixed for the day.
-                        <li key={index} className={`bw-card is-foe ${mon.revealed ? 'is-revealed' : ''} ${mon.fainted ? 'is-fainted' : ''}`}>
+                        <li key={index} className={`bw-card is-foe ${known ? 'is-revealed' : ''} ${mon.mega ? 'is-mega' : ''} ${mon.fainted ? 'is-fainted' : ''}`}>
                             {icon?.url
-                                ? <img src={icon.url} alt={name} width={40} height={30} decoding="async" draggable="false" onError={(e) => handleBattleSpriteError(e, mon.species)} />
+                                ? <img src={icon.url} alt={name} width={40} height={30} decoding="async" draggable="false" onError={(e) => handleBattleSpriteError(e, drawn)} />
                                 : <span className="bw-card__unknown" aria-label={name}>?</span>}
                             <span className="bw-card__text">
                                 <span className="bw-card__name">{name}</span>
@@ -331,6 +375,27 @@ function Scoreboard({ myBalls, foeBalls, foeName }) {
 }
 
 /** DESISTIR as a quiet flag: rare, irreversible (it asks first), never the size of LUTAR. */
+/**
+ * A double battle's position mark (2026-12-19): ① or ②, who is choosing, and
+ * — on the second — the way back to the first one's pick. Nothing in singles.
+ */
+function SlotMark({ slot }) {
+    const { t } = useTranslation();
+    if (!slot) return null;
+    return (
+        <span className="bw-slot">
+            <span className="bw-slot__n" aria-hidden="true">{slot.n === 1 ? '①' : '②'}</span>
+            <span className="bw-slot__name">{slot.species}</span>
+            {slot.onUndo && (
+                <button type="button" className="bw-slot__undo" onClick={slot.onUndo} aria-label={t('challenge.doubles.undo')} title={t('challenge.doubles.undo')}>
+                    <ChevronLeft aria-hidden="true" />
+                    <span>①</span>
+                </button>
+            )}
+        </span>
+    );
+}
+
 function ForfeitButton({ cmd, disabled, className = '' }) {
     const { t } = useTranslation();
     const label = t('challenge.command.forfeitLabel');
@@ -345,9 +410,12 @@ function ForfeitButton({ cmd, disabled, className = '' }) {
  * A phone's bottom screen. While the turn plays it stays on the menu, dimmed —
  * as the DS does — so the layout never jumps between turns.
  */
-export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, typesOf = null, myBalls, foeBalls, sheet, championName, clock, turn, labels = null }) {
+export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, typesOf = null, myBalls, foeBalls, sheet, championName, clock, turn, labels = null, hints = null, slot = null }) {
     const { t } = useTranslation();
-    const status = (
+    // The position mark replaces the clock while a double battle's turn is chosen.
+    const status = enabled && slot ? (
+        <div className="bw-touch__status is-slot"><SlotMark slot={slot} /></div>
+    ) : (
         <div className="bw-touch__status" aria-hidden="true">
             <span>{clock}</span>
             {turn > 0 && <span>{t('challenge.command.turn', { n: turn })}</span>}
@@ -357,7 +425,7 @@ export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, ty
         return (
             <div className="bw-touch is-moves">
                 {status}
-                <MoveGrid cmd={cmd} request={request} moveMeta={moveMeta} target={target} />
+                <MoveGrid cmd={cmd} request={request} moveMeta={moveMeta} target={target} hints={hints} />
                 <div className="bw-moves__foot">
                     <MegaToggle cmd={cmd} />
                     <button type="button" className="bw-cancel" onClick={() => cmd.open('main')}>{t('challenge.command.back')}</button>
@@ -396,12 +464,14 @@ export function DsTouchMenu({ cmd, request, enabled, moveMeta, target = null, ty
  * buttons on the right — or, choosing a move, the moves on the right and what
  * the focused one does on the left. Party and her team open over the field.
  */
-export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf = null, message, foeBalls, sheet, championName, reducedMotion, labels = null, mascot = null }) {
+export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf = null, message, foeBalls, sheet, championName, reducedMotion, labels = null, mascot = null, hints = null, slot = null, picker = null }) {
     const { t } = useTranslation();
-    const choosing = enabled && cmd.view === 'moves';
+    // Aiming (doubles): the targets take the moves' place, the message asks "at whom?".
+    const choosing = enabled && cmd.view === 'moves' && !picker;
     const focused = choosing ? request.moves?.[cmd.focus] : null;
     const meta = focused ? moveMeta(focused.name) : null;
     const reading = focused ? matchupFor(focused, meta, target, cmd) : null;
+    const focusedHint = hintFor(hints, focused, cmd);
 
     return (
         <>
@@ -421,6 +491,8 @@ export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf 
                                         <span className="bw-eff__figure">{multiplierLabel(reading.multiplier)}</span>
                                     </span>
                                 )}
+                                <HintTag hint={focusedHint} />
+                                <SpreadTag spread={request.doubles ? spreadOf(focused) : null} />
                                 {meta?.type && <span className="bw-move__type" style={{ '--type': typeColors[meta.type] }}>{t(`types.${meta.type}`)}</span>}
                                 {/* The category as the games draw it (as on the phone's tiles): the word cost the line its room. */}
                                 {meta?.category && (
@@ -459,9 +531,10 @@ export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf 
                     )}
                 </div>
                 {enabled && (
-                    <div className="bw-hud__commands">
-                        {choosing ? (
-                            <MoveGrid cmd={cmd} request={request} moveMeta={moveMeta} target={target} />
+                    <div className={`bw-hud__commands ${slot ? 'has-slot' : ''}`}>
+                        {slot && <SlotMark slot={slot} />}
+                        {picker || (choosing ? (
+                            <MoveGrid cmd={cmd} request={request} moveMeta={moveMeta} target={target} hints={hints} />
                         ) : (
                             <div className="bw-hud__grid">
                                 <button type="button" className="bw-btn is-fight" onClick={() => cmd.open('moves')} disabled={request.kind !== 'move'}>
@@ -475,7 +548,7 @@ export function DsHud({ cmd, request, enabled, moveMeta, target = null, typesOf 
                                 </button>
                                 <ForfeitButton cmd={cmd} className="bw-hud__flag" />
                             </div>
-                        )}
+                        ))}
                     </div>
                 )}
                 {!enabled && (

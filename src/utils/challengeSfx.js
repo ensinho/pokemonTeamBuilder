@@ -1,3 +1,5 @@
+import { effectOf, isHardHit } from './battleTimeline';
+
 /**
  * The battles' sound: short effects synthesized with WebAudio — no files (tech
  * spec §3.12). The music (`battleMusic.js`) plays through the same context and
@@ -167,14 +169,19 @@ export const play = (name) => {
 
 /**
  * The sound a battle moment makes (a `battleTimeline` event), or null.
- * Effectiveness arrives after the damage in the log, so a hit sounds on the
- * damage and "super effective" adds a second impact.
+ * A hit sounds on the damage; one with its effectiveness folded in
+ * (`toBeats`) lands heavy or soft instead.
  */
 export const soundFor = (event, { championName = 'Cynthia' } = {}) => {
     if (!event) return null;
     switch (event.type) {
         case 'switch': return 'ballOpen';
-        case 'hp': return event.heal ? 'heal' : (event.from ? null : 'hit');
+        case 'hp': {
+            if (event.heal) return 'heal';
+            if (event.from) return null;
+            if (isHardHit(event)) return 'hitSuper';
+            return effectOf(event) === 'resisted' ? 'hitWeak' : 'hit';
+        }
         case 'effect':
             if (event.kind === 'supereffective' || event.kind === 'crit') return 'hitSuper';
             if (event.kind === 'resisted') return 'hitWeak';

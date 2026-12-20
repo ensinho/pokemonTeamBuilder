@@ -206,6 +206,45 @@
     color: var(--brand-gold);
 }
 
+/* The Champion Challenge's seals (2026-12-19): the ribbons a trainer has won,
+   each with its tally. */
+.trainer-card__seals {
+    margin: var(--space-4) 0 0;
+}
+
+.trainer-card__seals-title {
+    margin: 0 0 var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.trainer-card__seal-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trainer-card__seal {
+    --seal-size: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+.trainer-card__seal strong {
+    color: var(--color-fg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
 .trainer-card__since {
     display: flex;
     align-items: center;

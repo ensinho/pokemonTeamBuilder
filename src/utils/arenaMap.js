@@ -4,8 +4,13 @@
  *
  * The player walks from the doorway, across the Poké Ball ring, to the tile in
  * front of a Champion — Cynthia on the left, Blue on the right, either side of
- * the door; stepping onto it (or pressing A while facing them) starts the
- * encounter with that Champion. Which letter is who is `champions`.
+ * the door, and Steven (2026-12-19) at the back, straight ahead of it; stepping
+ * onto it (or pressing A while facing them) starts the encounter with that
+ * Champion. Which letter is who is `champions`.
+ *
+ * Steven stands on the room's axis, which runs between two tiles (x 128): his
+ * letter fills both, so he spans them — drawn between, solid on both, met from
+ * either tile in front (`span`).
  */
 
 export const TILE = 16;
@@ -16,7 +21,7 @@ export const CHAMPION_ROOM = {
     rows: [
         '################',
         '#LLBBBBBBBBBBLL#',
-        '#...C......U...#',
+        '#...C..VV..U...#',
         '#L............L#',
         '#..............#',
         '#L............L#',
@@ -27,9 +32,9 @@ export const CHAMPION_ROOM = {
         '#......S.......#',
         '#######..#######',
     ],
-    legend: { '#': 'wall', L: 'lamp', B: 'banner', C: 'champion', U: 'champion', S: 'spawn', '.': 'floor' },
+    legend: { '#': 'wall', L: 'lamp', B: 'banner', C: 'champion', U: 'champion', V: 'champion', S: 'spawn', '.': 'floor' },
     /** Map letter → champion id (`challengeChampions.js`). */
-    champions: { C: 'cynthia', U: 'blue' },
+    champions: { C: 'cynthia', U: 'blue', V: 'steven' },
 };
 
 const SOLID = new Set(['#', 'L', 'B']);
@@ -58,23 +63,42 @@ const find = (map, char) => {
 
 export const spawnTile = (map) => find(map, 'S');
 
-/** Every Champion standing in the room, left to right: `[{id, x, y}]`. */
+/**
+ * Every Champion standing in the room, left to right: `[{id, x, y, span, cx}]`.
+ * `x` is their first tile, `span` how many side by side their letter fills,
+ * `cx` the column they are drawn on (between two tiles for a span of two).
+ */
 export const championTiles = (map) => Object.entries(map.champions || {})
-    .map(([letter, id]) => ({ id, ...find(map, letter) }))
-    .filter((tile) => Number.isInteger(tile.x))
+    .map(([letter, id]) => {
+        const at = find(map, letter);
+        if (!at) return null;
+        let span = 1;
+        while (map.rows[at.y][at.x + span] === letter) span += 1;
+        return { id, ...at, span, cx: at.x + (span - 1) / 2 };
+    })
+    .filter(Boolean)
     .sort((a, b) => a.x - b.x);
 
 /** Where one Champion stands (the first in the room without an id). */
 export const championTile = (map, id) => championTiles(map).find((tile) => !id || tile.id === id) || championTiles(map)[0];
 
-/** The tile right in front of a Champion, where the encounter starts. */
-export const encounterTile = (map, id) => {
+/** The tiles right in front of a Champion, where the encounter starts — one per tile they span. */
+export const encounterTiles = (map, id) => {
     const champion = championTile(map, id);
-    return { x: champion.x, y: champion.y + 1 };
+    return Array.from({ length: champion.span }, (_, i) => ({ x: champion.x + i, y: champion.y + 1 }));
+};
+
+/** The tile in front of a Champion: the nearest to `from` when they span two. */
+export const encounterTile = (map, id, from = null) => {
+    const tiles = encounterTiles(map, id);
+    if (!from || tiles.length === 1) return tiles[0];
+    const distance = (p) => Math.abs(p.x - from.x) + Math.abs(p.y - from.y);
+    return [...tiles].sort((a, b) => distance(a) - distance(b))[0];
 };
 
 /** Whose encounter tile `pos` is, or null. */
-export const encounterAt = (map, pos) => championTiles(map).find((c) => pos.x === c.x && pos.y === c.y + 1)?.id || null;
+export const encounterAt = (map, pos) => championTiles(map)
+    .find((c) => pos.y === c.y + 1 && pos.x >= c.x && pos.x < c.x + c.span)?.id || null;
 
 export const isEncounter = (map, pos) => Boolean(encounterAt(map, pos));
 
@@ -110,7 +134,7 @@ export const faceToward = (from, to) => {
 export const findPath = (map, from, to) => {
     let goal = to;
     const tapped = map.champions?.[cellAt(map, to.x, to.y)];
-    if (tapped) goal = encounterTile(map, tapped);
+    if (tapped) goal = encounterTile(map, tapped, from);
     else if (isSolid(map, to.x, to.y)) {
         const around = Object.values(DIRECTIONS)
             .map(({ dx, dy }) => ({ x: to.x + dx, y: to.y + dy }))

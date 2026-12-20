@@ -219,6 +219,36 @@ const MascotShiftVisual = ({ language }) => {
     );
 };
 
+// 1.31.0 — Steven and the Mega of the day: Steven beside today's Mega (a
+// Sunday's, Mega Metagross, the one that never changes) over the week's row —
+// six days that change, and the Sunday that is always his.
+const STEVEN_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const StevenMegaVisual = ({ language }) => {
+    const pt = language === 'pt';
+    const days = pt ? ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    return (
+        <div className="flex h-full min-h-[13rem] flex-col items-center justify-center gap-3 bg-bg p-5" aria-hidden="true">
+            <div className="flex items-end gap-2">
+                <img src={CHAMPION_FACES.steven} alt="" className="h-20 w-20 object-contain" style={{ imageRendering: 'pixelated' }} />
+                <img src={`${SPRITE_BASE}/other/official-artwork/10076.png`} alt="" className="h-24 w-24 object-contain" />
+            </div>
+            <div className="flex gap-1">
+                {STEVEN_WEEK.map((day, i) => (
+                    <span
+                        key={day}
+                        className={`flex h-6 w-6 items-center justify-center rounded-full font-mono text-2xs font-bold ${day === 'sun' ? 'bg-primary text-on-primary' : 'bg-surface-raised text-muted'}`}
+                    >
+                        {days[i]}
+                    </span>
+                ))}
+            </div>
+            <span className="font-mono text-2xs font-semibold text-muted">
+                {pt ? 'uma Mega por dia · domingo é sempre Metagross' : 'a Mega a day · Sunday is always Metagross'}
+            </span>
+        </div>
+    );
+};
+
 // 1.30.0 — PokemonBuilder Wrapped: a slice of the story's night — the
 // segments, the year in gold, the mascot holding out the present.
 const WrappedVisual = () => (
@@ -965,6 +995,7 @@ const NOTE_ICONS = {
 };
 
 const NOTE_VISUALS = {
+    stevenMega: StevenMegaVisual,
     wrapped: WrappedVisual,
     boxesDex: BoxesDexVisual,
     gamesDay: GamesDayVisual,

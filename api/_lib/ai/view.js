@@ -1,3 +1,4 @@
+import { isAce } from './ace.js';
 import { hpPctOf } from './estimate.js';
 
 /**
@@ -32,7 +33,7 @@ export const buildView = (battle, knowledge, personality) => {
         me: {
             active: me ? mine(me, p2.pokemon.indexOf(me)) : null,
             bench: p2.pokemon.filter((mon) => mon !== me && !mon.fainted).map((mon) => mine(mon, p2.pokemon.indexOf(mon))),
-            aceSlot: p2.pokemon.findIndex((mon) => mon.species.name === personality.aceSpecies),
+            aceSlot: p2.pokemon.findIndex((mon) => isAce(mon, personality)),
             faintedCount: p2.pokemon.filter((mon) => mon.fainted).length,
         },
         foe: {

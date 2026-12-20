@@ -70,8 +70,30 @@ export const PROFILES = {
     },
 };
 
-export const profileFor = (key) => {
+/**
+ * A champion's own edge on a day, merged over the shared profile. Only Steven
+ * has one (2026-12-19): his regulars — Skarmory, Claydol, Aggron, Cradily,
+ * Armaldo — are a weaker line than Cynthia's, so on Wed–Sat he chooses a step
+ * sharper than her: Emerald (`platinum`) without her DS noise (lookahead
+ * made it worse there), the rematch with Sunday's knobs. Measured with
+ * `npm run ai:arena -- --champion steven` over 800 games per day (four
+ * 200-game windows from 2026-12-21, 2027-03-01, 2027-06-07 and 2027-09-06;
+ * rematch and world over the first three), Cynthia beside him on the same
+ * days: dp 49.4% (Cynthia 42.5%), platinum 57.8% (58.9%), rematch 69.3%
+ * (71.7%), world 72.5% (89.7%) — every day inside Cynthia's targets, the easy
+ * days a step harder (his Mega), Sunday's Mega Metagross the one ace he always
+ * shows. `--set` in the arena changes the shared profile underneath.
+ */
+export const CHAMPION_PROFILES = {
+    steven: {
+        platinum: { T: 1.5, topN: 2 },
+        rematch: { T: 1.5, topN: 2, lookahead: { w: 0.7, K: 4, S: 2 }, readsSwitch: 0.25 },
+    },
+};
+
+export const profileFor = (key, championId = null) => {
     const profile = PROFILES[key];
     if (!profile) throw new Error(`Unknown AI profile "${key}".`);
-    return profile;
+    const edge = championId ? CHAMPION_PROFILES[championId]?.[key] : null;
+    return edge ? { ...profile, ...edge, key } : profile;
 };

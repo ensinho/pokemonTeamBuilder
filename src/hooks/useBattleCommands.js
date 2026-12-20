@@ -24,23 +24,26 @@ import { play } from '../utils/challengeSfx';
  * moves that have a Z-Move can be chosen, and they show its name. The switch
  * resets with every new request.
  */
-export function useBattleCommands({ request, enabled, onChoose, onForfeit, switchLabel, inputRef, activeIndex = 0 }) {
+export function useBattleCommands({ request, enabled, onChoose, onForfeit, switchLabel, inputRef, activeIndex = 0, startView = 'main' }) {
     const forced = request.kind === 'switch';
     // Revival Blessing: the forced pick is a fainted Pokémon to bring back.
     const reviving = forced && Boolean(request.reviving);
     const firstIn = forced && request.switches?.length ? request.switches[0].slot - 1 : 0;
-    const [view, setView] = useState(forced ? 'party' : 'main');
+    // `startView: 'moves'` (a double battle's second position): its moves at
+    // once, since FIGHT was the first position's tap and most turns attack.
+    const opening = forced ? 'party' : startView === 'moves' && request.kind === 'move' ? 'moves' : 'main';
+    const [view, setView] = useState(opening);
     const [focus, setFocus] = useState(0);
     const [member, setMember] = useState(firstIn);
     const gimmick = gimmickOf(request);
     const [armed, setArmed] = useState(gimmick === 'mega');
 
     useEffect(() => {
-        setView(forced ? 'party' : 'main');
+        setView(opening);
         setFocus(0);
         setArmed(gimmick === 'mega');
         if (forced) setMember(firstIn);
-    }, [forced, request, firstIn, gimmick]);
+    }, [forced, request, firstIn, gimmick, opening]);
 
     const moves = request.moves || [];
     const size = request.teamSize || 0;

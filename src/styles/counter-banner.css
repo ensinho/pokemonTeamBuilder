@@ -1,0 +1,102 @@
+/* "Monte contra a Mega do dia" (components/builder/CounterBanner.jsx,
+   2026-12-19): the Mega's official artwork as the protagonist, its first type
+   as the card's tone, what hits it below its name, two actions. One surface,
+   one edge: the chips inside carry their own outline, never a second box. */
+.counter-banner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border: 1px solid color-mix(in srgb, var(--counter-tone) 45%, var(--color-border));
+    border-radius: var(--radius-lg);
+    background:
+        radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--counter-tone) 22%, transparent), transparent 60%),
+        var(--color-surface);
+}
+
+/* The Mega and its name, side by side; everything else runs full width below,
+   so the card reads the same in the builder's narrow column and on a phone. */
+.counter-banner__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    padding-right: var(--space-8);
+}
+
+.counter-banner__art {
+    width: 4rem;
+    height: 4rem;
+    object-fit: contain;
+    filter: drop-shadow(0 var(--space-1) var(--space-2) color-mix(in srgb, var(--counter-tone) 40%, transparent));
+}
+
+.counter-banner__name {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.counter-banner__title {
+    margin: 0;
+    color: var(--color-fg);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.counter-banner__types,
+.counter-banner__weak,
+.counter-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+}
+
+.counter-banner__label {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+/* Each weakness is a toggle on the builder's type filter: the pressed one
+   wears a ring in the text colour, on every theme. */
+.counter-banner__weak-type {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.counter-banner__weak-type:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-primary);
+}
+
+.counter-banner__weak-type[aria-pressed='true'] .type-chip {
+    box-shadow: 0 0 0 2px var(--color-fg);
+}
+
+/* A double weakness, said once beside its chip. */
+.counter-banner__x4 {
+    color: var(--color-fg);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.counter-banner__close {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+}

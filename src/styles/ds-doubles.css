@@ -1,0 +1,413 @@
+/* A double battle on the Champion Challenge's console (2026-12-19, F3).
+   Loaded with the doubles scene's own chunk (ds/doubles/): a single battle
+   never downloads it. Everything is in DS pixels (--px), like the scene it
+   extends, and in the console's own tokens (--hud-*, --bw-*, --ds-*).
+
+   The stage (256 × 192): two on each platform. Theirs: `a` far right, `b`
+   near left; yours: `a` left, `b` beside it. Mirrored in
+   DsBattleSceneDoubles.jsx `SPOTS` (the effects aim at these bodies). */
+
+/* --- The platforms, wider: they hold two. --------------------------------- */
+.ds-battle.is-doubles .ds-platform.is-foe {
+    left: calc(110 * var(--px));
+    top: calc(74 * var(--px));
+    width: calc(146 * var(--px));
+    height: calc(28 * var(--px));
+}
+
+.ds-battle.is-doubles .ds-platform.is-mine {
+    left: calc(-10 * var(--px));
+    top: calc(132 * var(--px));
+    width: calc(184 * var(--px));
+    height: calc(34 * var(--px));
+}
+
+/* --- The four Pokémon: far ones behind, near ones in front. ----------------
+   The camera pulls back for four: every sprite is drawn at 80 of the singles'
+   96 DS pixels (--size), so the near pair stops covering the far one. The
+   feet row (--feet, measured on the 96 box) scales with it. */
+.ds-battle.is-doubles .ds-mon {
+    --size: 80;
+    top: calc((var(--ground) - var(--feet, 80) * var(--size) / 96) * var(--px));
+    width: calc(var(--size) * var(--px));
+    height: calc(var(--size) * var(--px));
+}
+
+.ds-battle.is-doubles .ds-mon.is-foe.is-slot-a {
+    --ground: 84;
+    z-index: 4;
+    left: calc(178 * var(--px));   /* 218 − 40 */
+}
+
+.ds-battle.is-doubles .ds-mon.is-foe.is-slot-b {
+    --ground: 90;
+    left: calc(128 * var(--px));   /* 168 − 40 */
+}
+
+.ds-battle.is-doubles .ds-mon.is-mine.is-slot-a {
+    --ground: 154;
+    left: calc(4 * var(--px));     /*  44 − 40 */
+}
+
+.ds-battle.is-doubles .ds-mon.is-mine.is-slot-b {
+    --ground: 150;
+    z-index: 6;
+    left: calc(80 * var(--px));    /* 120 − 40 */
+}
+
+/* Aiming: the targets the move can take breathe in Volt, and are the button. */
+.ds-battle.is-aiming .ds-mon:not(.is-targetable) {
+    opacity: 0.55;
+    transition: opacity 150ms var(--ease-out);
+}
+
+.ds-mon.is-targetable .ds-mon__body {
+    filter: drop-shadow(0 0 calc(2 * var(--px)) var(--hud-volt));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ds-mon.is-targetable .ds-mon__body {
+        animation: dbl-aim-pulse 1.1s ease-in-out infinite;
+    }
+}
+
+@keyframes dbl-aim-pulse {
+    50% { transform: translateY(calc(-2 * var(--px))); }
+}
+
+.ds-mon__aim {
+    position: absolute;
+    inset: calc(16 * var(--px)) calc(12 * var(--px)) calc((var(--size, 96) - var(--feet, 80) * var(--size, 96) / 96) * var(--px));
+    z-index: 2;
+    padding: 0;
+    border: none;
+    border-radius: calc(12 * var(--px));
+    background: transparent;
+    cursor: pointer;
+}
+
+.ds-mon__aim:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 calc(1.5 * var(--px)) var(--hud-volt);
+}
+
+/* --- Four compact boxes: theirs stacked top-left, yours bottom-right. ----- */
+.ds-boxes {
+    position: absolute;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--px));
+    width: calc(108 * var(--px));
+}
+
+.ds-boxes.is-foe {
+    left: 0;
+    top: calc(4 * var(--px));
+}
+
+/* Under her platform (ends at y 102), over the message band (from y 146). */
+.ds-boxes.is-mine {
+    right: 0;
+    bottom: calc(46 * var(--px));
+    align-items: flex-end;
+}
+
+.ds-boxes .ds-hpbox {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    gap: calc(1.5 * var(--px));
+    padding-top: calc(3 * var(--px));
+    padding-bottom: calc(3 * var(--px));
+}
+
+/* The figures join the bar's row: two boxes have to fit where one stood, and
+   the name keeps the whole first row (a Charizard is not a "Chariz…"). */
+.ds-boxes .ds-hpbox.is-mine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: calc(3 * var(--px));
+    row-gap: calc(1.5 * var(--px));
+}
+
+.ds-boxes .ds-hpbox.is-mine .ds-hpbox__row { grid-column: 1 / -1; }
+.ds-boxes .ds-hpbox.is-mine .ds-hpbox__bar { grid-column: 1; grid-row: 2; }
+.ds-boxes .ds-hpbox.is-mine .ds-hpbox__numbers {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    margin: 0;
+}
+
+.ds-boxes .ds-hpbox.is-mine .ds-boosts.is-inline { grid-column: 1 / -1; }
+
+.ds-hpbox.is-down {
+    opacity: 0.5;
+}
+
+/* A Pokémon's own chips ride inside its box; the side's sit beside the boxes. */
+.ds-boosts.is-inline,
+.ds-boosts.is-side {
+    position: static;
+    width: auto;
+    translate: none;
+}
+
+.ds-boosts.is-side.is-mine {
+    justify-content: flex-end;
+}
+
+/* --- The position mark: ① Garchomp, and the way back to ①. ---------------- */
+.bw-slot {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(3 * var(--px));
+    min-width: 0;
+    color: var(--bw-white);
+    font-size: calc(7 * var(--px));
+}
+
+.bw-slot__n {
+    color: var(--hud-volt-text);
+    font-size: calc(9 * var(--px));
+    line-height: 1;
+}
+
+.bw-slot__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bw-slot__undo {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1 * var(--px));
+    height: calc(11 * var(--px));
+    padding: 0 calc(4 * var(--px)) 0 calc(2 * var(--px));
+    border: none;
+    border-radius: calc(6 * var(--px));
+    background: var(--hud-raised);
+    color: var(--bw-white);
+    font: inherit;
+    cursor: pointer;
+}
+
+.bw-slot__undo svg {
+    width: calc(8 * var(--px));
+    height: calc(8 * var(--px));
+}
+
+.bw-slot__undo:hover { background: var(--hud-edge); }
+
+.bw-touch__status.is-slot {
+    justify-content: flex-start;
+}
+
+.bw-hud__commands.has-slot {
+    display: flex;
+    flex-direction: column;
+    gap: calc(3 * var(--px));
+}
+
+.bw-hud__commands.has-slot > :not(.bw-slot) {
+    flex: 1;
+    min-height: 0;
+}
+
+/* --- The target picker: the field as four party cards. -------------------- */
+.dbl-aim {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--px));
+}
+
+
+.dbl-aim__title {
+    display: flex;
+    align-items: baseline;
+    gap: calc(4 * var(--px));
+    min-width: 0;
+    margin: 0;
+    color: var(--hud-muted);
+    font-size: calc(7 * var(--px));
+}
+
+.dbl-aim__move {
+    color: var(--bw-white);
+    font-size: calc(9 * var(--px));
+    font-weight: 700;
+    box-shadow: inset 0 calc(-1.5 * var(--px)) 0 var(--type, var(--hud-volt));
+}
+
+.dbl-aim__grid {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: calc(6 * var(--px));
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dbl-target {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+}
+
+.dbl-target.is-empty {
+    border-radius: calc(6 * var(--px));
+    background: color-mix(in srgb, var(--hud-surface) 50%, transparent);
+}
+
+.dbl-target .bw-party__card:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.dbl-target__read {
+    display: flex;
+    grid-area: figures;
+    align-items: center;
+    gap: calc(3 * var(--px));
+    min-width: 0;
+    overflow: hidden;
+}
+
+.dbl-target__note {
+    color: var(--hud-muted);
+    font-size: calc(7 * var(--px));
+    white-space: nowrap;
+}
+
+.dbl-target__note.is-warn {
+    color: var(--bw-warn);
+}
+
+/* --- A desktop's HUD strip: the targets where the moves stood. ------------
+   Two by two, as the field reads; the message on the left asks the question
+   and the edge column (or B) goes back. A card is the name over a hairline
+   of HP, its type a tab on the edge; what the move does is the sticker on its
+   corner, as on a move. */
+.dbl-aim.is-hud {
+    flex-direction: row;
+    height: 100%;
+    gap: calc(3 * var(--px));
+}
+
+.dbl-aim.is-hud .dbl-aim__title {
+    display: none;
+}
+
+.dbl-aim.is-hud .dbl-aim__grid {
+    gap: calc(3 * var(--px));
+}
+
+.dbl-aim__back {
+    flex: none;
+    width: calc(14 * var(--px));
+}
+
+.dbl-aim.is-hud .bw-party__card {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto calc(2 * var(--px));
+    grid-template-areas:
+        'name'
+        'bar';
+    row-gap: calc(1.5 * var(--px));
+    padding: 0 calc(5 * var(--px));
+}
+
+/* No icon in the strip: the field above is the picture; the type is a tab. */
+.dbl-aim.is-hud .bw-party__art {
+    display: none;
+}
+
+.dbl-aim.is-hud .bw-party__card::before {
+    content: '';
+    position: absolute;
+    top: calc(4 * var(--px));
+    bottom: calc(4 * var(--px));
+    left: 0;
+    width: calc(2 * var(--px));
+    border-radius: 0 calc(2 * var(--px)) calc(2 * var(--px)) 0;
+    background: var(--type);
+}
+
+.dbl-aim.is-hud .bw-party__name {
+    font-size: calc(8 * var(--px));
+    line-height: calc(9 * var(--px));
+}
+
+.dbl-aim.is-hud .bw-party__hp-mark {
+    display: none;
+}
+
+.dbl-aim.is-hud .bw-card__hp {
+    flex: 1;
+    height: calc(2 * var(--px));
+}
+
+.dbl-aim.is-hud .dbl-target__read {
+    position: absolute;
+    top: calc(-3 * var(--px));
+    right: calc(3 * var(--px));
+    z-index: 1;
+}
+
+.dbl-aim.is-hud .bw-eff {
+    padding: 0 calc(2 * var(--px));
+    background: color-mix(in srgb, var(--eff) 22%, var(--hud-ink));
+    font-size: calc(6 * var(--px));
+    line-height: calc(7 * var(--px));
+}
+
+.dbl-aim.is-hud .dbl-target__note {
+    display: none;
+}
+
+/* Your partner, in the strip: the warning is its ring, not a line of text. */
+.dbl-aim.is-hud .dbl-target.is-mine .bw-party__card:not(:disabled) {
+    box-shadow: inset 0 0 0 calc(1 * var(--px)) color-mix(in srgb, var(--bw-warn) 60%, transparent);
+}
+
+.dbl-aim.is-hud .dbl-target.is-mine .bw-party__card.is-picked {
+    box-shadow: inset 0 0 0 calc(1.5 * var(--px)) var(--hud-volt-text);
+}
+
+/* --- A spread move's tag on its tile (and in the HUD's info line). --------
+   The KO hint's shape: a hairline capsule. The partner warning is the warn
+   tone — it informs, it never blocks. In the HUD strip a tile keeps only its
+   name; the box on the left carries the tag for the focused move. */
+.bw-spread {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    padding: 0 calc(3 * var(--px));
+    border-radius: calc(3 * var(--px));
+    box-shadow: inset 0 0 0 calc(0.5 * var(--px)) color-mix(in srgb, var(--bw-white) 45%, transparent);
+    color: var(--bw-white);
+    font-size: calc(7 * var(--px));
+    line-height: calc(10 * var(--px));
+    white-space: nowrap;
+}
+
+.bw-spread.is-partner {
+    box-shadow: inset 0 0 0 calc(0.5 * var(--px)) color-mix(in srgb, var(--bw-warn) 70%, transparent);
+    color: var(--bw-warn);
+}
+
+.bw-touch .bw-spread {
+    padding: 0 calc(4 * var(--px));
+    font-size: calc(8 * var(--px));
+    line-height: calc(11 * var(--px));
+}
+
+.bw-hud .bw-move .bw-spread {
+    display: none;
+}

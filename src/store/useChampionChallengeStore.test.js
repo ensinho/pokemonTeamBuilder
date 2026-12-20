@@ -99,3 +99,64 @@ describe('useChampionChallengeStore', () => {
         expect(store().isStarting).toBe(false);
     });
 });
+
+describe('the challenge in doubles (F4)', () => {
+    const DOUBLES_OFFICIAL = { runId: 'u_2026-10-14_d', status: 'won', result: { score: 1200 } };
+    const BOTH = { singles: { daily: null, free: null }, doubles: { daily: DOUBLES_OFFICIAL, free: null } };
+
+    // This suite runs without a DOM: a Web Storage of its own.
+    const memory = new Map();
+    beforeEach(() => {
+        memory.clear();
+        vi.stubGlobal('localStorage', {
+            getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+            setItem: (key, value) => memory.set(key, String(value)),
+            removeItem: (key) => memory.delete(key),
+        });
+        useChampionChallengeStore.setState({ gameType: 'singles' });
+        return () => vi.unstubAllGlobals();
+    });
+
+    it('switches game type in the same frame, from the officials it already has, and remembers it per champion', async () => {
+        api.state.mockResolvedValueOnce(ok({ ...STATE, gameType: 'singles', officials: BOTH.singles, officialsByGameType: BOTH }));
+        await store().load();
+        expect(api.state).toHaveBeenCalledWith({ championId: store().championId, gameType: 'singles' });
+        expect(store().officials).toEqual(BOTH.singles);
+
+        expect(store().selectGameType('doubles')).toBe(true);
+        expect(store()).toMatchObject({ gameType: 'doubles', officials: BOTH.doubles, official: DOUBLES_OFFICIAL });
+        expect(api.state).toHaveBeenCalledTimes(1);
+        expect(JSON.parse(localStorage.getItem('ptb:challenge:gameType'))).toEqual({ [store().championId]: 'doubles' });
+        expect(store().selectGameType('triples')).toBe(false);
+    });
+
+    it('starts in the game type on screen and follows the server to a battle in progress in the other', async () => {
+        store().selectGameType('doubles');
+        api.start.mockResolvedValueOnce(ok({ runId: 'u_d', gameType: 'doubles', turn: 0, status: 'active', lines: [], events: [] }));
+        await store().start({ team: { source: 'daily' } });
+        expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ gameType: 'doubles' }));
+        expect(store().run.gameType).toBe('doubles');
+
+        api.state.mockResolvedValueOnce(ok({ ...STATE, gameType: 'singles', run: ACTIVE, officialsByGameType: BOTH }));
+        await store().load();
+        expect(store().gameType).toBe('singles');
+    });
+
+    it("files a doubles finish under the champion's doubles, keeping their singles", async () => {
+        const singlesRanks = { boards: { daily: [{ name: 'a' }] }, mine: {}, played: { daily: 1 } };
+        useChampionChallengeStore.setState({
+            ...STATE, hasLoaded: true, status: 'ready', gameType: 'doubles',
+            run: { ...ACTIVE, gameType: 'doubles' },
+            officialsByGameType: BOTH,
+            ranksByChampion: { [store().championId]: singlesRanks },
+        });
+        const doublesRanks = { boards: { daily: [{ name: 'me', me: true }] }, mine: { daily: 1 }, played: { daily: 1 } };
+        api.choose.mockResolvedValueOnce(ok({ turn: 4, status: 'won', lines: [], events: [], result: { score: 1500 }, ranks: doublesRanks }));
+        await store().choose('move 1 1, move 1 2', 'x');
+        const mine = store().ranksByChampion[store().championId];
+        expect(mine.boards).toEqual(singlesRanks.boards);
+        expect(mine.doubles).toEqual(doublesRanks);
+        expect(store().officialsByGameType.doubles.daily).toMatchObject({ runId: ACTIVE.runId, status: 'won' });
+        expect(store().officialsByGameType.singles).toEqual(BOTH.singles);
+    });
+});

@@ -1,3 +1,4 @@
+import { isAce } from './ace.js';
 import { hpPctOf } from './estimate.js';
 import { matchup } from './evaluators/switch.js';
 
@@ -18,11 +19,11 @@ export const scoreReplacements = (ctx, options) => {
         return options.map((option) => {
             const mon = side.pokemon[option.slot];
             const stats = Object.values(mon.species.baseStats).reduce((a, b) => a + b, 0);
-            return { option, score: stats / 10 + (mon.species.name === personality.aceSpecies ? 30 : 0), reason: 'revive' };
+            return { option, score: stats / 10 + (isAce(mon, personality) ? 30 : 0), reason: 'revive' };
         });
     }
 
-    const nonAce = options.filter((o) => side.pokemon[o.slot]?.species.name !== personality.aceSpecies);
+    const nonAce = options.filter((o) => !isAce(side.pokemon[o.slot], personality));
     const pool = nonAce.length ? nonAce : options;
 
     return options.map((option) => {

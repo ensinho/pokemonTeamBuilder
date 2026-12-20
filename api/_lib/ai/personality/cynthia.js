@@ -1,4 +1,5 @@
 import { BLUE } from './blue.js';
+import { STEVEN } from './steven.js';
 
 /**
  * Cynthia's manners — the parts of her play that are character, not strength.
@@ -14,6 +15,6 @@ export const CYNTHIA = {
     coldInaccuracyPenalty: 10,
 };
 
-export const PERSONALITIES = { cynthia: CYNTHIA, blue: BLUE };
+export const PERSONALITIES = { cynthia: CYNTHIA, blue: BLUE, steven: STEVEN };
 
 export const personalityFor = (championId) => PERSONALITIES[championId] || CYNTHIA;

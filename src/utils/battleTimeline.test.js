@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import {
-    TEXT_PACE, durationOf, initialPlayback, isPlaying, isSilent, playbackReducer, toTimeline, withDialogue,
+    RUSH, TEXT_PACE, durationOf, effectOf, initialPlayback, isHardHit, isPlaying, isSilent, playbackReducer, toBeats, toTimeline, withDialogue,
 } from './battleTimeline';
 
 const TURN = [
@@ -89,7 +89,7 @@ describe('timing', () => {
         expect(durationOf(move, { fast: true })).toBeLessThan(durationOf(move));
         expect(durationOf(move, { reducedMotion: true })).toBeLessThan(durationOf(move));
         // Text reads at TEXT_PACE; a bar draining with no text keeps its own pace.
-        expect(durationOf(move)).toBe(Math.round(750 * TEXT_PACE));
+        expect(durationOf(move)).toBe(Math.round(650 * TEXT_PACE));
         expect(durationOf({ type: 'hp' })).toBe(550);
         expect(isSilent({ type: 'turn' })).toBe(true);
         expect(isSilent({ type: 'hp', from: 'item: Leftovers' })).toBe(false);
@@ -105,5 +105,66 @@ describe('toTimeline: Transform', () => {
         ]);
         expect(events.at(-1)).toMatchObject({ type: 'transform', side: 'p2', species: 'Ditto', into: 'Milotic', lineIndex: 2 });
         expect(isSilent(events.at(-1))).toBe(false);
+    });
+});
+
+describe('toBeats: one beat per hit', () => {
+    it('folds the effectiveness into the hit that follows it', () => {
+        const beats = toBeats(toTimeline(TURN));
+        expect(beats.map((e) => e.type)).toEqual([
+            'switch', 'switch', 'turn', 'move', 'hp', 'faint', 'move', 'effect', 'hp', 'end',
+        ]);
+        const hit = beats[4];
+        expect(hit).toMatchObject({ side: 'p2', species: 'Spiritomb', hpPct: 0, effects: ['supereffective'], lineIndex: 5 });
+        expect(effectOf(hit)).toBe('supereffective');
+        expect(isHardHit(hit)).toBe(true);
+        // An immunity is not a hit: it keeps its own moment.
+        expect(beats[7]).toMatchObject({ type: 'effect', kind: 'immune' });
+        // The record itself is untouched.
+        expect(toTimeline(TURN).some((e) => e.type === 'effect' && e.kind === 'supereffective')).toBe(true);
+    });
+
+    it("keeps a champion's line about the hit until the hit has played", () => {
+        const events = withDialogue(toTimeline(TURN), [{ key: 'challenge.cynthia.superEffective', lineIndex: 4 }]);
+        const order = toBeats(events).map((e) => (e.type === 'dialogue' ? 'dialogue' : e.type));
+        expect(order.slice(3, 6)).toEqual(['move', 'hp', 'dialogue']);
+    });
+
+    it('lets an effect no hit claims (a Substitute took it) play on its own', () => {
+        const lines = [
+            '|switch|p1a: Pelly|Pelipper, L50, M|160/160',
+            '|switch|p2a: Spiritomb|Spiritomb, L50, F|100/100',
+            '|move|p1a: Pelly|Hurricane|p2a: Spiritomb',
+            '|-crit|p2a: Spiritomb',
+            '|-activate|p2a: Spiritomb|Substitute|[damage]',
+            '|turn|2',
+        ];
+        expect(toBeats(toTimeline(lines)).map((e) => e.type)).toEqual(['switch', 'switch', 'move', 'effect', 'turn']);
+    });
+
+    it('pairs a spread move\'s effects with each target', () => {
+        const lines = [
+            '|switch|p2a: Spiritomb|Spiritomb, L50, F|100/100',
+            '|switch|p2b: Togekiss|Togekiss, L50, F|100/100',
+            '|switch|p1a: Chomp|Garchomp, L50, M|180/180',
+            '|move|p1a: Chomp|Rock Slide|p2a: Spiritomb|[spread] p2a,p2b',
+            '|-supereffective|p2b: Togekiss',
+            '|-resisted|p2a: Spiritomb',
+            '|-damage|p2a: Spiritomb|80/100',
+            '|-damage|p2b: Togekiss|40/100',
+        ];
+        const hits = toBeats(toTimeline(lines)).filter((e) => e.type === 'hp');
+        expect(hits.map((h) => [h.species, h.effects])).toEqual([['Spiritomb', ['resisted']], ['Togekiss', ['supereffective']]]);
+    });
+
+    it('plays a super-effective hit in about 1.4 s instead of 2.2 s, and 3× faster held', () => {
+        const beats = toBeats(toTimeline(TURN));
+        const moveAndHit = durationOf(beats[3]) + durationOf(beats[4]);
+        expect(moveAndHit).toBeLessThanOrEqual(1400);
+        expect(isSilent(beats[4])).toBe(false);
+        expect(durationOf(beats[4])).toBeGreaterThanOrEqual(550); // the bar still has time to drain
+        expect(durationOf(beats[3], { rush: true })).toBe(Math.round(durationOf(beats[3]) / RUSH));
+        // A plain hit stays a silent drain.
+        expect(isSilent({ type: 'hp', strike: { move: 'Tackle' } })).toBe(true);
     });
 });

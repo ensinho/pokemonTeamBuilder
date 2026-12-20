@@ -10,6 +10,7 @@ import { getTeamPokemonDisplaySprite, getPokemonArtworkSpriteUrl, getPokemonFron
 import { EmptyState } from '../EmptyState';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { MobileTeamBuilderView } from './MobileTeamBuilderView';
+import { CounterBanner } from '../builder/CounterBanner';
 import { GamePickerModal } from '../GameCover';
 import { PokemonDetailModal } from '../modals/PokemonDetailModal';
 import { TeamBuilderOnboardingModal } from '../modals/TeamBuilderOnboardingModal';
@@ -829,6 +830,7 @@ export function TeamBuilderView({
                     above it into its footer: three boxes stacked in a 300px
                     column read as three things to look at, not one team. */}
                 <div className="tb-desk__composer lg:sticky lg:top-6 lg:self-start">
+                    <CounterBanner />
                     <section className="card tb-team" aria-label={t('builder.currentTeamAria')}>
                         <div className="tb-team__head">
                             <input

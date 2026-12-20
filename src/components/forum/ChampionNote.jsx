@@ -1,5 +1,6 @@
 import React from 'react';
 import { championArt } from '../../utils/challengeArt';
+import { CHAMPION_NAMES, DEFAULT_CHAMPION } from '../../utils/challengeChampions';
 
 /**
  * A champion's line on the day that closed (2026-11-06, social-heart C6):
@@ -7,7 +8,7 @@ import { championArt } from '../../utils/challengeArt';
  * here in the reader's language. The champion's own battle sprite speaks.
  */
 export function ChampionNote({ note, t }) {
-    const name = note.champion === 'blue' ? 'Blue' : 'Cynthia';
+    const name = CHAMPION_NAMES[note.champion] || CHAMPION_NAMES[DEFAULT_CHAMPION];
     const key = note.wins === 0 ? 'none' : note.wins <= 3 ? 'few' : 'many';
     return (
         <div className="champion-note">

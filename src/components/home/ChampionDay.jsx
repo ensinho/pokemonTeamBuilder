@@ -9,7 +9,7 @@ import '../../styles/champion-day.css';
 /** The champion's face, cropped to the head on a disc of the card's tone. */
 export function ChampionFace({ id, className = '' }) {
     return (
-        <span className={`champion-face ${className}`} aria-hidden="true">
+        <span className={`champion-face is-${id} ${className}`} aria-hidden="true">
             <img src={CHAMPION_FACES[id]} alt="" width={80} height={80} decoding="async" className="champion-face__img" />
         </span>
     );

@@ -31,6 +31,21 @@
  */
 export const FORMAT = 'gen9anythinggoes@@@!Team Preview,Sleep Clause Mod,Quick Thaw Mod,Multi Mega Mod';
 
+/**
+ * The champions in a double battle (2026-12-19, F4): two out on each side.
+ * There is no Anything Goes for doubles; Doubles Ubers is the one with no
+ * species bans, and everything else is the singles suffix — HP shown in
+ * percent across the field (measured), no Team Preview, Quick Thaw, and the
+ * Multi Mega Mod (the champion's Mega and the player's two). A run replays
+ * under the format it was created with (`secret.format`).
+ */
+export const DOUBLES_FORMAT = 'gen9doublesubers@@@!Team Preview,Sleep Clause Mod,Quick Thaw Mod,Multi Mega Mod';
+
+/** A run's game type: `singles` (the default, and every run from before) or `doubles`. */
+export const GAME_TYPES = ['singles', 'doubles'];
+export const gameTypeOf = (value) => (value === 'doubles' ? 'doubles' : 'singles');
+export const formatFor = (gameType) => (gameType === 'doubles' ? DOUBLES_FORMAT : FORMAT);
+
 /** Everyone plays at 50, Cynthia included — Battle Tower rules. */
 export const LEVEL = 50;
 
@@ -53,6 +68,15 @@ export const MAX_NAME_LENGTH = 20;
 export const CHOICE_PATTERN = /^(move [1-4]( mega| terastallize| zmove)?|switch [1-6]|default)$/;
 
 /**
+ * A double battle's line (F4): one action per position, joined by a comma.
+ * The target comes before the gimmick (`move 1 2 mega`), as the sim reads it;
+ * `pass` answers for a position with nothing to do. One line, never a second
+ * command (the PvP lesson, docs/wounds.md 2026-12-19).
+ */
+const DOUBLES_ACTION = 'move [1-4](?: -?[12])?(?: mega| terastallize| zmove)?|switch [1-6]|pass|default';
+export const DOUBLES_CHOICE_PATTERN = new RegExp(`^(?:${DOUBLES_ACTION})(?:, ?(?:${DOUBLES_ACTION}))?$`);
+
+/**
  * Champions the engine knows (premise A5): the engine is generic by
  * `championId`, so another one is data, not code. Cynthia's documents keep
  * their original ids; every other champion's carry `_{id}` (runs.js).
@@ -64,7 +88,17 @@ export const CHOICE_PATTERN = /^(move [1-4]( mega| terastallize| zmove)?|switch 
 export const CHAMPIONS = {
     cynthia: { name: 'Cynthia', trainerSprite: 'cynthia-gen4' },
     blue: { name: 'Blue', trainerSprite: 'blue' },
+    // Steven's sixth is the Mega of the day (`megaPool.js`): `ace: 'mega'`
+    // makes the rotation draw it instead of reading a `core` pool entry.
+    steven: { name: 'Steven', trainerSprite: 'steven', ace: 'mega' },
 };
 
 export const DEFAULT_CHAMPION = 'cynthia';
 export const CHAMPION_IDS = Object.keys(CHAMPIONS);
+
+/**
+ * Weekday (0 = Sunday) → difficulty: Mon/Tue DP, Wed/Thu Platinum, Fri/Sat
+ * Rematch, Sun World. Here, not in rotation.js, because the Mega of the day
+ * (`megaPool.js`) counts its own days by it too.
+ */
+export const DIFFICULTY_BY_WEEKDAY = ['world', 'dp', 'dp', 'platinum', 'platinum', 'rematch', 'rematch'];

@@ -12,19 +12,33 @@
  * log-loss ≤ 0.50, Brier ≤ 0.17, ECE ≤ 0.05, and better than the "more
  * Pokémon left" baseline. `--force` writes it anyway. The report (Markdown) is
  * printed and saved next to the data, for the PR.
+ *
+ * `--doubles` (F5, 2026-12-19) trains the doubles win model instead — the
+ * plan's "M2 de duplas" — from `npm run ai:dataset -- --doubles` into
+ * api/_lib/ai/models/winprob-doubles-v1.js. Its bar is the plan's: lower
+ * log-loss and Brier than the HP share it replaces (F4's curve), and ECE ≤ 0.05.
+ * A double battle swings more than a single one, so M1's absolute log-loss bar
+ * is reported, not required. The report also shows the HP share calibrated by
+ * its own logistic fit, the fairer rival.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { FEATURE_VERSION, WIN_FEATURES } from '../api/_lib/ai/features.js';
+import { DOUBLES_FEATURE_VERSION, DOUBLES_WIN_FEATURES } from '../api/_lib/ai/doubles/features.js';
+import { FEATURE_VERSION as SINGLES_FEATURE_VERSION, WIN_FEATURES as SINGLES_WIN_FEATURES } from '../api/_lib/ai/features.js';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
     const i = args.indexOf(`--${name}`);
     return i === -1 ? fallback : args[i + 1];
 };
-const IN = flag('in', 'scratch/ai-data/selfplay.ndjson');
-const OUT = flag('out', 'api/_lib/ai/models/winprob-v1.js');
+const DOUBLES = args.includes('--doubles');
+const FEATURE_VERSION = DOUBLES ? DOUBLES_FEATURE_VERSION : SINGLES_FEATURE_VERSION;
+const WIN_FEATURES = DOUBLES ? DOUBLES_WIN_FEATURES : SINGLES_WIN_FEATURES;
+const MODEL_VERSION = DOUBLES ? 'winprob-doubles-v1' : 'winprob-v1';
+const REPORT = DOUBLES ? 'report-doubles.md' : 'report-m1.md';
+const IN = flag('in', DOUBLES ? 'scratch/ai-data/selfplay-doubles.ndjson' : 'scratch/ai-data/selfplay.ndjson');
+const OUT = flag('out', `api/_lib/ai/models/${MODEL_VERSION}.js`);
 const EPOCHS = Number(flag('epochs', 800));
 const LR = Number(flag('lr', 0.2));
 const L2 = Number(flag('l2', 1e-3));
@@ -69,6 +83,27 @@ for (let epoch = 0; epoch < EPOCHS; epoch += 1) {
 const model = (row) => sigmoid(bias + z(row.x).reduce((t, v, j) => t + v * weights[j], 0));
 const baseline = (row) => (row.x[0] > 0 ? 0.75 : row.x[0] < 0 ? 0.25 : 0.5);
 
+// Doubles: the HP share the curve used until now, raw and calibrated by a
+// one-feature logistic fit on the training split (a fairer rival than raw).
+const hpShare = (row) => row.hpShare;
+let hpA = 0;
+let hpB = 0;
+if (DOUBLES) {
+    for (let epoch = 0; epoch < EPOCHS; epoch += 1) {
+        let ga = 0;
+        let gb = 0;
+        for (const row of train) {
+            const x = (row.hpShare - 0.5) * 4;
+            const e = sigmoid(hpB + hpA * x) - row.y;
+            ga += e * x;
+            gb += e;
+        }
+        hpA -= LR * (ga / train.length);
+        hpB -= LR * (gb / train.length);
+    }
+}
+const hpShareCalibrated = (row) => sigmoid(hpB + hpA * (row.hpShare - 0.5) * 4);
+
 const evaluate = (rows, predict) => {
     let logLoss = 0;
     let brier = 0;
@@ -91,22 +126,30 @@ const evaluate = (rows, predict) => {
 
 const m = evaluate(test, model);
 const b = evaluate(test, baseline);
-const passes = m.logLoss <= BAR.logLoss && m.brier <= BAR.brier && m.ece <= BAR.ece && m.logLoss < b.logLoss && m.brier < b.brier;
+const hp = DOUBLES ? evaluate(test, hpShare) : null;
+const hpCal = DOUBLES ? evaluate(test, hpShareCalibrated) : null;
+const passes = DOUBLES
+    ? m.ece <= BAR.ece && m.logLoss < hp.logLoss && m.brier < hp.brier && m.logLoss < b.logLoss
+    : m.logLoss <= BAR.logLoss && m.brier <= BAR.brier && m.ece <= BAR.ece && m.logLoss < b.logLoss && m.brier < b.brier;
 const battles = new Set(data.map((row) => row.battle)).size;
 const f3 = (x) => x.toFixed(3);
+const line = (name, r) => `| ${name} | ${f3(r.logLoss)} | ${f3(r.brier)} | ${(100 * r.accuracy).toFixed(1)}% | ${f3(r.ece)} |`;
 
 const report = [
-    `## M1 — win probability (${new Date().toISOString().slice(0, 10)})`,
+    `## ${DOUBLES ? 'Doubles' : 'M1'} — win probability (${new Date().toISOString().slice(0, 10)})`,
     '',
     `${data.length} turn rows from ${battles} battles (${IN}); split by battle: ${train.length} train / ${test.length} test.`,
     '',
     '| Predictor (test) | Log-loss ↓ | Brier ↓ | Accuracy | ECE ↓ |',
     '|---|---|---|---|---|',
     `| Coin flip | 0.693 | 0.250 | — | — |`,
-    `| More Pokémon left | ${f3(b.logLoss)} | ${f3(b.brier)} | ${(100 * b.accuracy).toFixed(1)}% | ${f3(b.ece)} |`,
+    line('More Pokémon left', b),
+    ...(DOUBLES ? [line('HP share (F4 curve)', hp), line('HP share, calibrated', hpCal)] : []),
     `| **Logistic, ${k} features** | **${f3(m.logLoss)}** | **${f3(m.brier)}** | **${(100 * m.accuracy).toFixed(1)}%** | **${f3(m.ece)}** |`,
     '',
-    `Bar: log-loss ≤ ${BAR.logLoss}, Brier ≤ ${BAR.brier}, ECE ≤ ${BAR.ece}, better than the baseline → **${passes ? 'pass' : 'FAIL'}**.`,
+    DOUBLES
+        ? `Bar: lower log-loss and Brier than the HP share, ECE ≤ ${BAR.ece} → **${passes ? 'pass' : 'FAIL'}** (M1's absolute bar, for reference: log-loss ≤ ${BAR.logLoss} ${m.logLoss <= BAR.logLoss ? 'met' : 'not met'}).`
+        : `Bar: log-loss ≤ ${BAR.logLoss}, Brier ≤ ${BAR.brier}, ECE ≤ ${BAR.ece}, better than the baseline → **${passes ? 'pass' : 'FAIL'}**.`,
     '',
     'Standardised weights: ' + WIN_FEATURES.map((name, j) => `${name} ${weights[j].toFixed(2)}`).join(', ') + `; bias ${bias.toFixed(2)}.`,
     '',
@@ -116,7 +159,7 @@ const report = [
 ].join('\n');
 
 console.log(report);
-writeFileSync(join(dirname(IN), 'report-m1.md'), `${report}\n`);
+writeFileSync(join(dirname(IN), REPORT), `${report}\n`);
 
 if (!passes && !FORCE) {
     console.error('\nThe model does not meet the bar; not written. Use --force to write it anyway.');
@@ -125,9 +168,9 @@ if (!passes && !FORCE) {
 
 const round = (x) => Math.round(x * 1e6) / 1e6;
 const file = `// Generated by scripts/ai-train.mjs — do not edit by hand. Retrain with
-// \`npm run ai:dataset && npm run ai:train\`; the report is in scratch/ai-data/report-m1.md.
+// \`npm run ai:dataset${DOUBLES ? ' -- --doubles' : ''} && npm run ai:train${DOUBLES ? ' -- --doubles' : ''}\`; the report is in scratch/ai-data/${REPORT}.
 export default ${JSON.stringify({
-    version: 'winprob-v1',
+    version: MODEL_VERSION,
     featureVersion: FEATURE_VERSION,
     features: WIN_FEATURES,
     trainedAt: new Date().toISOString().slice(0, 10),
@@ -137,7 +180,10 @@ export default ${JSON.stringify({
     sd: sd.map(round),
     weights: weights.map(round),
     bias: round(bias),
-    metrics: { logLoss: round(m.logLoss), brier: round(m.brier), accuracy: round(m.accuracy), ece: round(m.ece), baselineLogLoss: round(b.logLoss) },
+    metrics: {
+        logLoss: round(m.logLoss), brier: round(m.brier), accuracy: round(m.accuracy), ece: round(m.ece), baselineLogLoss: round(b.logLoss),
+        ...(DOUBLES ? { hpShareLogLoss: round(hp.logLoss), hpShareBrier: round(hp.brier), hpShareCalibratedLogLoss: round(hpCal.logLoss) } : {}),
+    },
 }, null, 4)};
 `;
 writeFileSync(OUT, file);

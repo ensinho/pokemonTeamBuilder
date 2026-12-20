@@ -2,6 +2,8 @@ import blueBattleUrl from '../assets/challenge/blue-battle.png';
 import blueSheetUrl from '../assets/challenge/blue-overworld.png';
 import cynthiaSheetUrl from '../assets/challenge/cynthia-overworld.png';
 import protagonistSheetUrl from '../assets/challenge/protagonist-overworld.png';
+import stevenBattleUrl from '../assets/challenge/steven-battle.png';
+import stevenSheetUrl from '../assets/challenge/steven-overworld.png';
 import { trainerSpriteUrl } from './challengeView';
 
 /**
@@ -26,6 +28,16 @@ import { trainerSpriteUrl } from './challengeView';
  *   `CYNTHIA_SHEET`'s geometry. `blue-battle.png` is his first battle pose
  *   mirrored to face left on an 80 × 80 canvas, as Showdown's trainers are
  *   (Showdown has no Gen 4 Blue).
+ * - **Steven**: the room walks the Black & White-scale frames of "Steven Hair"
+ *   by kimmylube (`assets-src/challenge/steven/steven-overworld-kimmylube.png`),
+ *   laid out as Cynthia's sheet the same way as Blue's — her rows, her columns,
+ *   Blue's ground shadow, drawn 2×; facing right is facing left mirrored. The
+ *   battle pose is "Steven Stone Re-Sprite" by StarsOverCotesa
+ *   (`steven-battle.png`): a 2× sprite on a grey-green ground, cut out and
+ *   brought to 1× on Blue's 80 × 80 canvas, already facing left. Supplied by
+ *   Enzo on 2026-12-19, with "Steven" by aveontrainer (a 32 × 48 RPG-Maker
+ *   sheet, too tall for the room's scale) and the ORAS portrait by
+ *   JetFiremaster, both kept in `assets-src/challenge/steven/`.
  *
  * Credited in docs/modules/daily_challenge.md. The Pokémon and Cynthia's battle
  * sprite are Showdown's, as everywhere else in the app.
@@ -52,6 +64,9 @@ export const CYNTHIA_SHEET = {
 /** Blue, cut to Cynthia's layout: the same sheet, cell and offset. */
 export const BLUE_SHEET = { ...CYNTHIA_SHEET, url: blueSheetUrl };
 
+/** Steven, cut to Cynthia's layout like Blue. */
+export const STEVEN_SHEET = { ...CYNTHIA_SHEET, url: stevenSheetUrl };
+
 /**
  * Each champion's art: the room's sheet, the trainer on the far platform before
  * the send-out (`battle`), and the VS card's portrait (`versus`).
@@ -59,6 +74,7 @@ export const BLUE_SHEET = { ...CYNTHIA_SHEET, url: blueSheetUrl };
 export const CHAMPION_ART = {
     cynthia: { sheet: CYNTHIA_SHEET, battle: trainerSpriteUrl('cynthia-gen4'), versus: trainerSpriteUrl('cynthia') },
     blue: { sheet: BLUE_SHEET, battle: blueBattleUrl, versus: blueBattleUrl },
+    steven: { sheet: STEVEN_SHEET, battle: stevenBattleUrl, versus: stevenBattleUrl },
 };
 
 export const championArt = (championId) => CHAMPION_ART[championId] || CHAMPION_ART.cynthia;
