@@ -8,6 +8,7 @@ import { POKEBALL_PLACEHOLDER_URL } from '../../constants/theme';
 import { typeColors, typeIcons } from '../../constants/types';
 import { getTeamPokemonDisplaySprite, getPokemonArtworkSpriteUrl, getPokemonFrontSpriteUrl, matchesPokemonSearch } from '../../utils/pokemonSprites';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { MobileTeamBuilderView } from './MobileTeamBuilderView';
 import { CounterBanner } from '../builder/CounterBanner';
@@ -347,6 +348,9 @@ export function TeamBuilderView({
     // index — not just the Pokémon currently visible in the picker.
     const pokemonIndex = useReferenceStore((s) => s.pokemonIndex);
     const fetchPokemonIndex = useReferenceStore((s) => s.fetchPokemonIndex);
+    const gridFailed = usePokedexStore((s) => s.loadFailed);
+    const fetchInitial = usePokedexStore((s) => s.fetchInitial);
+    const retryGrid = React.useCallback(() => { fetchPokemonIndex(); fetchInitial(false); }, [fetchPokemonIndex, fetchInitial]);
     // Competitive regulation the user has paired the builder with (persisted).
     // null → use the default regulation from the usage index; NO_REGULATION →
     // playthrough mode. Read before the dataset hooks below so they can skip
@@ -1585,11 +1589,15 @@ export function TeamBuilderView({
                                     {!isGameFilterActive && !isTierFilterActive && isFetchingMore && <div className="team-builder-spinner-wrap py-4"><Loader size="sm" /></div>}
                                     {((isGameFilterActive && gameVisibleCount === 0 && pokemonIndex.length > 0) || (!isGameFilterActive && displayedPokemons.length === 0)) && !isGridLoading && (
                                         <div className="px-2 pb-4">
-                                            <EmptyState mascot="search"
-                                                compact
-                                                title={showOnlyFavorites ? t('favorites.noMatchesTitle') : t('pokedex.noPokemonFound')}
-                                                message={t('favorites.noMatchesDesc')}
-                                            />
+                                            {gridFailed ? (
+                                                <LoadError compact title={t('loadError.pokedex')} onRetry={retryGrid} />
+                                            ) : (
+                                                <EmptyState mascot="search"
+                                                    compact
+                                                    title={showOnlyFavorites ? t('favorites.noMatchesTitle') : t('pokedex.noPokemonFound')}
+                                                    message={t('favorites.noMatchesDesc')}
+                                                />
+                                            )}
                                         </div>
                                     )}
                                 </div>

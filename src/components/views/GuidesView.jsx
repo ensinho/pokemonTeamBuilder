@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft } from 'lucide-react';
 import '../../styles/entity-detail-view.css';
 import '../../styles/guide-view.css';
 
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
+import { useSmartBack } from '../../hooks/useEntityNavigate';
 import { GUIDE_INDEX, guideMeta } from '../../content/guideIndex';
 import { guideContent } from '../../content/guides';
 import { dayLabel } from '../../utils/dataNotes';
@@ -86,6 +87,7 @@ export function GuideView() {
     const { t, language } = useTranslation();
     const meta = guideMeta(slug, language);
     const guide = guideContent(slug, language);
+    const { goBack, backLabel } = useSmartBack('/guides', language === 'pt', t('guidesPage.back'));
     useDocumentMeta({ path: `/guides/${slug}` });
 
     if (!meta || !guide) {
@@ -101,6 +103,9 @@ export function GuideView() {
 
     return (
         <div className="edv guide-view guide-view--article">
+            <button type="button" className="edv-back touch-target" onClick={goBack}>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" /> {backLabel}
+            </button>
             <header className="edv-header">
                 <span className="edv-kicker">
                     <Link to="/guides" className="guide-kicker-link">{t('guidesPage.kicker')}</Link>

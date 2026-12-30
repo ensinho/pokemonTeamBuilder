@@ -24,6 +24,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { useEntityNavigate, useSmartBack } from '../../hooks/useEntityNavigate';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { Loader } from '../Loader';
 import { UsageBar, MoveChip, Panel, SourceCredit } from './metaShared';
 import { pretty, pctOf, formatUsageSpread } from '../../utils/metaFormat';
@@ -65,7 +66,7 @@ export function PokemonUsageView() {
     const { goToMove, goToAbility, goToItem, linkState } = useEntityNavigate();
     const pt = language === 'pt';
     const locale = pt ? 'pt-BR' : 'en-US';
-    const { goBack, backLabel } = useSmartBack('/meta', pt);
+    const { goBack, backLabel } = useSmartBack('/meta', pt, pt ? 'Voltar ao meta' : 'Back to meta');
 
     const pokemonIndex = useReferenceStore((s) => s.pokemonIndex);
     const fetchPokemonIndex = useReferenceStore((s) => s.fetchPokemonIndex);
@@ -79,7 +80,7 @@ export function PokemonUsageView() {
 
     const { formats, defaultFormatId } = useUsageIndex();
     const fmtId = params.get('fmt') || defaultFormatId || '';
-    const { byId, usageFor, format, detailCutoff, status: fmtStatus } = useUsageFormat(fmtId);
+    const { byId, usageFor, format, detailCutoff, status: fmtStatus, failed: usageFailed, retry: retryUsage } = useUsageFormat(fmtId);
     const { teams } = useTournamentData();
     const { smogonFor } = useSmogonData();
     const { typeForMove } = useMoveTypes();
@@ -168,7 +169,7 @@ export function PokemonUsageView() {
     return (
         <main className="edv-page usage-view">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <button type="button" onClick={goBack} className="edv-back">
+                <button type="button" onClick={goBack} className="edv-back touch-target">
                     <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="hidden sm:inline">{backLabel}</span>
                     <span className="sm:hidden">{pt ? 'Voltar' : 'Back'}</span>
@@ -282,7 +283,8 @@ export function PokemonUsageView() {
             {usageLoading && (
                 <Loader size="md" scene="pokedex" block />
             )}
-            {!usageLoading && !hasUsage && (
+            {usageFailed && <LoadError compact title={t('loadError.usage')} onRetry={retryUsage} />}
+            {!usageLoading && !usageFailed && !hasUsage && (
                 <div className="meta-panel mb-4 text-sm text-muted">
                     {pt
                         ? `Sem dados de uso para ${pretty(entry.name)} em ${format?.label || 'este formato'}. Tente outro formato acima.`

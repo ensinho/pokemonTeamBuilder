@@ -11,6 +11,7 @@ import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { bestTeamsSummary } from '../../utils/bestTeams';
 import { titleCaseSlug } from '../../utils/smogonSets';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { Loader } from '../Loader';
 import { MonSprite, SourceCredit } from './metaShared';
 import { TournamentTeamCard } from './TournamentTeamCard';
@@ -59,12 +60,13 @@ export function BestTeamsView({ onOpenTeam }) {
     const { t, language } = useTranslation();
     const pt = language === 'pt';
     const { linkState } = useEntityNavigate();
-    const { teams, status, generatedAt } = useTournamentData();
+    const { teams, status, failed, retry, generatedAt } = useTournamentData();
     const summary = useMemo(() => bestTeamsSummary(teams), [teams]);
     const sharePage = useSharePage();
     useDocumentMeta({ path: '/best-teams' });
 
     if (status === 'loading') return <Loader size="lg" scene="pokedex" block />;
+    if (failed) return <LoadError title={t('loadError.tournaments')} onRetry={retry} />;
     if (!summary) return <EmptyState title={t('bestTeamsPage.empty')} />;
 
     const format = summary.format || 'VGC';

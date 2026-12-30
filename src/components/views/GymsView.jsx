@@ -7,6 +7,8 @@ import { useGymLeaders } from '../../hooks/useGymLeaders';
 import { gymTeamForImport } from '../../utils/gymTeam';
 import { useReferenceStore } from '../../store/useReferenceStore';
 import { useTranslation } from '../../hooks/useTranslation';
+import { Loader } from '../Loader';
+import { LoadError } from '../LoadError';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { useEntityNavigate } from '../../hooks/useEntityNavigate';
 import { useModalA11y } from '../../hooks/useModalA11y';
@@ -280,7 +282,7 @@ export function GymsView({ showDetails, onUseTeam }) {
         description: 'Gym leaders and their teams across every Pokémon game, region by region.',
         path: '/gyms',
     });
-    const { games, status } = useGymLeaders();
+    const { games, status, failed, retry } = useGymLeaders();
     const pokemonIndex = useReferenceStore((s) => s.pokemonIndex);
     const fetchPokemonIndex = useReferenceStore((s) => s.fetchPokemonIndex);
     React.useEffect(() => { fetchPokemonIndex(); }, [fetchPokemonIndex]);
@@ -394,6 +396,9 @@ export function GymsView({ showDetails, onUseTeam }) {
             </div>
         </div>
     );
+
+    if (status === 'loading') return <Loader size="lg" scene="pokedex" block />;
+    if (failed) return <LoadError title={t('loadError.gyms')} onRetry={retry} />;
 
     return (
         <div className="gyms-view">

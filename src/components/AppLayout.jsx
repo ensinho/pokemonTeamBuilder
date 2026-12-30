@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { createPortal } from 'react-dom';
 import { Routes, Route, Link, useNavigate, useLocation, Navigate, useSearchParams } from 'react-router-dom';
@@ -102,12 +102,17 @@ import { GAME_NAV_KEYS } from '../utils/gamesToday';
 import { DayPips } from './DayPips';
 import { glyphMotion } from '../utils/glyphMotion';
 import { navHue } from '../utils/navHue';
+import { DockTab } from './DockTab';
 import { HeaderCrumb } from './HeaderCrumb';
 import { isCrawler } from '../utils/crawler';
 import { SUPPORT_URL } from '../constants/support';
 import { SOCIAL_HANDLE, SOCIAL_LINKS } from '../constants/social';
 import { hubForPath, hubMembers } from '../constants/navHubs';
 import { HubSwitch } from './HubSwitch';
+import { ScrollKeeper } from './ScrollKeeper';
+import { LazyLayer, LoadBoundary } from './LoadBoundary';
+import { lazyView as lazy } from '../utils/lazyView';
+import { useMenuNavigate } from '../hooks/useNavTrail';
 import { BrandWordmark } from './BrandWordmark';
 
 // The phone's tab destinations, plus the screen the Pokédex opens. Named so the
@@ -200,7 +205,9 @@ const readLocalStorage = () => {
 // else the header title is the page's only H1. The first-visit landing is
 // added at the render site (it lives under 'home', whose dashboard has none).
 // Home's h1 is its greeting ("Boa noite, Enzo" — components/home/HomeGreeting.jsx).
-const VIEWS_WITH_OWN_H1 = new Set(['home', 'guides', 'sitePage', 'types', 'bestTeams', 'sharedTeam', 'loaderLab', 'notFound']);
+const VIEWS_WITH_OWN_H1 = new Set(['home', 'guides', 'sitePage', 'types', 'bestTeams', 'sharedTeam', 'loaderLab', 'notFound', 'pokemonDetail', 'profile']);
+// So do the detail pages, which share their list's page key.
+const DETAIL_WITH_OWN_H1 = /^\/(moves|abilities|items|meta)\/[^/]+/;
 const DESKTOP_PREFETCH = [loadMascotEngine, warmMascotBot, loadTeamBuilderView, loadPokedexView, loadPokemonDetailView, loadCommandPalette, loadMetaUsageView, loadTeamPokemonEditorModal, loadShareSnippetModal, loadAuthModal];
 
 const IS_APPLE = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
@@ -392,6 +399,8 @@ export default function AppLayout() {
     // Toasts and the connection, turned into the mascot's reactions.
     useMascotReactions();
     const navigate = useNavigate();
+    // Menu entries behave like tabs: back to where the trainer left them.
+    const menuNavigate = useMenuNavigate();
 
     // Hand the router to code outside the tree (see utils/navigation.js). The
     // stores raise most of the app's toasts, and those toasts now carry the
@@ -1479,7 +1488,6 @@ export default function AppLayout() {
             });
             navigate('/builder');
             setIsSidebarOpen(false);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         } finally {
             editLoadRef.current = null;
         }
@@ -1497,7 +1505,6 @@ export default function AppLayout() {
         if (!loaded) return;
         navigate('/builder');
         setIsSidebarOpen(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
     }, [navigate, importTeam]);
 
     // Duplicate a saved team, then offer to open the copy in the builder. The
@@ -1568,10 +1575,21 @@ export default function AppLayout() {
         <>
         {introNode}
         <div key="app" className="min-h-screen font-sans" style={{ backgroundColor: colors.background, color: colors.text }}>
+            {/* First in the tab order: the rail is two dozen stops before the page. */}
+            <a
+                href="#conteudo"
+                className="skip-link btn btn-primary"
+                onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById('conteudo')?.focus();
+                }}
+            >
+                {t('layout.skipToContent')}
+            </a>
             {/* Modal Components — most are lazy chunks, each behind its own
                 boundary so one loading never blanks another that is open. */}
             {editingTeamMember && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                 <TeamPokemonEditorModal
                     pokemon={editingTeamMember}
                     onClose={() => setEditingTeamMember(null)}
@@ -1580,10 +1598,10 @@ export default function AppLayout() {
                     items={items}
                     natures={natures}
                 />
-                </Suspense>
+                </LazyLayer>
             )}
             {showPatchNotes && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                 <PatchNotesModal
                     onClose={handleClosePatchNotes}
                     colors={colors}
@@ -1592,7 +1610,7 @@ export default function AppLayout() {
                     onInstall={handleInstall}
                     onOpenSearch={() => setIsSearchOpen(true)}
                 />
-                </Suspense>
+                </LazyLayer>
             )}
             {/* LGPD: asks once before Google Analytics loads (services/analytics.js). */}
             <ConsentBanner />
@@ -1603,17 +1621,17 @@ export default function AppLayout() {
                 />
             )}
             {showGreetingPokemonSelector && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                 <GreetingPokemonSelectorModal
                     onClose={() => setShowGreetingPokemonSelector(false)}
                     onSelect={setGreetingPokemon}
                     currentPokemonId={greetingPokemonId}
                     currentPokemonIsShiny={greetingPokemonIsShiny}
                 />
-                </Suspense>
+                </LazyLayer>
             )}
             {showTrainerSpriteSelector && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                 <TrainerSpriteSelectorModal
                     onClose={() => setShowTrainerSpriteSelector(false)}
                     onSelect={(spriteId) => {
@@ -1623,11 +1641,11 @@ export default function AppLayout() {
                     currentSpriteId={trainerSprite}
                     colors={colors}
                 />
-                </Suspense>
+                </LazyLayer>
             )}
 
             {shareModal.isOpen && (
-            <Suspense fallback={null}>
+            <LazyLayer>
             <ShareSnippetModal
                 isOpen={shareModal.isOpen}
                 onClose={closeShareModal}
@@ -1637,11 +1655,11 @@ export default function AppLayout() {
                 colors={colors}
                 showToast={showToast}
             />
-            </Suspense>
+            </LazyLayer>
             )}
 
             {authModal.open && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                 <AuthModal
                     mode={authModal.mode}
                     canLink={isAnonymous}
@@ -1652,7 +1670,7 @@ export default function AppLayout() {
                     onClose={() => setAuthModal({ open: false, mode: authModal.mode })}
                     colors={colors}
                 />
-                </Suspense>
+                </LazyLayer>
             )}
 
             {showSyncPrompt && isAnonymous && (
@@ -1665,19 +1683,19 @@ export default function AppLayout() {
             )}
 
             {newlyUnlockedBadge && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <BadgeUnlockModal />
-                </Suspense>
+                </LazyLayer>
             )}
 
             {isTeamCompareOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <TeamCompareModal />
-                </Suspense>
+                </LazyLayer>
             )}
 
             {isShowdownImportOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <ShowdownImportModal
                         onClose={() => setIsShowdownImportOpen(false)}
                         onImport={async (team) => {
@@ -1686,50 +1704,50 @@ export default function AppLayout() {
                             return ok;
                         }}
                     />
-                </Suspense>
+                </LazyLayer>
             )}
 
             {isSearchOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <CommandPalette onClose={() => setIsSearchOpen(false)} destinations={searchDestinations} />
-                </Suspense>
+                </LazyLayer>
             )}
 
             {isQuickLookOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <QuickLookPanel />
-                </Suspense>
+                </LazyLayer>
             )}
 
             {isPokegearOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <PokegearDialog />
-                </Suspense>
+                </LazyLayer>
             )}
             {isReceiptOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <RoundReceiptDialog />
-                </Suspense>
+                </LazyLayer>
             )}
             {isTrainerCardOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <TrainerCardDialog />
-                </Suspense>
+                </LazyLayer>
             )}
             {isAbilityDialogOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <AbilityDialog />
-                </Suspense>
+                </LazyLayer>
             )}
             {isOnboardingOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <FirstJourney />
-                </Suspense>
+                </LazyLayer>
             )}
             {isFeedbackPulseOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <FeedbackPulseModal currentPage={currentPage} />
-                </Suspense>
+                </LazyLayer>
             )}
 
             {/* Answers confirmAction() from anywhere in the app. */}
@@ -1745,9 +1763,9 @@ export default function AppLayout() {
             <JourneyCoach hidden={currentPage === 'challenge' || location.pathname.startsWith('/battles/')} />
             {/* The island (2026-11-17): only while something is live, never beside the coach. */}
             {!isLandingOpen && (
-                <Suspense fallback={null}>
+                <LazyLayer>
                     <LiveIsland />
-                </Suspense>
+                </LazyLayer>
             )}
 
             {/* Sidebar Shell Layout */}
@@ -1821,7 +1839,7 @@ export default function AppLayout() {
                                                 badge={item.badge || 0}
                                                 onIntent={() => prefetchRoute(item.key)}
                                                 to={item.path}
-                                                onClick={() => setIsSidebarOpen(false)}
+                                                onClick={(event) => { setIsSidebarOpen(false); menuNavigate(item.path, event); }}
                                             />
                                         </li>
                                     ))}
@@ -1849,7 +1867,7 @@ export default function AppLayout() {
                                                         trailing={item.trailing}
                                                         onIntent={() => prefetchRoute(item.prefetchKey || item.key)}
                                                         to={item.path}
-                                                        onClick={() => setIsSidebarOpen(false)}
+                                                        onClick={(event) => { setIsSidebarOpen(false); menuNavigate(item.path, event); }}
                                                     />
                                                 </li>
                                             ))}
@@ -1955,7 +1973,7 @@ export default function AppLayout() {
                                             <HeaderCrumb section={pageSection} currentPage={currentPage} onIntent={prefetchRoute} />
                                         )}
                                         {React.createElement(
-                                            isLandingOpen || VIEWS_WITH_OWN_H1.has(currentPage) ? 'p' : 'h1',
+                                            isLandingOpen || VIEWS_WITH_OWN_H1.has(currentPage) || DETAIL_WITH_OWN_H1.test(location.pathname) ? 'p' : 'h1',
                                             { className: 'app-shell__header-title' },
                                             // A phone's Home wears the brand where a page title would
                                             // be (the references' wordmark-top-left): the greeting
@@ -2098,9 +2116,17 @@ export default function AppLayout() {
                         </header>
                     )}
 
-                    <main className={`app-shell__body ${isMobileDetailsOpen ? 'is-mobile-detail' : ''}`}>
+                    <main
+                        id="conteudo"
+                        tabIndex={-1}
+                        aria-label={pageInfo.shortTitle || pageInfo.title}
+                        className={`app-shell__body ${isMobileDetailsOpen ? 'is-mobile-detail' : ''}`}
+                    >
                         <div className={pageFrameClassName}>
+                            {/* Before the routes: their own scroll memory has the last word. */}
+                            <ScrollKeeper />
                             {activeHub && <HubSwitch hub={activeHub} currentPage={currentPage} />}
+                            <LoadBoundary resetKey={location.pathname}>
                             <Suspense fallback={<RouteFallback />}>
                                 <Routes>
                                     <Route path="/" element={
@@ -2381,6 +2407,7 @@ export default function AppLayout() {
                                     <Route path="*" element={<NotFoundView colors={colors} navigate={navigate} onOpenSearch={() => setIsSearchOpen(true)} />} />
                                 </Routes>
                             </Suspense>
+                            </LoadBoundary>
                         </div>
                     </main>
 
@@ -2419,7 +2446,7 @@ export default function AppLayout() {
                                         Profile, which guests now reach from the rail
                                         ("Perfil e preferências"), and in the account menu. */}
                                     <a href="https://www.youtube.com/@PokemonBuilderApp" target="_blank" rel="noopener noreferrer" aria-label="PokemonBuilder — YouTube" title="YouTube · @PokemonBuilderApp" className="app-shell__footer-link"><YoutubeIcon /></a>
-                                    <a href="https://www.linkedin.com/in/enzoesmeraldo/" target="_blank" rel="noopener noreferrer" className="app-shell__footer-link"><LinkedinIcon /></a>
+                                    <a href="https://www.linkedin.com/in/enzoesmeraldo/" target="_blank" rel="noopener noreferrer" aria-label="Enzo Esmeraldo — LinkedIn" title="LinkedIn" className="app-shell__footer-link"><LinkedinIcon /></a>
                                     {SOCIAL_LINKS.map(({ id, name, href }) => (
                                         <a key={id} href={href} target="_blank" rel="noopener noreferrer" aria-label={`PokemonBuilder — ${name}`} title={`${name} · ${SOCIAL_HANDLE}`} className="app-shell__footer-link"><SocialIcon id={id} /></a>
                                     ))}
@@ -2448,29 +2475,13 @@ export default function AppLayout() {
                             return [
                                 ...mobileTabs.map((tab) => ({ ...tab, active: tabActive(tab.key) })),
                                 { key: 'more', label: t('nav.more'), icon: <MenuIcon />, action: () => setIsSidebarOpen(true), active: moreActive },
-                            ].map((tab) => (
-                                <button
-                                    key={tab.key}
-                                    type="button"
-                                    onClick={() => (tab.action ? tab.action() : navigate(tab.path))}
-                                    className={`app-shell__tab ${tab.active ? 'is-active' : ''}`}
-                                    aria-current={tab.active && !tab.action ? 'page' : undefined}
-                                    aria-haspopup={tab.action ? 'dialog' : undefined}
-                                    // Only the current tab shows its label (2026-11-09, the
-                                    // references' label-on-active dock): every tab is named
-                                    // by its full label, shown or not.
-                                    aria-label={tab.label}
-                                >
-                                    <span className="app-shell__tab-icon" aria-hidden="true" data-glyph={glyphMotion(tab.key)} style={{ '--nav-hue': navHue(tab.key) }}>{tab.icon}</span>
-                                    <span className="app-shell__tab-label">{tab.shortLabel || tab.label}</span>
-                                </button>
-                            ));
+                            ].map((tab) => <DockTab key={tab.key} tab={tab} onNavigate={menuNavigate} />);
                         })()}
                     </nav>
                 )}
 
                 {isMobile && isSidebarOpen && !isMobileDetailsOpen && (
-                    <Suspense fallback={null}>
+                    <LazyLayer>
                     <MobileMoreSheet
                         onClose={() => setIsSidebarOpen(false)}
                         sections={moreSheetSections}
@@ -2479,7 +2490,7 @@ export default function AppLayout() {
                         onIntent={prefetchRoute}
                         onNavigate={(path) => {
                             setIsSidebarOpen(false);
-                            navigate(path);
+                            menuNavigate(path);
                         }}
                         header={
                             <ul className="more-sheet__list more-sheet__account">
@@ -2580,7 +2591,7 @@ export default function AppLayout() {
                             />
                         </ul>
                     </MobileMoreSheet>
-                    </Suspense>
+                    </LazyLayer>
                 )}
             </div>
         </div>

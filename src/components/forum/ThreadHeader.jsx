@@ -13,6 +13,8 @@ export function ThreadHeader({
     topic,
     showTitle = false,
     onBack,
+    backLabel,
+    onOpenFeed,
     onShare,
     onDelete,
     onOpenMenu,
@@ -28,14 +30,15 @@ export function ThreadHeader({
                 type="button"
                 onClick={onBack}
                 className="btn btn-ghost btn-icon btn-sm thread-bar__back"
-                aria-label={t('forum.back')}
+                aria-label={backLabel}
+                title={backLabel}
             >
                 <ChevronLeftIcon className="w-4 h-4" />
             </button>
 
             <div className="thread-bar__context">
                 <nav className="thread-bar__crumbs" aria-label="Breadcrumb" aria-hidden={showTitle}>
-                    <button type="button" className="thread-bar__crumb-link" onClick={onBack} tabIndex={showTitle ? -1 : 0}>
+                    <button type="button" className="thread-bar__crumb-link" onClick={onOpenFeed} tabIndex={showTitle ? -1 : 0}>
                         {t('forum.forumCrumb')}
                     </button>
                     <span className="thread-bar__sep" aria-hidden="true">›</span>

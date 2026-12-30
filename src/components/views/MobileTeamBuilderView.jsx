@@ -78,14 +78,6 @@ const MobilePokemonPickerCard = React.memo(function MobilePokemonPickerCard({
         onAddToTeam?.(pokemon);
     };
 
-    const handleKeyDown = (event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            onAddToTeam?.(pokemon);
-        }
-    };
-
     const handleFavoriteClick = (event) => {
         event.stopPropagation();
         onToggleFavorite?.(pokemon.id);
@@ -106,14 +98,12 @@ const MobilePokemonPickerCard = React.memo(function MobilePokemonPickerCard({
     return (
         <article
             ref={lastRef}
-            role="button"
-            tabIndex={0}
-            aria-label={t('builder.addToTeamAria', { name: pokemon.name })}
             onClick={handleCardClick}
-            onKeyDown={handleKeyDown}
             className={`team-builder-mobile-card ${hasSynergy ? 'is-synergy' : isSuggested ? 'is-suggested' : ''}`}
             style={hasSynergy ? { '--synergy-color': reasonColor } : undefined}
         >
+            {/* As in PokemonCard: the keyboard's way in; its click bubbles to the card. */}
+            <button type="button" className="card-hit" aria-label={t('builder.addToTeamAria', { name: pokemon.name })} />
             <div className="flex items-center gap-1">
                 {(pokemon.types || []).map((type) => (
                     <img

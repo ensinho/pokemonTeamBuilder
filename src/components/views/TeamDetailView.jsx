@@ -16,7 +16,7 @@ import { TeamRatingBadge } from '../TeamIdentitySummary';
 import { ShowdownIcon } from '../icons';
 import { CompactStatBar, getPokemonWeaknessEntries, WeaknessBadge } from '../modals/pokemonModalShared';
 import { useTranslation } from '../../hooks/useTranslation';
-import { useEntityNavigate } from '../../hooks/useEntityNavigate';
+import { useEntityNavigate, useSmartBack } from '../../hooks/useEntityNavigate';
 import { useReferenceStore } from '../../store/useReferenceStore';
 import { useThemeStore } from '../../store/useThemeStore';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -72,6 +72,7 @@ export function TeamDetailView({
     }, [prefersCompetitive]);
     const isSimpleMode = detailMode === 'simple';
     const { goToMove, goToAbility, goToItem } = useEntityNavigate();
+    const { goBack, backLabel } = useSmartBack('/teams', language === 'pt', t('savedTeams.backToTeams'));
 
     const team = React.useMemo(() => teams.find((tm) => tm.id === id) || null, [teams, id]);
 
@@ -138,8 +139,8 @@ export function TeamDetailView({
     if (!team) {
         return (
             <main className="team-detail-view">
-                <button type="button" onClick={() => navigate('/teams')} className="team-detail-back">
-                    <ChevronLeft className="w-4 h-4" /> {t('savedTeams.backToTeams')}
+                <button type="button" onClick={goBack} className="team-detail-back">
+                    <ChevronLeft className="w-4 h-4" /> {backLabel}
                 </button>
                 <EmptyState
                     title={t('savedTeams.notFoundTitle')}
@@ -155,8 +156,8 @@ export function TeamDetailView({
 
     return (
         <main className="team-detail-view">
-            <button type="button" onClick={() => navigate('/teams')} className="team-detail-back">
-                <ChevronLeft className="w-4 h-4" /> {t('savedTeams.backToTeams')}
+            <button type="button" onClick={goBack} className="team-detail-back">
+                <ChevronLeft className="w-4 h-4" /> {backLabel}
             </button>
 
             {/* Header */}

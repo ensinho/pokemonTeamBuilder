@@ -10,6 +10,7 @@ import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { useEntityNavigate } from '../../hooks/useEntityNavigate';
 import { itemSpriteUrl } from '../../utils/itemSuggestions';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { ClearIcon } from '../icons';
 import { Loader } from '../Loader';
 import { HubSlot } from '../HubSwitch';
@@ -82,7 +83,7 @@ export function ItemsListView() {
     const activeGroup = ITEM_GROUPS.includes(group) ? group : '';
     const filterEntry = useCallback((entry) => entry.group === activeGroup, [activeGroup]);
 
-    const { search, setSearch, isLoadingIndex, total, visible, hasMore, sentinelRef } = useReferenceList({
+    const { search, setSearch, isLoadingIndex, indexFailed, retryIndex, total, visible, hasMore, sentinelRef } = useReferenceList({
         loadIndex,
         matchEntry,
         filterEntry: activeGroup ? filterEntry : null,
@@ -134,12 +135,15 @@ export function ItemsListView() {
                         </select>
                     </div>
 
-                    <span className="ref-toolbar__count">{t('db.results', { count: total })}</span>
+                    {/* A count is an answer: none is given while the list is on its way. */}
+                    {!isLoadingIndex && !indexFailed && <span className="ref-toolbar__count">{t('db.results', { count: total })}</span>}
                 </div>
             </HubSlot>
 
             {isLoadingIndex ? (
                 <Loader size="lg" scene="pokedex" block />
+            ) : indexFailed ? (
+                <LoadError onRetry={retryIndex} />
             ) : total === 0 ? (
                 <EmptyState
                     compact

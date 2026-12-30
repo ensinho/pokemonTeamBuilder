@@ -42,13 +42,10 @@ export function PokemonDetailView({
     const resolvedId = indexEntry?.id ?? Number.parseInt(idOrName, 10);
     const validId = Number.isInteger(resolvedId) && resolvedId > 0;
 
-    // Breadcrumb-trail back: returns to wherever the user opened this page from
-    // (team detail, meta, favorites, …) without breaking that page's own back
-    // button; falls back to history then /pokedex on a cold deep link.
-    const { goBack: handleBack, backLabel } = useSmartBack('/pokedex', pt);
+    // Back leaves the Pokémon pages: evolutions and forms opened from here are
+    // one visit, so it lands on the list, team or topic that opened the first.
+    const { goBack: handleBack, backLabel } = useSmartBack('/pokedex', pt, pt ? 'Voltar à Pokédex' : 'Back to Pokédex', { within: '/pokemon/' });
 
-    // Navigating to an evolution / form / etc. keeps the original origin so the
-    // back button stays meaningful through the chain.
     const handleNavigate = (id) => navigate(`/pokemon/${id}`, { state: location.state });
 
     const displayName = indexEntry ? titleCaseSlug(indexEntry.name) : '';

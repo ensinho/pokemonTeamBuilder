@@ -11,6 +11,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { useEntityNavigate } from '../../hooks/useEntityNavigate';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { ClearIcon } from '../icons';
 import { Loader } from '../Loader';
 import { HubSlot } from '../HubSwitch';
@@ -72,7 +73,7 @@ export function AbilitiesListView() {
         [pokemonIndex],
     );
 
-    const { search, setSearch, isLoadingIndex, total, visible, hasMore, sentinelRef } =
+    const { search, setSearch, isLoadingIndex, indexFailed, retryIndex, total, visible, hasMore, sentinelRef } =
         useReferenceList({ loadIndex, matchEntry, getRelatedNames, listKey: 'abilities' });
 
     return (
@@ -87,6 +88,12 @@ export function AbilitiesListView() {
                         </span>
                         <input
                             type="text"
+                            inputMode="search"
+                            enterKeyHint="search"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            aria-label={t('db.searchAbilities')}
                             placeholder={t('db.searchAbilities')}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -98,12 +105,15 @@ export function AbilitiesListView() {
                             </button>
                         )}
                     </div>
-                    <span className="ref-toolbar__count">{t('db.results', { count: total })}</span>
+                    {/* A count is an answer: none is given while the list is on its way. */}
+                    {!isLoadingIndex && !indexFailed && <span className="ref-toolbar__count">{t('db.results', { count: total })}</span>}
                 </div>
             </HubSlot>
 
             {isLoadingIndex ? (
                 <Loader size="lg" scene="pokedex" block />
+            ) : indexFailed ? (
+                <LoadError onRetry={retryIndex} />
             ) : total === 0 ? (
                 <EmptyState
                     compact
