@@ -33,6 +33,28 @@ export const RELEASES = [
     {
         version: PATCH_NOTES_VERSION,
         month: '2026-12',
+        // Four requests from the feedback inbox (2026-12-30): the comparison
+        // against gym leaders, Boundless Black 2, sorting saved teams, "BST".
+        notes: [
+            {
+                key: 'gym-compare',
+                featured: true,
+                icon: 'swords',
+                visual: 'gymCompare',
+                title: 'patchNotes.v132GymTitle',
+                description: 'patchNotes.v132GymDesc',
+                cta: 'patchNotes.v132GymCta',
+                path: '/teams',
+            },
+            { key: 'boundless-black-2', icon: 'trophy', title: 'patchNotes.v132BoundlessTitle', description: 'patchNotes.v132BoundlessDesc', cta: 'patchNotes.v132BoundlessCta', path: '/gyms?game=boundless-black-2' },
+            { key: 'team-sort', icon: 'crown', title: 'patchNotes.v132SortTitle', description: 'patchNotes.v132SortDesc', cta: 'patchNotes.v132SortCta', path: '/teams' },
+            // Fixed rule (Enzo, 2026-11-11): every release asks for support.
+            { key: 'buy-me-a-coffee', icon: 'coffee', title: 'patchNotes.supportTitle', description: 'patchNotes.supportShort', cta: 'patchNotes.supportCta', href: SUPPORT_URL, prominent: true },
+        ],
+    },
+    {
+        version: '1.31.0',
+        month: '2026-12',
         thanks: false,
         // Steven and the Mega of the day (2026-12-19): the Champion Challenge's
         // third champion, whose sixth is a different Mega every day
