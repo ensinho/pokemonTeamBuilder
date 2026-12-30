@@ -1,0 +1,42 @@
+/* "BST", a word that opens its own meaning (components/BstTerm.jsx). */
+.bst-term {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+    cursor: help;
+}
+
+.bst-term:hover { color: var(--color-primary-text); }
+
+.bst-term:focus-visible {
+    outline: none;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--ring-focus);
+}
+
+.bst-term__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: min(20rem, calc(100vw - var(--space-8)));
+    padding: var(--space-4);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-fg);
+}
+
+.bst-term__card p { margin: 0; }
+
+.bst-term__title { font-weight: var(--weight-semibold); }
+
+.bst-term__card .bst-term__scale {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+}

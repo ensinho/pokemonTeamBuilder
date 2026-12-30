@@ -33,6 +33,7 @@ import { playMoment } from './useMomentStore';
 import { isCrawler } from '../utils/crawler';
 import { derivePersona, mergeTrainerProfiles, normalizeTrainerProfile } from '../utils/trainerProfile';
 import { mergeBadgeCases, normalizeBadgeCase } from '../utils/badgeCase';
+import { mergeTeamRankings, normalizeTeamRanking } from '../utils/teamSort';
 import { CELEBRATED_BADGES_KEY, mergeCelebratedBadges, normalizeCelebratedBadges } from '../utils/celebratedBadges';
 import { wipeBrowserUserStorage, LEFT_SESSION_KEY } from '../utils/sessionWipe';
 import {
@@ -290,6 +291,23 @@ const getInitialBadgeCase = () => {
 
 const writeBadgeCase = (badgeCase) => {
     try { localStorage.setItem(BADGE_CASE_KEY, JSON.stringify(badgeCase)); } catch (_) { /* ignore */ }
+};
+
+// The trainer's own order of their saved teams (utils/teamSort.js), stored
+// like the Badge Case: the copy touched last wins, whole.
+const TEAM_RANKING_KEY = 'ptb:teamRanking';
+
+const getInitialTeamRanking = () => {
+    if (typeof window === 'undefined') return normalizeTeamRanking(null);
+    try {
+        return normalizeTeamRanking(JSON.parse(localStorage.getItem(TEAM_RANKING_KEY) || 'null'));
+    } catch (_) {
+        return normalizeTeamRanking(null);
+    }
+};
+
+const writeTeamRanking = (ranking) => {
+    try { localStorage.setItem(TEAM_RANKING_KEY, JSON.stringify(ranking)); } catch (_) { /* ignore */ }
 };
 
 // Celebrated Trainer Badges (utils/celebratedBadges.js): union across devices
@@ -563,6 +581,11 @@ export const useAuthStore = create((set, get) => {
         writeBadgeCase(mergedCase);
         set({ badgeCase: mergedCase });
 
+        // 5.265 The ranking of saved teams: the copy touched last wins.
+        const mergedRanking = mergeTeamRankings(get().teamRanking, data.teamRanking);
+        writeTeamRanking(mergedRanking);
+        set({ teamRanking: mergedRanking });
+
         // 5.27 The day's games (hooks/useGamesToday): played
         // today in any browser of the account is played here.
         applyAccountGames(data.gamesToday);
@@ -665,6 +688,7 @@ export const useAuthStore = create((set, get) => {
         journeyMarks: getInitialJourneyMarks(),
         trainerProfile: getInitialTrainerProfile(),
         badgeCase: getInitialBadgeCase(),
+        teamRanking: getInitialTeamRanking(),
         celebratedBadges: getInitialCelebratedBadges(),
         selectedBadgeId: typeof window !== 'undefined' ? localStorage.getItem('selectedBadgeId') || null : null,
         newlyUnlockedBadge: null,
@@ -854,7 +878,7 @@ export const useAuthStore = create((set, get) => {
         },
 
         syncPreferencesToFirestore: async () => {
-            const { userId, displayName, trainerSprite, avatarPreference, greetingPokemonId, greetingPokemonIsShiny, streak, activeDays, checkin, journeyMarks, trainerProfile, badgeCase, celebratedBadges, selectedBadgeId, userEmail, isAnonymous } = get();
+            const { userId, displayName, trainerSprite, avatarPreference, greetingPokemonId, greetingPokemonIsShiny, streak, activeDays, checkin, journeyMarks, trainerProfile, badgeCase, teamRanking, celebratedBadges, selectedBadgeId, userEmail, isAnonymous } = get();
             if (!userId) return;
 
             const homeWallpaperId = useThemeStore.getState().homeWallpaperId;
@@ -883,6 +907,7 @@ export const useAuthStore = create((set, get) => {
                 journeyMarks,
                 trainerProfile,
                 badgeCase,
+                teamRanking,
                 celebratedBadges,
                 rewards: useRewardsStore.getState().snapshot(),
                 gamesToday: accountGamesRecord(),
@@ -928,6 +953,14 @@ export const useAuthStore = create((set, get) => {
             writeBadgeCase(clean);
             set({ badgeCase: clean });
             get().savePreferences({ badgeCase: clean });
+        },
+
+        /** The order of the saved teams (utils/teamSort.js moveInRanking), saved to both copies. */
+        setTeamRanking: (next) => {
+            const clean = normalizeTeamRanking(next);
+            writeTeamRanking(clean);
+            set({ teamRanking: clean });
+            get().savePreferences({ teamRanking: clean });
         },
 
         /** Record badge ids that have already been celebrated (or owned prior) across devices. */

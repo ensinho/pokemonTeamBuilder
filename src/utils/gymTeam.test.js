@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 
-import { gymRoster, gymTeamForImport } from './gymTeam';
+import { gymResolver, gymRivalTeam, gymRoster, gymTeamForImport, leaderKey } from './gymTeam';
 import { buildTeamMembers } from './teamImport';
 
 const INDEX = [
@@ -53,5 +54,36 @@ describe('gymTeamForImport', () => {
         expect(members[0].showdownName).toBeUndefined();
         expect(members[0].customization).toMatchObject({ moves: ['poison-jab'], level: 30, ability: 'own-ability' });
         expect(new Set(members.map((m) => m.instanceId)).size).toBe(3);
+    });
+});
+
+describe('gymRivalTeam', () => {
+    it('lists everyone a random pool may bring, past six', () => {
+        const team = Array.from({ length: 8 }, () => ({ name: 'Onix', pool: true }));
+        const rival = gymRivalTeam({ order: 3, name: 'Z', poolPick: 2, team }, resolve);
+        expect(rival).toMatchObject({ id: 'gym-3-z', name: 'Z' });
+        expect(rival.pokemons).toHaveLength(8);
+    });
+});
+
+describe('gym-leaders.json', () => {
+    const read = (file) => JSON.parse(readFileSync(new URL(`../../public/data/${file}`, import.meta.url), 'utf8'));
+    const { games } = read('gym-leaders.json');
+    const find = gymResolver(read('pokemon-index.json').pokemons);
+
+    it('resolves every Pokémon of Boundless Black 2, forms included', () => {
+        const game = games.find((g) => g.key === 'boundless-black-2');
+        expect(game.leaders).toHaveLength(26);
+        const missing = game.leaders.flatMap((l) => l.team).filter((mon) => !find(mon.name)).map((mon) => mon.name);
+        expect(missing).toEqual([]);
+        expect(find('Hisuian Sneasel').types).toEqual(['fighting', 'poison']);
+        expect(find('Alolan Raichu').types).toContain('psychic');
+    });
+
+    it('gives each leader of a game a key of its own (Sword and Shield share orders)', () => {
+        for (const game of games) {
+            const keys = game.leaders.map(leaderKey);
+            expect(new Set(keys).size, game.key).toBe(keys.length);
+        }
     });
 });

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Swords, Trophy, ChevronRight, ChevronLeft, X, Check } from 'lucide-react';
+import { Swords, Trophy, ChevronRight, ChevronLeft, X, Check, ArrowLeftRight } from 'lucide-react';
 
 import { typeColors, typeIcons, typeChart } from '../../constants/types';
 import { useGymLeaders } from '../../hooks/useGymLeaders';
-import { gymTeamForImport } from '../../utils/gymTeam';
+import { gymResolver, gymTeamForImport, leaderKey } from '../../utils/gymTeam';
 import { useReferenceStore } from '../../store/useReferenceStore';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Loader } from '../Loader';
@@ -20,11 +20,12 @@ import { caseLeaders, nextLeader, toggleBadge } from '../../utils/badgeCase';
 import { useShinyBurst } from '../../hooks/useShinyBurst';
 import { TypeChip } from '../TypeChip';
 import { teamCounters } from '../../utils/gymGuide';
+import { openGymCompare } from '../../store/useTeamCompareStore';
+import { useFirestoreTeamsStore } from '../../store/useFirestoreTeamsStore';
 import '../../styles/game-cover.css';
 import '../../styles/gyms-view.css';
 import { SHOWDOWN_SPRITES_BASE } from '../../utils/assetHost';
 
-const slugify = (name = '') => name.toLowerCase().trim().replace(/[.'’:]/g, '').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 const pretty = (s = '') => s.replace(/-/g, ' ');
 const cap = (s = '') => s.charAt(0).toUpperCase() + s.slice(1);
 const TRAINER_SPRITE_BASE = `${SHOWDOWN_SPRITES_BASE}/trainers/`;
@@ -43,7 +44,7 @@ const LOGO_KEY = {
     'sword-shield': 'sword-shield', 'scarlet-violet': 'scarlet-violet',
     'radical-red': 'red-blue-yellow', 'inclement-emerald': 'ruby-sapphire-emerald',
     'renegade-platinum': 'diamond-pearl-platinum', 'blaze-black': 'black-white',
-    'lazarus': 'ruby-sapphire-emerald',
+    'lazarus': 'ruby-sapphire-emerald', 'boundless-black-2': 'black2-white2',
 };
 const logoFor = (g) => getGameLogo(LOGO_KEY[g.key] || g.key);
 const accentFor = (g) => getGameAccent(g.generation);
@@ -222,7 +223,6 @@ function TeamMon({ mon, entry, levelCap, onOpen, onMove, onAbility, pt }) {
     );
 }
 
-const leaderKey = (leader) => `${leader.order}-${slugify(leader.name)}`;
 const isLeague = (leader) => leader.gym === 'Elite Four' || leader.gym === 'Champion';
 // The level to be ready for: the hack ROM's cap, else the ace's level.
 const aceLevel = (leader) => leader.levelCap
@@ -288,6 +288,7 @@ export function GymsView({ showDetails, onUseTeam }) {
     React.useEffect(() => { fetchPokemonIndex(); }, [fetchPokemonIndex]);
     const badgeCase = useAuthStore((s) => s.badgeCase);
     const setBadgeCase = useAuthStore((s) => s.setBadgeCase);
+    const hasSavedTeams = useFirestoreTeamsStore((s) => s.savedTeams.length > 0);
     const shiny = useShinyBurst();
     const { goToMove, goToAbility } = useEntityNavigate();
 
@@ -302,38 +303,17 @@ export function GymsView({ showDetails, onUseTeam }) {
         }
     }, [status, games, searchParams, setSearchParams]);
 
-    const indexBySlug = useMemo(() => {
-        const m = new Map();
-        // Forms carry display names in the index ("Hisuian Zorua", "Alolan
-        // Ninetales"), so they are keyed by their slug as well.
-        for (const p of pokemonIndex || []) {
-            m.set(p.name, p);
-            if (p.isForm) m.set(slugify(p.name), p);
-        }
-        return m;
-    }, [pokemonIndex]);
-    // Base species only, for resolving names whose default form carries a suffix
-    // in the index (e.g. "Dudunsparce" → "dudunsparce-two-segment").
-    const baseSpecies = useMemo(
-        () => (pokemonIndex || []).filter((p) => !p.isForm && p.id <= 1025),
-        [pokemonIndex]
-    );
-    const resolve = (name) => {
-        const find = (slug) => indexBySlug.get(slug)
-            || baseSpecies.find((p) => p.name === slug || p.name.startsWith(`${slug}-`))
-            || null;
-        const slug = slugify(name);
-        // A hack ROM's own Mega ("Mega Toucannon" in Lazarus) has no entry of
-        // its own: it shows as its base species.
-        return find(slug) || (slug.startsWith('mega-') ? find(slug.slice(5)) : null);
-    };
+    const resolve = useMemo(() => gymResolver(pokemonIndex), [pokemonIndex]);
 
     const official = games.filter((g) => g.kind !== 'hackrom');
     const hacks = games.filter((g) => g.kind === 'hackrom');
     const selected = games.find((g) => g.key === selectedKey) || games[0] || null;
     const leaders = useMemo(() => selected?.leaders || [], [selected]);
-    const gymLeaders = leaders.filter((l) => !isLeague(l));
-    const league = leaders.filter(isLeague);
+    // A game that goes on past its League (Boundless Black 2's Johto) lists each
+    // later chapter as a group of its own.
+    const gymLeaders = leaders.filter((l) => !l.chapter && !isLeague(l));
+    const league = leaders.filter((l) => !l.chapter && isLeague(l));
+    const chapters = [...new Set(leaders.map((l) => l.chapter).filter(Boolean))];
     const earned = (selected && badgeCase?.earned?.[selected.key]) || [];
     const badgeLeaders = selected ? caseLeaders(selected) : [];
 
@@ -341,7 +321,10 @@ export function GymsView({ showDetails, onUseTeam }) {
     // and follows their pick from there. A new game starts over.
     const gameKey = selected?.key || null;
     React.useEffect(() => { setPickedLeader(null); }, [gameKey]);
+    // `?leader=` (the team comparison's way here) opens the stage on one leader.
+    const linkedLeader = searchParams.get('leader');
     const current = leaders.find((l) => leaderKey(l) === pickedLeader)
+        || leaders.find((l) => leaderKey(l) === linkedLeader)
         || nextLeader(leaders, earned)
         || leaders[0]
         || null;
@@ -462,6 +445,11 @@ export function GymsView({ showDetails, onUseTeam }) {
                     <nav className="gyms-route" aria-label={pt ? 'Líderes deste jogo' : 'Leaders of this game'}>
                         {routeGroup(pt ? 'Líderes de ginásio' : 'Gym leaders', gymLeaders)}
                         {routeGroup(pt ? 'Liga Pokémon' : 'Pokémon League', league, <Trophy aria-hidden="true" />)}
+                        {chapters.map((chapter) => (
+                            <React.Fragment key={chapter}>
+                                {routeGroup(pt ? `${chapter} · pós-jogo` : `${chapter} · post-game`, leaders.filter((l) => l.chapter === chapter))}
+                            </React.Fragment>
+                        ))}
                     </nav>
 
                     <section className="gyms-stage" style={{ '--gym-tone': tone }} aria-live="polite">
@@ -557,6 +545,15 @@ export function GymsView({ showDetails, onUseTeam }) {
                                     {beaten ? (pt ? 'Vencido' : 'Beaten') : (pt ? 'Marcar como vencido' : 'Mark as beaten')}
                                     {shiny.burst}
                                 </button>
+                                {hasSavedTeams && current.team.length > 0 && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        onClick={() => openGymCompare(null, 'gyms', { game: selected.key, leader: leaderKey(current) })}
+                                    >
+                                        <ArrowLeftRight aria-hidden="true" /> {t('teamCompare.fromGym')}
+                                    </button>
+                                )}
                                 {onUseTeam && current.team.length > 0 && (
                                     <button
                                         type="button"

@@ -13,6 +13,7 @@ import { analyzeTeam, rateTeam } from '../../utils/teamAnalysis';
 import { suggestItemsForPokemon, itemSpriteUrl } from '../../utils/itemSuggestions';
 import { TypeChip } from '../TypeChip';
 import { TeamRatingBadge } from '../TeamIdentitySummary';
+import { BstTerm } from '../BstTerm';
 import { ShowdownIcon } from '../icons';
 import { CompactStatBar, getPokemonWeaknessEntries, WeaknessBadge } from '../modals/pokemonModalShared';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -371,7 +372,7 @@ export function TeamDetailView({
                                     isSimpleMode ? (
                                         <div className="team-detail-member__summary">
                                             <span className="team-detail-stat-pill is-bst">
-                                                <span>{t('savedTeams.bstShort')}</span>
+                                                <BstTerm label={t('savedTeams.bstShort')} />
                                                 <strong>{bst}</strong>
                                             </span>
                                             {topStats.map((s) => (

@@ -25,6 +25,7 @@ export const DEVICE_KEYS = new Set([
     'ptb-sidebar-collapse-pref',
     'ptb-sidebar-open-groups',
     'ptbSavedTeamsLayout',
+    'ptbSavedTeamsSort',
     'ptb:analyticsConsent',
     'ptb:landingSeen',
     'patchNotesVersion',

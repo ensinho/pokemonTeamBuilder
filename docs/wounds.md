@@ -14,6 +14,13 @@ and the **files** touched. Severity tags: `bug` · `dispattern` · `perf` · `se
 
 ## Resolved wounds
 
+### 2026-12-30 — The team comparison crashed when the other side got smaller `bug`
+- **Symptom:** (caught before release) going from a gym leader with nine Pokémon to one with fewer threw `Cannot read properties of undefined (reading 'winner')` and closed the dialog.
+- **Root cause:** the selected cell is state reset in an effect, so the render right after a side changes still reads the old `[i, j]` against the new grid. Two saved teams of different sizes could do it too.
+- **Fix:** the cell counts as selected only when the current grid has it.
+- **Correct pattern:** an index kept in state is checked against the data of this render; an effect that resets it runs one render late. And a gym leader is `leaderKey` (order + name), never the order alone: Sword and Shield share orders.
+- **Files:** `src/components/modals/TeamCompareModal.jsx`, `src/utils/gymTeam.js`
+
 ### 2026-12-30 — One file that did not arrive blanked the whole app `bug`
 - **Symptom:** offline (or right after a deploy), opening a page whose chunk was not cached left an empty window: no menu, no message, no way back.
 - **Root cause:** no error boundary anywhere, so React unmounted the tree. `React.lazy` also keeps a rejected import forever, so even coming back online did not help without a reload.

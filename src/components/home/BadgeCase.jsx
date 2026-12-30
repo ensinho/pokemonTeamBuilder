@@ -5,7 +5,7 @@ import '../../styles/badge-case.css';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useGymLeaders } from '../../hooks/useGymLeaders';
 import { useAuthStore } from '../../store/useAuthStore';
-import { caseGame, caseLeaders, chooseGame, nextLeader, toggleBadge } from '../../utils/badgeCase';
+import { caseEarned, caseGame, caseLeaders, chooseGame, nextLeader, toggleBadge } from '../../utils/badgeCase';
 import { typeColors } from '../../constants/types';
 import { SHOWDOWN_SPRITES_BASE } from '../../utils/assetHost';
 import { Loader } from '../Loader';
@@ -42,7 +42,7 @@ export function BadgeCase() {
     const share = async () => {
         if (isSharing) return;
         setIsSharing(true);
-        const won = badgeCase?.earned?.[game.key] || [];
+        const won = caseEarned(game, badgeCase);
         const nextUp = nextLeader(leaders, won);
         const id = await useForumStore.getState().createTopic(
             t('badgeCase.shareTitle', { game: game.label, n: won.length, total: leaders.length }),
@@ -61,7 +61,7 @@ export function BadgeCase() {
         setIsSharing(false);
         if (id) navigate(`/feed?topic=${encodeURIComponent(id)}`);
     };
-    const earned = badgeCase?.earned?.[game.key] || [];
+    const earned = caseEarned(game, badgeCase);
     const next = nextLeader(leaders, earned);
     const isFull = leaders.length > 0 && !next;
 

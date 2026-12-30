@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
+import { BstTerm } from './BstTerm';
 import { rateTeam, RATING_TONE } from '../utils/teamAnalysis';
 
 /**
@@ -113,7 +114,7 @@ export function TeamIdentitySummary({ team, analysis }) {
                 <dd className="stat__value" style={{ color: `color-mix(in srgb, var(--color-${RATING_TONE[rating.grade]}) 70%, var(--color-fg))` }}>{rating.score}</dd>
                 <dd className="tb-identity__hint">{t(`builder.grade.${rating.grade}`)}</dd>
             </div>
-            <Stat label={t('builder.bst')} value={stats.avgBst ?? '—'} />
+            <Stat label={<BstTerm label={t('builder.bst')} note={t('bst.teamNote')} />} value={stats.avgBst ?? '—'} />
             <Stat
                 label={t('builder.lean')}
                 value={stats.lean ? t(`builder.${stats.lean}`) : '—'}

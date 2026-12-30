@@ -439,6 +439,74 @@
     }
 }
 
+/* ============================================================
+   ORDER — the sort select and the trainer's own ranking
+   ============================================================ */
+
+.all-teams-view__toolbar-actions .all-teams-view__sort {
+    flex: 1 1 11rem;
+    width: 11rem;
+}
+
+@media (min-width: 1024px) {
+    .all-teams-view__toolbar-actions { flex-wrap: nowrap; }
+    .all-teams-view__toolbar { align-items: center; }
+}
+
+.all-teams-view__rank-hint {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+}
+
+.all-teams-view__rank {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.all-teams-view__list-item .all-teams-view__rank {
+    margin-right: var(--space-3_5);
+}
+
+.all-teams-view__rank-select {
+    width: auto;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.all-teams-view__grip {
+    display: inline-flex;
+    color: var(--color-muted);
+    cursor: grab;
+}
+
+.all-teams-view__grip:active { cursor: grabbing; }
+.all-teams-view__grip svg { width: 1rem; height: 1rem; }
+
+/* Native dragging needs a mouse; a thumb has the number. */
+@media (pointer: coarse) {
+    .all-teams-view__grip { display: none; }
+}
+
+.all-teams-view__card.is-dragged,
+.all-teams-view__list-item.is-dragged { opacity: 0.45; }
+
+.all-teams-view__card.is-drop { border-color: var(--color-primary); }
+.all-teams-view__list-item.is-drop { background: var(--color-surface-active); }
+
+.all-teams-view__bst {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+}
+
+.all-teams-view__bst b {
+    font-family: var(--font-mono);
+    font-weight: var(--weight-semibold);
+    color: var(--color-fg);
+}
+
 /* Respect reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
     [class^="all-teams"],
