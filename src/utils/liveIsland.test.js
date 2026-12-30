@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dayMood, gameOfPath, isGamesPath, pickLive } from './liveIsland';
+import { dayMood, gameOfPath, isGamesPath, islandBand, pickLive, tucksIntoDock } from './liveIsland';
 
 const battle = { id: 'b1', name: 'Bia', count: 1 };
 const quiz = { found: 7, total: 10, list: 'Johto' };
@@ -68,5 +68,33 @@ describe('pickLive', () => {
         const first = pickLive({ quiz, path: '/' });
         expect(pickLive({ quiz, path: '/', dismissed: { quiz: first.sig } })).toBe(null);
         expect(pickLive({ quiz: { ...quiz, found: 8 }, path: '/', dismissed: { quiz: first.sig } }).kind).toBe('quiz');
+    });
+});
+
+describe('tucksIntoDock', () => {
+    const over = { kind: 'day', hasTab: true, covers: true };
+
+    it('puts the day in the Jogos tab only while it would cover the page\'s action', () => {
+        expect(tucksIntoDock(over)).toBe(true);
+        expect(tucksIntoDock({ ...over, covers: false })).toBe(false);
+    });
+
+    it('never hides a friend\'s battle, an open card, or the day when the dock has no Jogos tab', () => {
+        expect(tucksIntoDock({ ...over, kind: 'battle' })).toBe(false);
+        expect(tucksIntoDock({ ...over, open: true })).toBe(false);
+        expect(tucksIntoDock({ ...over, hasTab: false })).toBe(false);
+        expect(tucksIntoDock()).toBe(false);
+    });
+});
+
+describe('islandBand', () => {
+    it('crops the scroller to the pill and a little air around it', () => {
+        const root = { top: 56, right: 390, bottom: 844, left: 0 };
+        expect(islandBand(root, { top: 723, right: 285, bottom: 761, left: 105 })).toBe('-659px -97px -75px -97px');
+    });
+
+    it('never grows the scroller', () => {
+        const root = { top: 0, right: 100, bottom: 100, left: 0 };
+        expect(islandBand(root, { top: 4, right: 100, bottom: 100, left: 0 })).toBe('0px 0px 0px 0px');
     });
 });

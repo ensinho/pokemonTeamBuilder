@@ -22,6 +22,10 @@
  * one a tap away — unless a friend's battle waits, which still comes first.
  * The Champion's console keeps the whole screen (its touch controls sit
  * where the island would).
+ *
+ * On a phone the day never covers the page's own action (Enzo, 2026-12-30):
+ * while it would sit over a primary button it is tucked into the dock's Jogos
+ * tab, and it comes back out when the button has scrolled clear.
  */
 
 /**
@@ -95,6 +99,21 @@ export function pickLive({ battle = null, quiz = null, puzzle = null, receipt = 
         return { kind, ...item };
     }
     return null;
+}
+
+/**
+ * Whether the island is in the dock's Jogos tab instead of floating. Only the
+ * day goes in: the tab opens the day's four, so nothing is lost behind it,
+ * while a friend's battle would be. An open card stays where it was opened,
+ * and a dock with no Jogos tab (a competitive trainer's) keeps the pill.
+ */
+export const tucksIntoDock = ({ kind = null, open = false, hasTab = false, covers = false } = {}) =>
+    kind === 'day' && hasTab && covers && !open;
+
+/** An IntersectionObserver `rootMargin` that crops `root` to `box` and `air` px around it. */
+export function islandBand(root, box, air = 8) {
+    const inset = (px) => `${-Math.max(0, Math.round(px - air))}px`;
+    return [box.top - root.top, root.right - box.right, root.bottom - box.bottom, box.left - root.left].map(inset).join(' ');
 }
 
 /** His face for each kind: the state, read at a glance. */
