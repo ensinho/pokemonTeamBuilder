@@ -14,13 +14,15 @@ export const EMPTY_BADGE_CASE = Object.freeze({ game: null, earned: {}, updatedA
 export const DEFAULT_BADGE_GAME = 'scarlet-violet';
 
 const KEY = /^[a-z0-9-]{1,40}$/;
+// A game may hold more than a region: Boundless Black 2 goes on through Johto (26).
+const MAX_ORDER = 40;
 
 export function normalizeBadgeCase(raw) {
     const value = raw && typeof raw === 'object' ? raw : {};
     const earned = {};
     for (const [game, orders] of Object.entries(value.earned && typeof value.earned === 'object' ? value.earned : {})) {
         if (!KEY.test(game) || !Array.isArray(orders)) continue;
-        const clean = [...new Set(orders.filter((n) => Number.isInteger(n) && n >= 1 && n <= 20))].sort((a, b) => a - b);
+        const clean = [...new Set(orders.filter((n) => Number.isInteger(n) && n >= 1 && n <= MAX_ORDER))].sort((a, b) => a - b);
         if (clean.length) earned[game] = clean;
     }
     return {
@@ -42,6 +44,12 @@ export function caseLeaders(game) {
     const leaders = (game?.leaders || []).filter((l) => l && l.badge);
     return (leaders.length ? leaders : game?.leaders || []).slice(0, 8);
 }
+
+/** The badges won among the leaders the case holds (a game's list also has its League). */
+export const caseEarned = (game, badgeCase) => {
+    const won = badgeCase?.earned?.[game?.key] || [];
+    return won.filter((order) => caseLeaders(game).some((l) => l.order === order));
+};
 
 /** Toggle one badge of one game, stamping the change. */
 export function toggleBadge(badgeCase, gameKey, order, now = Date.now()) {

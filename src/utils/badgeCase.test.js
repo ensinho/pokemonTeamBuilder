@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caseLeaders, chooseGame, mergeBadgeCases, nextLeader, normalizeBadgeCase, toggleBadge } from './badgeCase';
+import { caseEarned, caseLeaders, chooseGame, mergeBadgeCases, nextLeader, normalizeBadgeCase, toggleBadge } from './badgeCase';
 
 const game = {
     key: 'red-blue',
@@ -51,5 +51,15 @@ describe('caseGame', () => {
     it('is null while nothing has loaded', async () => {
         const { caseGame } = await import('./badgeCase');
         expect(caseGame([], { game: 'x-y' })).toBeNull();
+    });
+});
+
+describe('caseEarned', () => {
+    it('leaves out the leaders past the case (the League, a post-game region)', () => {
+        const game = { key: 'g', leaders: Array.from({ length: 26 }, (_, i) => ({ order: i + 1, badge: i < 8 ? 'B' : undefined })) };
+        const badgeCase = normalizeBadgeCase({ earned: { g: [1, 8, 9, 26] } });
+        expect(badgeCase.earned.g).toEqual([1, 8, 9, 26]);
+        expect(caseEarned(game, badgeCase)).toEqual([1, 8]);
+        expect(caseEarned(null, badgeCase)).toEqual([]);
     });
 });

@@ -34,6 +34,11 @@
     margin: 0;
 }
 
+/* The bar has the height for two lines; an ellipsis would hide which game. */
+.gyms-bar__game .game-cover__label {
+    white-space: normal;
+}
+
 .gyms-badges {
     display: inline-flex;
     align-items: center;

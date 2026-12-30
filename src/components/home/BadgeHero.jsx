@@ -4,7 +4,7 @@ import { BookOpen, Trophy } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useGymLeaders } from '../../hooks/useGymLeaders';
 import { useAuthStore } from '../../store/useAuthStore';
-import { caseGame, caseLeaders, nextLeader } from '../../utils/badgeCase';
+import { caseEarned, caseGame, caseLeaders, nextLeader } from '../../utils/badgeCase';
 import { typeColors } from '../../constants/types';
 import { SHOWDOWN_SPRITES_BASE } from '../../utils/assetHost';
 import { DayHero } from './DayHero';
@@ -37,7 +37,7 @@ export function BadgeHero(wallpaperProps) {
     if (!game) return status === 'error' ? null : <DayHeroPlaceholder />;
 
     const leaders = caseLeaders(game);
-    const earned = badgeCase?.earned?.[game.key] || [];
+    const earned = caseEarned(game, badgeCase);
     const next = nextLeader(leaders, earned);
     const shown = next || leaders[leaders.length - 1] || null;
     const studyPath = `/gyms?game=${encodeURIComponent(game.key)}`;
