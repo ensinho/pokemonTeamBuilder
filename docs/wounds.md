@@ -14,6 +14,27 @@ and the **files** touched. Severity tags: `bug` · `dispattern` · `perf` · `se
 
 ## Resolved wounds
 
+### 2026-12-30 — One file that did not arrive blanked the whole app `bug`
+- **Symptom:** offline (or right after a deploy), opening a page whose chunk was not cached left an empty window: no menu, no message, no way back.
+- **Root cause:** no error boundary anywhere, so React unmounted the tree. `React.lazy` also keeps a rejected import forever, so even coming back online did not help without a reload.
+- **Fix:** `<LoadBoundary>` around the routes (reset by the pathname), `<LazyLayer>` around each lazy dialog, `<AppCrash>` around the shell; `lazyView` replaces `React.lazy` and forgets a failure when a retry asks.
+- **Correct pattern:** every lazy chunk is `lazyView` inside a boundary. Do not make the lazy reset itself on failure: React renders once more before it gives the error to a boundary, so it would download forever.
+- **Files:** `src/components/LoadBoundary.jsx`, `src/components/LoadError.jsx`, `src/utils/lazyView.js`, `src/components/AppLayout.jsx`, `src/App.jsx`
+
+### 2026-12-30 — A failed download was drawn as an empty list `bug`
+- **Symptom:** with the data returning 503, Tournaments said "Nenhum torneio ainda", Moves "0 resultados", a detail page "não existe", and Gyms was blank.
+- **Root cause:** the data hooks turned an error into `[]` or `null`, and the views only knew "loading" and "empty".
+- **Fix:** the hooks return `failed` and `retry`; the views draw `<LoadError>` before the empty state.
+- **Correct pattern:** a hook never swallows an error into an empty value. Loading, empty, failed and offline are four states.
+- **Files:** `src/hooks/useStaticData.js`, `useEntityPageData.js`, `useReferenceList.js`, `useUsageStats.js`, `useTournamentData.js`, `useGymLeaders.js`, `src/store/usePokedexStore.js` and their views
+
+### 2026-12-30 — Pages opened halfway down, and Back went forward `bug`
+- **Symptom:** a page opened at the scroll height of the one before it; after the in-app back button, the browser's Back reopened the page just closed; returning to some lists started at the top.
+- **Root cause:** the app scrolls `.app-shell__content`, so neither the browser nor `window.scrollTo` touches it, and each view patched its own case. The back button did `navigate(path)`, a push, with a destination guessed from link state.
+- **Fix:** one trail keyed by history index (`utils/navTrail.js`, `hooks/useNavTrail.js`): the back button is `navigate(-n)`, and `<ScrollKeeper>` restores the height.
+- **Correct pattern:** never scroll to the top in a view's effect, never `navigate(path)` for a back button. See `docs/modules/navigation.md`.
+- **Files:** `src/utils/navTrail.js`, `src/hooks/useNavTrail.js`, `src/hooks/useEntityNavigate.js`, `src/components/ScrollKeeper.jsx`
+
 ### 2026-12-19 — The Champion Challenge's result chart was a sliver on the desktop console `bug`
 - **Symptom:** at 1440 the "Sua chance de vencer" chart above the result was 52 px tall in singles and 9 px in doubles: a thin line under the title, with the "maior virada" card filling the screen. The phone looked fine.
 - **Root cause:** `.ds-report` stacked head, chart (`flex: 1`) and swing card in one column. On the desktop console the top screen is ~3:1 (830×261, `--px` 3.24), so the head and card, sized in `--px`, took almost all the height, and the chart was the flex item that absorbed the shortfall. Doubles made it worse because its swing line ("Turn 1: Sunflora used Earth Power") is longer.
