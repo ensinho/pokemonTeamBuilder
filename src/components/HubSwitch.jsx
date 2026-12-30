@@ -6,6 +6,7 @@ import { useTranslation } from '../hooks/useTranslation';
 import { NAV_HUBS } from '../constants/navHubs';
 import { MascotCompanion } from './MascotCompanion';
 import { useMascotBeat } from '../hooks/useMascotBeat';
+import { useMenuNavigate } from '../hooks/useNavTrail';
 
 /**
  * The meta hub's analyst (2026-11-11): a pose per page — the clipboard for
@@ -51,6 +52,7 @@ export function HubSwitch({ hub, currentPage }) {
     const { t } = useTranslation();
     const setSlot = useHubSlotStore((s) => s.setSlot);
     const slotRef = useCallback((node) => setSlot(node), [setSlot]);
+    const menuNavigate = useMenuNavigate();
     const pages = NAV_HUBS[hub];
     if (!pages) return null;
     return (
@@ -64,6 +66,7 @@ export function HubSwitch({ hub, currentPage }) {
                             <Link
                                 key={page.key}
                                 to={page.path}
+                                onClick={(event) => menuNavigate(page.path, event)}
                                 className={`segmented__item touch-target--y touch-target ${active ? 'is-active' : ''}`}
                                 aria-current={active ? 'page' : undefined}
                             >
