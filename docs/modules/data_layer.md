@@ -230,3 +230,11 @@ The Biblioteca's Items and Abilities pages read one baked file each, never Poké
 - Rebuild both with `npm run data:reference-lists`. Detail pages (`/items/:name`, `/abilities/:name`) still read the full PokéAPI record.
 
 `useReferenceList` takes `matchEntry(entry, slugTerm, rawTerm)` for these lists, so search matches the name, category and effect text ("speed", "rain"), name matches first; with no `loadDetail` it fetches nothing per row. Items also filter by group (`?g=held`). Moves already read `battle-dex.json`.
+
+## Gym leaders (`public/data/gym-leaders.json`)
+
+One entry per game (`kind`: `official` / `hackrom`), kept by hand except **Boundless Black 2**, which
+`node scripts/build-boundless-gyms.mjs` reads from boundlessblack2wiki.com (Normal difficulty; the levels of the other two
+are in each leader's note). It replaces only its own game and stops on any species, move, ability or item the app's lists
+do not know. A leader may carry `chapter` ("Johto"): the Gyms page lists each chapter as its own post-game group, after the
+League. A new hack ROM needs its cover in `LOGO_KEY` (`GymsView.jsx`). Badge orders go up to 40 (`utils/badgeCase.js`).

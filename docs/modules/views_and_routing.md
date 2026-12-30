@@ -186,7 +186,11 @@ links. A swipe navigates with `replace: true`, so ten Pokémon sideways still le
 Two display modes: grid (card thumbnails) and list (compact rows). Controls:
 - Search bar (name filter)
 - Favorite toggle filter
-- Sort: recent / alphabetical
+- Order (`utils/teamSort.js`, tested; the choice is a device habit, `ptbSavedTeamsSort`): last edited, best rating
+  (`rateTeam`, the same grade as everywhere), highest average base stats, name, or **My ranking** — the trainer's own
+  order. The ranking is one list of team ids, `teamRanking` in `useAuthStore` (`ptb:teamRanking` + the preferences doc,
+  the copy touched last wins whole), never a field per team: saving a team replaces its document. Each card then shows its
+  place as a native select (keyboard, phone) and a grip to drag with a mouse; a team never ranked comes last
 - Active team indicator — highlighted card/row
 
 Actions per team: set active, rename, duplicate, share (ShareSnippetModal), delete (ConfirmDialog).

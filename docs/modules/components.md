@@ -365,6 +365,18 @@ answer), the 6×6 duel grid with the picked duel spelled out, and who each side 
 answer to. It says what it ignores (items, abilities, EVs, natures). A new shortcut
 passes its own `source` (the `team_compare_open` event, `analytics.md`).
 
+**Against a gym leader (2026-12-30, asked for by users).** The switch at the top changes the other side to a leader of
+`gym-leaders.json` (game, then leader); `openGymCompare(teamId, source, { game, leader })` opens it there — the "⋯" of a
+saved team and the Gyms page's **Compare with my team**. With no leader named it takes the Badge Case's game and its next
+leader. The roster is `gymRivalTeam` (`utils/gymTeam.js`): a random pool is listed whole, so the grid may have nine
+columns. A leader is identified by `leaderKey` (order + name), **never by order alone** — Sword and Shield share orders.
+`/gyms?game=&leader=` opens the stage on one leader.
+
+### BstTerm (`BstTerm.jsx`, 2026-12-30)
+
+"BST" as a word that opens its meaning (Base Stat Total, with a scale of known Pokémon) on a tap. Use it wherever the
+abbreviation is a label; `/methodology` explains it too.
+
 ## Quiz Components
 
 ### PokemonGenerationQuizCard
