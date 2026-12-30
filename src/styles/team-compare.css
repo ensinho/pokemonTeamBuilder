@@ -38,6 +38,31 @@
     margin-bottom: var(--space-2);
 }
 
+/* The body is a flex column: its scroll must not squash the switch. */
+.team-compare .modal-body > .segmented {
+    flex-shrink: 0;
+}
+
+/* Against a gym leader there are no sides to swap: the team, then the game and
+   its leader. */
+.team-compare__pickers--gym {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+}
+
+@media (max-width: 640px) {
+    .team-compare__pickers--gym {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The game's name is the long one ("Boundless Black 2"). */
+    .team-compare__side--gym {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: var(--space-3);
+    }
+}
+
 /* A phone keeps both pickers on one row; the duel grid below already
    shows every member, so the boxes go. */
 @media (max-width: 640px) {

@@ -19,7 +19,7 @@ import { Mascot } from '../Mascot';
 import { ReceiptRow, ReceiptStamp } from '../mascot/Receipt';
 import { PixelScene } from '../mascot/PixelScene';
 import { SOCIAL_HANDLE, SOCIAL_LINKS } from '../../constants/social';
-import { POKEAPI_SPRITES_BASE } from '../../utils/assetHost';
+import { POKEAPI_SPRITES_BASE, SHOWDOWN_SPRITES_BASE } from '../../utils/assetHost';
 
 const CHAMPIONS_LOGO = getGameLogo('champions');
 
@@ -223,6 +223,33 @@ const MascotShiftVisual = ({ language }) => {
 // Sunday's, Mega Metagross, the one that never changes) over the week's row —
 // six days that change, and the Sunday that is always his.
 const STEVEN_WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+// 1.32.0 — a saved team against a gym leader: the comparison's own grid, small.
+const GYM_COMPARE_TEAM = [448, 94, 6];
+const GYM_COMPARE_LEADER = [623, 477, 609];
+const GYM_COMPARE_CELLS = [['up', 'flat', 'flat'], ['up', 'up', 'down'], ['up', 'down', 'up']];
+const GYM_COMPARE_TONE = { up: 'var(--color-success)', flat: 'var(--color-muted)', down: 'var(--color-danger)' };
+const GymCompareVisual = ({ language }) => (
+    <div className="flex h-[12rem] flex-col items-center justify-center gap-2 bg-bg p-3" aria-hidden="true">
+        <div className="grid grid-cols-4 gap-1">
+            <span className="flex h-9 w-9 items-center justify-center">
+                <img src={`${SHOWDOWN_SPRITES_BASE}/trainers/shauntal.png`} alt="" className="h-9 w-9 object-contain" style={{ imageRendering: 'pixelated' }} />
+            </span>
+            {GYM_COMPARE_LEADER.map((id) => <img key={id} src={`${SPRITE_BASE}/${id}.png`} alt="" className="h-9 w-9 object-contain" style={{ imageRendering: 'pixelated' }} />)}
+            {GYM_COMPARE_TEAM.map((id, row) => (
+                <React.Fragment key={id}>
+                    <img src={`${SPRITE_BASE}/${id}.png`} alt="" className="h-9 w-9 object-contain" style={{ imageRendering: 'pixelated' }} />
+                    {GYM_COMPARE_CELLS[row].map((cell, col) => (
+                        <span key={col} className="flex h-9 w-9 items-center justify-center rounded-md" style={{ background: `color-mix(in srgb, ${GYM_COMPARE_TONE[cell]} 22%, var(--color-surface-raised))` }} />
+                    ))}
+                </React.Fragment>
+            ))}
+        </div>
+        <span className="font-mono text-2xs font-semibold text-muted">
+            {language === 'pt' ? 'seu time × a Shauntal' : 'your team × Shauntal'}
+        </span>
+    </div>
+);
+
 const StevenMegaVisual = ({ language }) => {
     const pt = language === 'pt';
     const days = pt ? ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -995,6 +1022,7 @@ const NOTE_ICONS = {
 };
 
 const NOTE_VISUALS = {
+    gymCompare: GymCompareVisual,
     stevenMega: StevenMegaVisual,
     wrapped: WrappedVisual,
     boxesDex: BoxesDexVisual,

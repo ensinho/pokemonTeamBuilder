@@ -7,11 +7,16 @@ import { getTeamPokemonDisplaySprite } from '../../utils/pokemonSprites';
 import { useTranslation } from '../../hooks/useTranslation';
 import { ShareIcon, ShowdownIcon, StarIcon, TrashIcon } from '../icons';
 import { EmptyState } from '../EmptyState';
-import { Pencil, Check, Plus, Copy, MoreHorizontal, ArrowLeftRight } from 'lucide-react';
+import { Pencil, Check, Plus, Copy, MoreHorizontal, ArrowLeftRight, GripVertical, Trophy } from 'lucide-react';
 import { PcBox } from '../PcBox';
 import { AnchoredPopover } from '../AnchoredPopover';
 import { useActiveTeamStore } from '../../store/useActiveTeamStore';
-import { openTeamCompare } from '../../store/useTeamCompareStore';
+import { openGymCompare, openTeamCompare } from '../../store/useTeamCompareStore';
+import { useAuthStore } from '../../store/useAuthStore';
+import { useReferenceStore } from '../../store/useReferenceStore';
+import { TeamRatingBadge } from '../TeamIdentitySummary';
+import { BstTerm } from '../BstTerm';
+import { DEFAULT_TEAM_SORT, TEAM_SORTS, moveInRanking, rankTeams, sortTeams, teamFigures } from '../../utils/teamSort';
 
 const timestampToDate = (value) => {
     if (!value) return null;
@@ -108,6 +113,7 @@ const TeamRowActions = ({ team, onEdit, onToggleFavorite, onExport, onShare, onD
                         { id: 'active', label: isActive ? `★ ${t('common.active')}` : t('savedTeams.setActive'), icon: <Check className="h-4 w-4" />, onClick: onToggleActive },
                         ...(showPin ? [{ id: 'pin', label: team.isFavorite ? t('savedTeams.unpin') : t('savedTeams.pin'), icon: <StarIcon className="h-4 w-4" isFavorite={team.isFavorite} color="currentColor" />, onClick: () => onToggleFavorite(team) }] : []),
                         { id: 'compare', label: t('teamCompare.openWith'), icon: <ArrowLeftRight className="h-4 w-4" />, onClick: () => openTeamCompare(team.id, 'saved_teams') },
+                        { id: 'compare-gym', label: t('teamCompare.openWithGym'), icon: <Trophy className="h-4 w-4" />, onClick: () => openGymCompare(team.id, 'saved_teams') },
                         { id: 'duplicate', label: t('savedTeams.duplicateBtn'), icon: <Copy className="h-4 w-4" />, onClick: () => onDuplicate?.(team) },
                         { id: 'export', label: t('savedTeams.exportShowdown'), icon: <ShowdownIcon className="h-4 w-4" />, onClick: () => onExport(team) },
                         { id: 'share', label: t('savedTeams.share'), icon: <ShareIcon className="h-4 w-4" />, onClick: () => onShare(team) },
@@ -148,6 +154,50 @@ const readLayout = () => {
     try { return localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'grid'; } catch (_) { return 'grid'; }
 };
 
+// The order is a device habit too; the ranking itself is the account's.
+const SORT_KEY = 'ptbSavedTeamsSort';
+const readSort = () => {
+    try {
+        const saved = localStorage.getItem(SORT_KEY);
+        return TEAM_SORTS.includes(saved) ? saved : DEFAULT_TEAM_SORT;
+    } catch (_) { return DEFAULT_TEAM_SORT; }
+};
+
+// A team's place in the trainer's ranking. The number is a native select, so
+// any place is two taps away and the keyboard reaches it; a mouse can also drag
+// the grip onto another team.
+function RankControl({ team, rank, total, onMove, onDragStart, onDragEnd }) {
+    const { t } = useTranslation();
+    return (
+        <div className="all-teams-view__rank">
+            <span
+                className="all-teams-view__grip"
+                draggable
+                onDragStart={(event) => {
+                    const card = event.currentTarget.closest('article');
+                    if (card) event.dataTransfer.setDragImage(card, 16, 16);
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', team.id);
+                    onDragStart(team.id);
+                }}
+                onDragEnd={onDragEnd}
+                title={t('savedTeams.rankDrag')}
+                aria-hidden="true"
+            >
+                <GripVertical />
+            </span>
+            <select
+                className="select-clean all-teams-view__rank-select"
+                value={rank}
+                onChange={(event) => onMove(team.id, Number(event.target.value) - 1)}
+                aria-label={t('savedTeams.rankAria', { name: team.name })}
+            >
+                {Array.from({ length: total }, (_, i) => <option key={i} value={i + 1}>{`#${i + 1}`}</option>)}
+            </select>
+        </div>
+    );
+}
+
 export function AllTeamsView({ teams, onEdit, onExport, onImportShowdown, onShare, onDuplicate, requestDelete, onToggleFavorite, activeTeamId, setActiveTeamId }) {
     const [layoutMode, setLayoutModeState] = React.useState(readLayout); // 'grid' | 'list'
     const setLayoutMode = (mode) => {
@@ -171,12 +221,75 @@ export function AllTeamsView({ teams, onEdit, onExport, onImportShowdown, onShar
         }, { replace: true });
     }, [setSearchParams]);
 
-    const filteredTeams = React.useMemo(() => {
-        const normalizedSearch = searchTerm.trim().toLowerCase();
-        if (!normalizedSearch) return teams;
+    const [sortMode, setSortModeState] = React.useState(readSort);
+    const setSortMode = (mode) => {
+        setSortModeState(mode);
+        try { localStorage.setItem(SORT_KEY, mode); } catch (_) { /* ignore */ }
+    };
+    const teamRanking = useAuthStore((s) => s.teamRanking);
+    const setTeamRanking = useAuthStore((s) => s.setTeamRanking);
+    const pokemonIndex = useReferenceStore((s) => s.pokemonIndex);
+    const fetchPokemonIndex = useReferenceStore((s) => s.fetchPokemonIndex);
+    React.useEffect(() => { fetchPokemonIndex(); }, [fetchPokemonIndex]);
 
-        return teams.filter((team) => team.name?.toLowerCase().includes(normalizedSearch));
-    }, [teams, searchTerm]);
+    // Each team's rating and base stats, known once the Pokédex index is here.
+    const figures = React.useMemo(() => {
+        if (!pokemonIndex?.length) return new Map();
+        const indexById = new Map(pokemonIndex.map((p) => [p.id, p]));
+        return new Map(teams.map((team) => [team.id, teamFigures(team, indexById)]));
+    }, [teams, pokemonIndex]);
+
+    const filteredTeams = React.useMemo(() => {
+        const sorted = sortTeams(teams, sortMode, { figures, ranking: teamRanking, language });
+        const normalizedSearch = searchTerm.trim().toLowerCase();
+        if (!normalizedSearch) return sorted;
+
+        return sorted.filter((team) => team.name?.toLowerCase().includes(normalizedSearch));
+    }, [teams, searchTerm, sortMode, figures, teamRanking, language]);
+
+    // Ranking: places are counted over every team, so they hold while a search
+    // shows only some of them.
+    const isRanking = sortMode === 'manual' && teams.length > 1;
+    const places = React.useMemo(
+        () => (isRanking ? new Map(rankTeams(teams, teamRanking).map((team, i) => [team.id, i])) : new Map()),
+        [isRanking, teams, teamRanking],
+    );
+    const [draggedId, setDraggedId] = React.useState(null);
+    const [dropId, setDropId] = React.useState(null);
+    const moveTeam = (teamId, position) => setTeamRanking(moveInRanking(teams, teamRanking, teamId, position));
+    const endDrag = () => { setDraggedId(null); setDropId(null); };
+    const dropProps = (team) => (isRanking && draggedId ? {
+        onDragOver: (event) => { event.preventDefault(); if (dropId !== team.id) setDropId(team.id); },
+        onDrop: (event) => {
+            event.preventDefault();
+            if (draggedId !== team.id) moveTeam(draggedId, places.get(team.id));
+            endDrag();
+        },
+    } : {});
+    const dragClass = (team) => `${draggedId === team.id ? 'is-dragged' : ''} ${dropId === team.id && draggedId !== team.id ? 'is-drop' : ''}`;
+    const rankControl = (team) => (
+        <RankControl
+            team={team}
+            rank={places.get(team.id) + 1}
+            total={teams.length}
+            onMove={moveTeam}
+            onDragStart={setDraggedId}
+            onDragEnd={endDrag}
+        />
+    );
+    // The rating is always there; the base stats only when they are the order.
+    const figureList = (team) => {
+        const figure = figures.get(team.id);
+        if (!figure || team.pokemons.length === 0) return null;
+        return (
+            <>
+                <TeamRatingBadge compact score={figure.rating.score} grade={figure.rating.grade} />
+                {sortMode === 'stats' && figure.avgBst !== null && (
+                    <span className="all-teams-view__bst"><BstTerm label={t('builder.bst')} note={t('bst.teamNote')} /> <b>{figure.avgBst}</b></span>
+                )}
+            </>
+        );
+    };
 
     const iconButtonClassName = 'team-builder-icon-button team-builder-icon-button--small';
 
@@ -238,6 +351,15 @@ export function AllTeamsView({ teams, onEdit, onExport, onImportShowdown, onShar
                             </button>
                         ) : null}
 
+                        <select
+                            className="select-clean all-teams-view__sort"
+                            value={sortMode}
+                            onChange={(event) => setSortMode(event.target.value)}
+                            aria-label={t('savedTeams.sortLabel')}
+                        >
+                            {TEAM_SORTS.map((mode) => <option key={mode} value={mode}>{t(`savedTeams.sort.${mode}`)}</option>)}
+                        </select>
+
                         <div className="all-teams-view__layout-toggle segmented" role="group" aria-label={language === 'pt' ? 'Visualização' : 'Layout'}>
                             <button
                                 type="button"
@@ -259,12 +381,15 @@ export function AllTeamsView({ teams, onEdit, onExport, onImportShowdown, onShar
                     </div>
                 </div>}
 
+                {isRanking && filteredTeams.length > 0 && <p className="all-teams-view__rank-hint">{t(window.matchMedia?.('(pointer: coarse)').matches ? 'savedTeams.rankHintTouch' : 'savedTeams.rankHint')}</p>}
+
                 {filteredTeams.length > 0 ? (
                     layoutMode === 'grid' ? (
                         <div className="all-teams-view__grid motion-stagger">
                             {filteredTeams.map((team) => (
-                                <article key={team.id} className="team-builder-recent-card team-builder-recent-card--wide all-teams-view__card">
+                                <article key={team.id} className={`team-builder-recent-card team-builder-recent-card--wide all-teams-view__card ${dragClass(team)}`} {...dropProps(team)}>
                                     <div className="all-teams-view__card-head">
+                                        {isRanking && rankControl(team)}
                                         <div className="min-w-0 flex-1">
                                             <div className="all-teams-view__card-heading">
                                                 <Link to={`/teams/${team.id}`} className="team-builder-recent-card__title all-teams-view__card-title text-left hover:text-primary transition-colors">{team.name}</Link>
@@ -276,6 +401,7 @@ export function AllTeamsView({ teams, onEdit, onExport, onImportShowdown, onShar
                                                 <span className="all-teams-view__meta-pill">
                                                     {language === 'pt' ? `${team.pokemons.length} ${team.pokemons.length === 1 ? 'membro' : 'membros'}` : `${team.pokemons.length} ${team.pokemons.length === 1 ? 'member' : 'members'}`}
                                                 </span>
+                                                {figureList(team)}
                                             </div>
                                         </div>
 
@@ -334,13 +460,13 @@ export function AllTeamsView({ teams, onEdit, onExport, onImportShowdown, onShar
                                 const statusType = pokemonCount === 6 ? 'success' : pokemonCount === 0 ? 'outline' : 'accent';
                                 
                                 return (
-                                    <article key={team.id} className="all-teams-view__list-item">
-                                        <div className="all-teams-view__list-item-connector">
+                                    <article key={team.id} className={`all-teams-view__list-item ${dragClass(team)}`} {...dropProps(team)}>
+                                        {isRanking ? rankControl(team) : <div className="all-teams-view__list-item-connector">
                                             <span className="all-teams-view__list-item-index">
                                                 {(idx + 1).toString().padStart(2, '0')}
                                             </span>
                                             <div className="all-teams-view__list-item-line" />
-                                        </div>
+                                        </div>}
                                         
                                         <div className="all-teams-view__list-item-main">
                                             <div className="all-teams-view__list-item-info">
@@ -354,6 +480,7 @@ export function AllTeamsView({ teams, onEdit, onExport, onImportShowdown, onShar
                                                     <span className="mx-1">•</span>
                                                     <span>{language === 'pt' ? `${pokemonCount} ${pokemonCount === 1 ? 'membro' : 'membros'}` : `${pokemonCount} ${pokemonCount === 1 ? 'member' : 'members'}`}</span>
                                                 </div>
+                                                <div className="all-teams-view__meta-list mt-1">{figureList(team)}</div>
                                             </div>
                                             
                                             <div className="all-teams-view__list-item-preview">

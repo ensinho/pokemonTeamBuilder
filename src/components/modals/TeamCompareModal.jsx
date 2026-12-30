@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, ArrowUpRight, Plus, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, Plus, Trophy, X } from 'lucide-react';
 
 import '../../styles/team-compare.css';
 import { PcBox } from '../PcBox';
@@ -12,6 +12,9 @@ import { TeamRatingBadge } from '../TeamIdentitySummary';
 import { useModalA11y } from '../../hooks/useModalA11y';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useBattleDex } from '../../hooks/useBattleDex';
+import { useGymLeaders } from '../../hooks/useGymLeaders';
+import { useAuthStore } from '../../store/useAuthStore';
+import { LoadError } from '../LoadError';
 import { useReferenceStore } from '../../store/useReferenceStore';
 import { useFirestoreTeamsStore } from '../../store/useFirestoreTeamsStore';
 import { useTeamCompareStore } from '../../store/useTeamCompareStore';
@@ -19,6 +22,8 @@ import { getTeamPokemonDisplaySprite } from '../../utils/pokemonSprites';
 import { resolveMembers } from '../../utils/homeStatus';
 import { analyzeTeam, rateTeam } from '../../utils/teamAnalysis';
 import { compareTeams } from '../../utils/teamMatchup';
+import { caseGame, nextLeader } from '../../utils/badgeCase';
+import { gymResolver, gymRivalTeam, leaderKey } from '../../utils/gymTeam';
 
 const MULTIPLIER_LABEL = { 0: '0×', 0.25: '¼×', 0.5: '½×', 1: '1×', 2: '2×', 4: '4×' };
 const multiplierLabel = (m) => MULTIPLIER_LABEL[m] ?? `${m}×`;
@@ -43,6 +48,45 @@ function TeamSide({ id, label, team, teams, otherId, onChange }) {
                 <select className="select-clean" value={id || ''} onChange={(e) => onChange(e.target.value)}>
                     {teams.map((tm) => (
                         <option key={tm.id} value={tm.id} disabled={tm.id === otherId}>{tm.name}</option>
+                    ))}
+                </select>
+            </label>
+            {team && (
+                <PcBox
+                    members={team.members}
+                    size="sm"
+                    className="team-compare__box"
+                    label={t('teamCompare.boxLabel', { name: team.name, n: team.members.length })}
+                />
+            )}
+        </div>
+    );
+}
+
+// The other side when it is a gym leader: the game, then who in it.
+function GymSide({ games, game, leader, team, onChange }) {
+    const { t } = useTranslation();
+    const groups = [
+        { key: 'official', games: games.filter((g) => g.kind !== 'hackrom') },
+        { key: 'hacks', games: games.filter((g) => g.kind === 'hackrom') },
+    ];
+    return (
+        <div className="team-compare__side team-compare__side--gym">
+            <label className="field">
+                <span className="field-label">{t('teamCompare.gymGame')}</span>
+                <select className="select-clean" value={game?.key || ''} onChange={(e) => onChange({ game: e.target.value, leader: null })}>
+                    {groups.map((group) => (
+                        <optgroup key={group.key} label={t(`teamCompare.gymGroup.${group.key}`)}>
+                            {group.games.map((g) => <option key={g.key} value={g.key}>{g.label}</option>)}
+                        </optgroup>
+                    ))}
+                </select>
+            </label>
+            <label className="field">
+                <span className="field-label">{t('teamCompare.gymLeader')}</span>
+                <select className="select-clean" value={leader ? leaderKey(leader) : ''} onChange={(e) => onChange({ game: game.key, leader: e.target.value })}>
+                    {(game?.leaders || []).map((l) => (
+                        <option key={leaderKey(l)} value={leaderKey(l)}>{`${l.name} · ${l.city || l.gym || game.region}`}</option>
                     ))}
                 </select>
             </label>
@@ -107,14 +151,18 @@ function ThreatList({ title, threats }) {
 }
 
 /**
- * Two saved teams, head to head (src/utils/teamMatchup.js). A dialog, opened
- * from wherever a saved team is shown — `openTeamCompare(id, source)` — so the
- * comparison never costs a page of its own.
+ * A saved team head to head (src/utils/teamMatchup.js) with another one, or
+ * with a gym leader's roster (2026-12-30, asked for by users). A dialog, opened
+ * from wherever a saved team is shown — `openTeamCompare(id, source)`,
+ * `openGymCompare(id, source, rival)` — so it never costs a page of its own.
  */
 export function TeamCompareModal() {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { leftId, rightId, close, setLeft, setRight } = useTeamCompareStore();
+    const { leftId, rightId, against, rival, close, setLeft, setRight, setAgainst, setRival } = useTeamCompareStore();
+    const vsGym = against === 'gym';
+    const { games, failed: gymsFailed, retry: retryGyms } = useGymLeaders({ enabled: vsGym });
+    const badgeCase = useAuthStore((s) => s.badgeCase);
     const savedTeams = useFirestoreTeamsStore((s) => s.savedTeams);
     const activeTeamId = useFirestoreTeamsStore((s) => s.activeTeamId);
     const pokemonIndex = useReferenceStore((s) => s.pokemonIndex);
@@ -142,7 +190,21 @@ export function TeamCompareModal() {
         return { id: team.id, name: team.name, members, rating: rateTeam(teamAnalysis, members.length) };
     }, [typesById]);
     const sideA = React.useMemo(() => sideOf(left), [sideOf, left]);
-    const sideB = React.useMemo(() => sideOf(right), [sideOf, right]);
+
+    // The leader: the one asked for, else the next one of the trainer's Badge Case.
+    const game = games.find((g) => g.key === rival.game) || caseGame(games, badgeCase);
+    const leader = game
+        ? game.leaders.find((l) => leaderKey(l) === rival.leader)
+            || nextLeader(game.leaders, badgeCase?.earned?.[game.key])
+            || game.leaders[0]
+        : null;
+    const resolve = React.useMemo(() => gymResolver(pokemonIndex || []), [pokemonIndex]);
+    const gymTeam = React.useMemo(
+        () => (vsGym && leader && pokemonIndex?.length ? gymRivalTeam(leader, resolve) : null),
+        [vsGym, leader, resolve, pokemonIndex],
+    );
+
+    const sideB = React.useMemo(() => sideOf(vsGym ? gymTeam : right), [sideOf, vsGym, gymTeam, right]);
 
     const ready = Boolean(dex) && indexById.size > 0;
     const result = React.useMemo(() => (
@@ -155,15 +217,29 @@ export function TeamCompareModal() {
     React.useEffect(() => { setCell(result ? firstCell(result.grid) : null); }, [result]);
 
     const openTeam = (team) => { close(); navigate(`/teams/${team.id}`); };
+    const openLeader = () => { close(); navigate(`/gyms?game=${game.key}&leader=${leaderKey(leader)}`); };
     const buildTeam = () => { close(); navigate('/builder'); };
 
     const nameA = sideA?.name || '';
     const nameB = sideB?.name || '';
-    const selected = result && cell ? { a: result.a[cell[0]], b: result.b[cell[1]], d: result.grid[cell[0]][cell[1]] } : null;
+    // The render right after a side changes still holds the old cell, which a
+    // smaller roster (a leader's nine → another's five) may not have.
+    const selected = result && cell && result.grid[cell[0]]?.[cell[1]] ? { a: result.a[cell[0]], b: result.b[cell[1]], d: result.grid[cell[0]][cell[1]] } : null;
     const resultWord = (winner) => t(`teamCompare.${winner === 'a' ? 'win' : winner === 'b' ? 'loss' : 'even'}`);
 
     let body;
-    if (savedTeams.length < 2) {
+    if (vsGym && savedTeams.length === 0) {
+        body = (
+            <EmptyState
+                compact
+                title={t('teamCompare.needOneTitle')}
+                message={t('teamCompare.needOneDesc')}
+                action={{ label: t('teamCompare.needTwoAction'), onClick: buildTeam, icon: <Plus className="w-4 h-4" /> }}
+            />
+        );
+    } else if (vsGym && gymsFailed) {
+        body = <LoadError title={t('loadError.gyms')} onRetry={retryGyms} />;
+    } else if (!vsGym && savedTeams.length < 2) {
         body = (
             <EmptyState
                 compact
@@ -300,7 +376,11 @@ export function TeamCompareModal() {
                     <ThreatList title={t('teamCompare.threatsTo', { name: nameB })} threats={result.threatsToB} />
                 </section>
 
-                <p className="team-compare__basis">{t('teamCompare.basis')}</p>
+                <p className="team-compare__basis">
+                    {t('teamCompare.basis')}
+                    {vsGym && ` ${t('teamCompare.basisGym')}`}
+                    {vsGym && leader?.poolPick ? ` ${t('teamCompare.basisPool', { n: leader.poolPick })}` : ''}
+                </p>
             </>
         );
     }
@@ -327,7 +407,21 @@ export function TeamCompareModal() {
                 </div>
 
                 <div className="modal-body custom-scrollbar">
-                    {savedTeams.length >= 2 && (
+                    <div className="segmented segmented--quiet segmented--block" role="group" aria-label={t('teamCompare.againstLabel')}>
+                        <button type="button" className="segmented__item touch-target touch-target--y" aria-pressed={!vsGym} onClick={() => setAgainst('teams')}>
+                            {t('teamCompare.againstTeams')}
+                        </button>
+                        <button type="button" className="segmented__item touch-target touch-target--y" aria-pressed={vsGym} onClick={() => setAgainst('gym')}>
+                            <Trophy aria-hidden="true" /> {t('teamCompare.againstGym')}
+                        </button>
+                    </div>
+                    {vsGym && savedTeams.length > 0 && games.length > 0 && (
+                        <div className="team-compare__pickers team-compare__pickers--gym">
+                            <TeamSide id={left?.id} label={t('teamCompare.sideA')} team={sideA} teams={savedTeams} onChange={setLeft} />
+                            <GymSide games={games} game={game} leader={leader} team={sideB} onChange={setRival} />
+                        </div>
+                    )}
+                    {!vsGym && savedTeams.length >= 2 && (
                         <div className="team-compare__pickers">
                             <TeamSide id={left?.id} label={t('teamCompare.sideA')} team={sideA} teams={savedTeams} otherId={right?.id} onChange={setLeft} />
                             <button
@@ -345,13 +439,13 @@ export function TeamCompareModal() {
                     {body}
                 </div>
 
-                {result && left && right && (
+                {result && left && (vsGym ? leader : right) && (
                     <div className="modal-footer modal-footer--ruled">
                         <button type="button" className="btn btn-ghost btn-sm" onClick={() => openTeam(left)}>
                             <span className="btn__label">{t('teamCompare.viewTeam', { name: left.name })}</span> <ArrowUpRight aria-hidden="true" />
                         </button>
-                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => openTeam(right)}>
-                            <span className="btn__label">{t('teamCompare.viewTeam', { name: right.name })}</span> <ArrowUpRight aria-hidden="true" />
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => (vsGym ? openLeader() : openTeam(right))}>
+                            <span className="btn__label">{t('teamCompare.viewTeam', { name: nameB })}</span> <ArrowUpRight aria-hidden="true" />
                         </button>
                     </div>
                 )}
