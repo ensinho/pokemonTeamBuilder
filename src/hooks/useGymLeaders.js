@@ -7,6 +7,6 @@ const NO_GAMES = [];
  * by the Gyms & Trainers view. Returns the games array + ready status.
  */
 export function useGymLeaders() {
-    const { data, status } = useStaticData('gym-leaders.json');
-    return { games: Array.isArray(data?.games) ? data.games : NO_GAMES, status };
+    const { data, status, failed, retry } = useStaticData('gym-leaders.json');
+    return { games: Array.isArray(data?.games) ? data.games : NO_GAMES, status, failed, retry };
 }

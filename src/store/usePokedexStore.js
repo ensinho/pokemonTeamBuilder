@@ -1,7 +1,5 @@
 import { create } from 'zustand';
 import { loadPokemonIndex, loadGames } from '../services/pokemonDataCache';
-import { toast } from './useToastStore';
-import { t } from '../utils/translate';
 import { useFirestoreTeamsStore } from './useFirestoreTeamsStore';
 import { matchesPokemonSearch } from '../utils/pokemonSprites';
 import { buildListSignature } from '../utils/pokedexListKey';
@@ -107,6 +105,7 @@ export const usePokedexStore = create((set, get) => ({
     listSignature: '',   // identity of the list currently in `filteredPokemons`
     hasMore: true,
     isLoading: false,
+    loadFailed: false,     // the index did not arrive: not an empty search
     isFetchingMore: false,
     gameSets: null,        // Game key -> Set of national-dex ids (loaded once)
 
@@ -160,7 +159,7 @@ export const usePokedexStore = create((set, get) => ({
         // so raising `isLoading` on a refilter only swapped the grid for the
         // loader for one frame and remounted every card — on every debounced
         // keystroke of a search (docs/wounds.md 2026-09-24, backlog 13).
-        if (!hasBuiltList) set({ isLoading: true });
+        if (!hasBuiltList) set({ isLoading: true, loadFailed: false });
 
         try {
             const all = await getFullIndex();
@@ -217,14 +216,13 @@ export const usePokedexStore = create((set, get) => ({
                 pokemons: filtered.slice(0, visibleCount),
                 visibleCount,
                 hasMore: filtered.length > visibleCount,
+                loadFailed: false,
             });
             hasBuiltList = true;
         } catch (error) {
             console.error("Error loading Pokémon index:", error);
-            toast.error(t('toast.pokedexLoadError'), {
-                actions: [{ label: t('toast.retry'), onClick: () => window.location.reload() }],
-            });
-            set({ pokemons: [], filteredPokemons: [], hasMore: false, visibleCount: PAGE_SIZE });
+            // The grid's own place says it and offers the retry (<LoadError>).
+            set({ pokemons: [], filteredPokemons: [], hasMore: false, visibleCount: PAGE_SIZE, loadFailed: true });
         } finally {
             set({ isLoading: false });
         }

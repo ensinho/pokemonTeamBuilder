@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 
 import {
@@ -62,6 +62,10 @@ export function usePokemonDetailData({
     const [prevoApiMoves, setPrevoApiMoves] = useState([]);
     const [encounters, setEncounters] = useState([]);
     const [isEncountersLoading, setIsEncountersLoading] = useState(false);
+    // A request did not make it: the page says so instead of loading forever.
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [loadAttempt, setLoadAttempt] = useState(0);
+    const retryLoad = useCallback(() => setLoadAttempt((n) => n + 1), []);
     const [locationsVersionFilter, setLocationsVersionFilter] = useState('all');
     const [showShiny, setShowShiny] = useState(false);
     const [evolutionDetails, setEvolutionDetails] = useState([]);
@@ -85,6 +89,7 @@ export function usePokemonDetailData({
         let cancelled = false;
         (async () => {
             setIsEncountersLoading(true);
+            setLoadFailed(false);
             setEncounters([]);
             setEvolutionDetails([]);
             setForms([]);
@@ -146,12 +151,13 @@ export function usePokemonDetailData({
                 setEncounters(encounterData || []);
             } catch (err) {
                 console.error('Failed to load details and encounters data', err);
+                if (!cancelled) setLoadFailed(true);
             } finally {
                 if (!cancelled) setIsEncountersLoading(false);
             }
         })();
         return () => { cancelled = true; };
-    }, [selectedPokemon, db, pokemonDetailsCache, setPokemonDetailsCache]);
+    }, [selectedPokemon, db, pokemonDetailsCache, setPokemonDetailsCache, loadAttempt]);
 
     // Evolution chain.
     useEffect(() => {
@@ -503,6 +509,9 @@ export function usePokemonDetailData({
         selectedMoveVersion,
         setSelectedMoveVersion,
         resolvedMoves,
+
+        loadFailed,
+        retryLoad,
 
         // Derived display values
         typeDefenses,
