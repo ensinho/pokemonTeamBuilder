@@ -207,7 +207,7 @@
     border: none;
     border-radius: var(--radius-full);
     background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font: inherit;
     font-family: var(--font-display);
     font-size: var(--text-xs);
@@ -240,7 +240,6 @@
 
 .pokepuzzle-hint-btn__count {
     font-variant-numeric: tabular-nums;
-    opacity: 0.75;
 }
 
 /* Every hint card holds the same height, so switching tabs never moves the
@@ -1325,7 +1324,7 @@
 }
 
 .puzzle-day__bar.is-mine .puzzle-day__label {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 .puzzle-day__grids {

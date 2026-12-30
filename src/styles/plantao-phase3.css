@@ -965,8 +965,14 @@
 }
 
 @media (max-width: 479px) {
+    /* Off the pill, still its name: the number alone says nothing aloud. */
     .daily-mime__clue-pill-label {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 
     .daily-mime__clue-pill {

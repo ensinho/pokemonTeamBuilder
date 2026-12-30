@@ -192,6 +192,7 @@
 .team-builder-icon-button:focus-visible,
 .team-builder-type-button:focus-visible,
 .team-builder-mobile-card:focus-visible,
+.team-builder-mobile-card:has(> .card-hit:focus-visible),
 .team-builder-mobile-slot:focus-visible {
     outline: none;
     box-shadow: var(--ring-logo);

@@ -112,7 +112,7 @@
 }
 
 .badge-case__link {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font-weight: 600;
 }
 

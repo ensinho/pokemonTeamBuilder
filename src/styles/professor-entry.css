@@ -46,7 +46,7 @@
     margin: 0 0 var(--space-1);
     font-size: var(--text-xs);
     font-weight: var(--weight-semibold);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 .professor-entry__text {

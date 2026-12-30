@@ -69,14 +69,6 @@ export const PokemonCard = React.memo(function PokemonCard({
         onAddToTeam?.(details);
     };
 
-    const handleKeyDown = (e) => {
-        if (e.target !== e.currentTarget) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            primaryAction?.(details);
-        }
-    };
-
     const hasSynergy = !!synergyReason;
     const { Icon: ReasonIcon, color: reasonColor } = hasSynergy ? reasonVisual(synergyReason) : {};
 
@@ -84,10 +76,6 @@ export const PokemonCard = React.memo(function PokemonCard({
         <div
             ref={lastRef}
             onClick={handleCardClick}
-            onKeyDown={handleKeyDown}
-            role="button"
-            tabIndex={0}
-            aria-label={addOnClick ? t('builder.addToTeamAria', { name: details.name }) : `View details for ${details.name}`}
             className={`pokemon-card group ${addOnClick ? 'pokemon-card--picker' : ''} ${hasSynergy ? 'pokemon-card--synergy' : isSuggested ? 'pokemon-card--suggested' : ''}  ${isSelected ? 'pokemon-card--selected' : ''}`}
             // --card-type: the first type's canon colour, for the platform the sprite
             // stands on (pokemon-card.css) — the games' battle base, toned.
@@ -96,6 +84,14 @@ export const PokemonCard = React.memo(function PokemonCard({
                 ...(typeColors[details.types?.[0]] ? { '--card-type': typeColors[details.types[0]] } : null),
             }}
         >
+            {/* The keyboard's and the screen reader's way in: its click bubbles
+                to the card. A card that is itself a button cannot hold the info
+                and star buttons (nested controls are skipped by readers). */}
+            <button
+                type="button"
+                className="card-hit"
+                aria-label={t(addOnClick ? 'builder.addToTeamAria' : 'pokedex.viewDetailsAria', { name: details.name })}
+            />
             <div className="pokemon-card__topbar">
                 <div className="pokemon-card__types">
                     <span className="pokemon-card__dex-number" title={`#${details.id}`}>
@@ -137,8 +133,8 @@ export const PokemonCard = React.memo(function PokemonCard({
                             className={`pokemon-card__favorite ${
                                 isFavorite ? 'is-active' : ''
                             }  ${shiny.isBursting ? 'is-bursting' : ''}`}
-                            aria-label={isFavorite ? `Remove ${details.name} from favorites` : `Add ${details.name} to favorites`}
-                            title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                            aria-label={t(isFavorite ? 'pokedex.removeFavoriteAria' : 'pokedex.addFavoriteAria', { name: details.name })}
+                            title={t(isFavorite ? 'pokedex.removeFavoriteAria' : 'pokedex.addFavoriteAria', { name: details.name })}
                         >
                             <StarIcon className="w-4 h-4" isFavorite={isFavorite} color="currentColor" />
                             {shiny.burst}
@@ -179,7 +175,7 @@ export const PokemonCard = React.memo(function PokemonCard({
                     onClick={handleAddClick}
                     type="button"
                     className="pokemon-card__action"
-                    aria-label={`Add ${details.name} to team`}
+                    aria-label={t('builder.addToTeamAria', { name: details.name })}
                 >
                     <PlusIcon className="w-3 h-3" />
                     Add

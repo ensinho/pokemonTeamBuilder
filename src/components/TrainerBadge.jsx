@@ -44,7 +44,7 @@ export function TrainerBadge({
             onBlur={() => setIsHovered(false)}
             onClick={onClick}
             tabIndex={tabIndex}
-            role={role}
+            role={role || 'img'}
             aria-label={ariaLabel || badgeName}
             style={{ display: 'inline-flex', verticalAlign: 'middle' }}
         >

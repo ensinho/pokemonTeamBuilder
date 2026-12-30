@@ -130,8 +130,8 @@
     font-weight: var(--weight-semibold);
     line-height: 1.2;
     color: var(--color-fg);
-    text-transform: capitalize;
 }
+.edv-figure dd::first-letter { text-transform: uppercase; }
 .edv-figure dt {
     font-size: var(--text-xs);
     color: var(--color-muted);

@@ -123,7 +123,7 @@ export function CheckinWeek({ onOpenRewards, onOpenStreak }) {
 
     return (
         <section className="checkin-week" data-heat={heat} aria-label={t('rewards.checkin.title')}>
-            <button type="button" className="checkin-week__head" onClick={onOpenStreak} aria-label={`${run} ${run === 1 ? t('checkinWeek.streak.day') : t('checkinWeek.streak.days')} · ${t(`checkinWeek.heat.h${heat}`)} · ${t('checkinWeek.streak.open')}`}>
+            <button type="button" className="checkin-week__head" onClick={onOpenStreak} aria-label={`${run} ${run === 1 ? t('checkinWeek.streak.day') : t('checkinWeek.streak.days')} · ${t(`checkinWeek.heat.h${heat}`)} · ${heat > 0 && goal ? `${t('checkinWeek.streak.toGoal', { n: goal - run, goal })} · ` : ''}${t('checkinWeek.streak.open')}`}>
                 <span className="checkin-week__fire" aria-hidden="true">
                     <Flame key={flare} className={`checkin-week__flame ${flare ? 'is-flaring' : ''}`} />
                     {heat >= 3 && <Flame className="checkin-week__flame checkin-week__flame--echo" />}

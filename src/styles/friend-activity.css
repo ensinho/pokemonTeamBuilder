@@ -567,5 +567,5 @@
 }
 
 .center-today__weekly:hover .center-today__weekly-theme {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
