@@ -25,10 +25,13 @@ const VERSION_GROUP_LABELS = {
     'the-isle-of-armor': 'The Isle of Armor',
     'the-crown-tundra': 'The Crown Tundra',
     'brilliant-diamond-and-shining-pearl': 'Brilliant Diamond / Shining Pearl',
+    'brilliant-diamond-shining-pearl': 'Brilliant Diamond / Shining Pearl',
     'legends-arceus': 'Legends: Arceus',
     'scarlet-violet': 'Scarlet / Violet',
     'the-teal-mask': 'The Teal Mask',
     'the-indigo-disk': 'The Indigo Disk',
+    'legends-za': 'Legends: Z-A',
+    'mega-dimension': 'Mega Dimension',
 };
 
 const titleCase = (slug = '') =>

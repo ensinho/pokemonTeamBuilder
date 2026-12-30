@@ -177,8 +177,8 @@ export const FooterFeedback = ({ db, userId, userEmail, displayName, showToast, 
                     onClick={handleToggleLike}
                     disabled={!db || !userId || isToggling}
                     aria-pressed={hasLiked}
-                    aria-label={hasLiked ? 'Remove your like' : 'Like this app'}
-                    title={hasLiked ? 'You liked this' : 'Like this app'}
+                    aria-label={`${likeCount ?? ''} ${t(hasLiked ? 'layout.removeLike' : 'layout.likeApp')}`.trim()}
+                    title={t(hasLiked ? 'layout.removeLike' : 'layout.likeApp')}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 min-h-[24px] text-xs font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${hasLiked ? 'border-primary bg-primary text-on-primary hover:opacity-90' : 'border-surface-raised bg-surface-raised text-muted hover:text-fg hover:border-border-hover'}`}
                 >
                     <HeartIcon color="currentColor" className="w-3.5 h-3.5 shrink-0" />

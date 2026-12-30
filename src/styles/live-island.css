@@ -9,10 +9,11 @@
    together. The card opens toward the page, away from the edge.
    ============================================================ */
 
-/* The island's material, shared by the floating island and the Champion
-   console's chip (IslandChip.jsx). */
+/* The island's material, shared by the floating island, the Champion
+   console's chip (IslandChip.jsx) and his face in the dock (DockTab.jsx). */
 .live-island,
-.island-chip {
+.island-chip,
+.app-shell__tab-face {
     --island-bg: color-mix(in srgb, var(--brand-ink) 35%, var(--brand-black));
     --island-fg: var(--mascot-white);
     --island-muted: color-mix(in srgb, var(--mascot-white) 64%, var(--brand-black));
@@ -76,7 +77,8 @@ html[data-island] .app-shell__content { --island-room: calc(var(--control-h-md) 
     box-shadow: var(--shadow-lg);
     font: 600 0.82rem/1 var(--font-body);
     cursor: pointer;
-    transition: scale var(--duration-press) var(--ease-out), background-color var(--duration-fast) var(--ease-smooth);
+    transition: scale var(--duration-press) var(--ease-out), background-color var(--duration-fast) var(--ease-smooth),
+                opacity var(--duration-fast) var(--ease-out), translate var(--duration-slow) var(--ease-out), visibility var(--duration-slow);
 }
 .live-island__pill:active { scale: var(--press-scale); }
 .live-island__pill:hover { background: color-mix(in srgb, var(--island-fg) 8%, var(--island-bg)); }
@@ -194,6 +196,35 @@ html[data-island] .app-shell__content { --island-room: calc(var(--control-h-md) 
 .live-island__game-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .live-island__game-state { color: var(--island-muted); font: 500 0.72rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
 .live-island__game.is-done .live-island__game-state { color: color-mix(in srgb, var(--pip) 60%, var(--island-fg)); }
+
+/* ── Tucked into the dock (2026-12-30) ─────────────────────────────────────
+   While the pill would cover a page's primary button it sinks into the Jogos
+   tab: his face in a disc of the island's black, the day's figure after the
+   word. Transform and opacity only; the page keeps the island's room, so
+   nothing moves under it. */
+.live-island.is-docked .live-island__pill {
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.6;
+    translate: 0 var(--space-8);
+}
+.app-shell__tab-icon .app-shell__tab-face.mascot {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: var(--space-0_5);
+    border-radius: var(--radius-full);
+    background: var(--island-bg);
+}
+.app-shell__tab-figure {
+    font: 700 1em/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .app-shell__tab-face { animation: island-open var(--duration-pop) var(--ease-pop) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .live-island__pill { transition: none; }
+}
 
 /* ── On the Champion's console (IslandChip.jsx, 2026-11-17) ────────────────
    A chip in the console's bar: his face and the day's pips (the bar's own

@@ -765,8 +765,8 @@ export function DamageCalculatorView() {
                 {/* Nature + stats */}
                 <div className="dmg-subpanel bg-bg/40 p-2.5 rounded-lg border border-border">
                     <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-border">
-                        <label className="dmg-field__label mb-0 shrink-0">{t('damageCalc.nature')}</label>
-                        <select className="dmg-select text-xs py-1 max-w-[13rem]" value={pState.nature} onChange={(e) => setP(prev => ({ ...prev, nature: e.target.value }))}>
+                        <label htmlFor={`dmg-${side}-nature`} className="dmg-field__label mb-0 shrink-0">{t('damageCalc.nature')}</label>
+                        <select id={`dmg-${side}-nature`} className="dmg-select text-xs py-1 max-w-[13rem]" value={pState.nature} onChange={(e) => setP(prev => ({ ...prev, nature: e.target.value }))}>
                             {NATURE_OPTIONS.map(n => <option key={n.value} value={n.value}>{n.label}</option>)}
                         </select>
                     </div>
@@ -785,8 +785,8 @@ export function DamageCalculatorView() {
                     for both ("Saudáve…", "(Sem Habilidade / Ne…" — audit 2026-11-09). */}
                 <div className="grid grid-cols-1 2xl:grid-cols-2 gap-2 items-start">
                     <div>
-                        <label className="dmg-field__label">{t('damageCalc.ability')}</label>
-                        <select className="dmg-select text-xs" value={pState.ability} onChange={(e) => setP(prev => ({ ...prev, ability: e.target.value }))}>
+                        <label htmlFor={`dmg-${side}-ability`} className="dmg-field__label">{t('damageCalc.ability')}</label>
+                        <select id={`dmg-${side}-ability`} className="dmg-select text-xs" value={pState.ability} onChange={(e) => setP(prev => ({ ...prev, ability: e.target.value }))}>
                             {pState.ability && !pState.abilitiesList.some(a => a.name === pState.ability) && !BATTLE_ABILITIES.some(a => a.value === pState.ability) && (
                                 <option value={pState.ability}>{capitalize(pState.ability)}</option>
                             )}

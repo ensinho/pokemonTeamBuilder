@@ -5,7 +5,7 @@ import { releaseVelocity, shouldDismissSheet } from '../utils/sheetDismiss';
 /**
  * Everything a dialog needs from the platform, attached to its panel node:
  *
- *  - Escape closes it.
+ *  - Escape closes it, and so does Android's Back (CloseWatcher).
  *  - Focus moves in on open and returns to where it was on close.
  *  - On a phone it behaves as a sheet: drag it down by its top edge to dismiss.
  *  - When React removes it, it leaves on an exit animation instead of vanishing.
@@ -54,19 +54,27 @@ function prefersReducedMotion() {
         && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
+// The dialogs on screen, oldest first. Escape and Back answer to the last one:
+// a confirmation over an editor closes alone, not together with the editor.
+const openDialogs = [];
+
 function attachDialog(node, close) {
     const previouslyFocused = document.activeElement;
     const state = { dismissedByDrag: false };
 
+    openDialogs.push(node);
     focusInitial(node);
 
     const onKey = (event) => {
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && !event.defaultPrevented && openDialogs[openDialogs.length - 1] === node) {
             event.stopPropagation();
+            // Handled here: the browser must not also signal the watcher below.
+            event.preventDefault();
             close();
         }
     };
     document.addEventListener('keydown', onKey);
+    const stopWatchingBack = watchSystemBack(node, close);
 
     const detachDrag = node.matches(SHEET_PANEL)
         ? attachSheetDrag(node, () => { state.dismissedByDrag = true; close(); })
@@ -76,11 +84,38 @@ function attachDialog(node, close) {
     // document — by the time the removal can be observed, it is gone.
     return () => {
         document.removeEventListener('keydown', onKey);
+        stopWatchingBack();
+        openDialogs.splice(openDialogs.indexOf(node), 1);
         detachDrag?.();
         if (!state.dismissedByDrag) leaveOnExitAnimation(node);
         if (previouslyFocused && typeof previouslyFocused.focus === 'function' && previouslyFocused.isConnected) {
             previouslyFocused.focus({ preventScroll: true });
         }
+    };
+}
+
+// Android's Back (button or edge swipe) with a dialog open used to leave the
+// page under it. The browser hands that gesture to the newest CloseWatcher
+// (Chrome and Edge 126+); elsewhere this is a no-op and Back stays navigation.
+// No history entries are pushed for it: a fake entry is one more Back the
+// trainer has to press after closing the dialog any other way.
+function watchSystemBack(node, close) {
+    if (typeof window === 'undefined' || typeof window.CloseWatcher !== 'function') return () => {};
+    let watcher = null;
+    const watch = () => {
+        watcher = new window.CloseWatcher();
+        watcher.onclose = () => {
+            watcher = null;
+            close();
+            // A dialog may decline (it asks before discarding): keep listening.
+            window.setTimeout(() => { if (node.isConnected && openDialogs.includes(node) && !watcher) watch(); }, 0);
+        };
+    };
+    watch();
+    return () => {
+        const active = watcher;
+        watcher = null;
+        if (active) { active.onclose = null; active.destroy(); }
     };
 }
 

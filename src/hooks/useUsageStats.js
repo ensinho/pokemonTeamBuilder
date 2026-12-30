@@ -17,7 +17,7 @@ const EMPTY = [];
 
 /** The format catalog + default id the picker should show first. */
 export function useUsageIndex() {
-    const { data, status } = useStaticData('usage-index.json');
+    const { data, status, failed, retry } = useStaticData('usage-index.json');
     const index = Array.isArray(data?.formats) ? data : null;
 
     const formats = index?.formats || EMPTY;
@@ -33,6 +33,8 @@ export function useUsageIndex() {
         defaultFormatId: index?.default || formats[0]?.id || null,
         month: index?.month || null,
         status,
+        failed,
+        retry,
     };
 }
 
@@ -47,7 +49,7 @@ export function useUsageIndex() {
 export function useUsageFormat(formatId, cutoff = null) {
     // Keyed by file, so switching format never serves the previous file's
     // rankings under the new name while the new one loads (useStaticData).
-    const { data, status } = useStaticData(formatId ? `usage/${formatId}.json` : null);
+    const { data, status, failed, retry } = useStaticData(formatId ? `usage/${formatId}.json` : null);
 
     const usageFor = useMemo(() => (id) => data?.byId?.[id] || null, [data]);
 
@@ -84,5 +86,7 @@ export function useUsageFormat(formatId, cutoff = null) {
         detailCutoff,
         activeCutoff,
         status,
+        failed,
+        retry,
     };
 }

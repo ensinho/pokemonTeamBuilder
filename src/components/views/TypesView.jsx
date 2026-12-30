@@ -84,7 +84,7 @@ function TypeMatrix() {
                     {TYPE_IDS.map((attacker) => (
                         <tr key={attacker}>
                             <th scope="row">
-                                <Link to={`/types/${attacker}`} className="types-matrix__row-head">
+                                <Link to={`/types/${attacker}`} className="types-matrix__row-head" aria-label={t(`types.${attacker}`)}>
                                     <img src={typeIcons[attacker]} alt="" aria-hidden="true" className="types-matrix__icon" />
                                     <span>{t(`types.${attacker}`)}</span>
                                 </Link>
@@ -261,7 +261,7 @@ export function TypeDetailView() {
 
     return (
         <div className="edv types-view">
-            <button type="button" className="edv-back" onClick={goBack}>
+            <button type="button" className="edv-back touch-target" onClick={goBack}>
                 <ChevronLeft className="h-4 w-4" /> {backLabel}
             </button>
 

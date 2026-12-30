@@ -74,7 +74,7 @@
 }
 
 .pokegear-row__reaction {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 .pokegear-row__snippet {

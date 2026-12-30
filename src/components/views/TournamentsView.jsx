@@ -5,6 +5,7 @@ import { useEntityNavigate } from '../../hooks/useEntityNavigate';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { SourceCredit } from './metaShared';
 import { TrophyIcon, ClearIcon } from '../icons';
 import { TournamentTeamCard as TeamCard } from './TournamentTeamCard';
@@ -36,7 +37,7 @@ export function TournamentsView({ onOpenTeam }) {
         path: '/tournaments',
     });
     const { linkState } = useEntityNavigate();
-    const { teams, status } = useTournamentData();
+    const { teams, status, failed, retry } = useTournamentData();
     // In the URL (?q=), so Back from a team keeps the search.
     const [search, setSearch] = useUrlParam('q');
 
@@ -63,6 +64,8 @@ export function TournamentsView({ onOpenTeam }) {
             <Loader size="lg" scene="pokedex" block />
         );
     }
+
+    if (failed) return <LoadError title={t('loadError.tournaments')} onRetry={retry} />;
 
     if (teams.length === 0) {
         return <EmptyState title={t('tools.tournamentsEmpty')} message={t('tools.tournamentsEmptyDesc')} />;

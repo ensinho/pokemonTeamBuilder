@@ -17,6 +17,8 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { useMoveTypes } from '../../hooks/useMoveTypes';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
+import { Loader } from '../Loader';
 import { ShowdownIcon } from '../icons';
 import { MoveChip } from './metaShared';
 import { pretty } from '../../utils/metaFormat';
@@ -56,12 +58,12 @@ function TypeChip({ type, count, danger }) {
  */
 export function TournamentTeamView({ onImport }) {
     const { id } = useParams();
-    const { language } = useTranslation();
+    const { t, language } = useTranslation();
     const { goToAbility, linkState } = useEntityNavigate();
     const pt = language === 'pt';
-    const { goBack, backLabel } = useSmartBack('/tournaments', pt);
+    const { goBack, backLabel } = useSmartBack('/tournaments', pt, pt ? 'Voltar aos torneios' : 'Back to tournaments');
 
-    const { teams, status } = useTournamentData();
+    const { teams, status, failed, retry } = useTournamentData();
     const { typeForMove } = useMoveTypes();
     const byStone = useMegaStones();
     const pokemonIndex = useReferenceStore((s) => s.pokemonIndex);
@@ -100,8 +102,10 @@ export function TournamentTeamView({ onImport }) {
     } : undefined);
 
     if (status === 'loading' && !team) {
-        return <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-muted">{pt ? 'Carregando…' : 'Loading…'}</div>;
+        return <Loader size="lg" scene="pokedex" block />;
     }
+
+    if (failed) return <LoadError title={t('loadError.tournaments')} onRetry={retry} />;
 
     if (!team) {
         return (

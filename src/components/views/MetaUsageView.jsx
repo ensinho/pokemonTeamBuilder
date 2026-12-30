@@ -7,6 +7,7 @@ import { useUsageIndex, useUsageFormat } from '../../hooks/useUsageStats';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { rankUsage, commonCores, commonTeams } from '../../utils/metaUsage';
 import { TOUR_BAND, cutoffLabel, filterRows, ladderPairs, sortRows, usageRows } from '../../utils/metaFormats';
 import { MonSprite, SourceCredit } from './metaShared';
@@ -289,12 +290,14 @@ export function MetaUsageView() {
     const { linkState } = useEntityNavigate();
     const [params, setParams] = useSearchParams();
 
-    const { formats, defaultFormatId, month, status: idxStatus } = useUsageIndex();
+    const { formats, defaultFormatId, month, status: idxStatus, failed: idxFailed, retry: retryIndex } = useUsageIndex();
     const fmtId = params.get('fmt') || defaultFormatId || '';
     const {
         data: usageData, format, totalBattles, tournament,
-        cutoffs, detailCutoff, activeCutoff, status: fmtStatus,
+        cutoffs, detailCutoff, activeCutoff, status: fmtStatus, failed: fmtFailed, retry: retryFormat,
     } = useUsageFormat(fmtId, params.get('cut'));
+    const loadFailed = idxFailed || fmtFailed;
+    const retryUsage = useCallback(() => { retryIndex(); retryFormat(); }, [retryIndex, retryFormat]);
     const { teams } = useTournamentData();
     const teamById = useMemo(() => new Map(teams.map((tm) => [tm.id, tm])), [teams]);
     const [inspectedSheet, setInspectedSheet] = useState(null);
@@ -724,14 +727,16 @@ export function MetaUsageView() {
                 )}
             </div>
 
-            {noData ? (
+            {noData && loadFailed ? (
+                <LoadError title={t('loadError.usage')} onRetry={retryUsage} />
+            ) : noData ? (
                 <EmptyState
                     title={pt ? 'Sem dados deste formato' : 'No data for this format'}
                     message={isTier
                         ? (pt
                             ? 'Esta ladder não publicou estatísticas no mês mais recente do Smogon. Escolha outro formato acima.'
                             : 'This ladder published no stats for Smogon’s latest month. Pick another format above.')
-                        : (pt ? 'Os dados de uso ainda não carregaram.' : 'Usage data has not loaded yet.')}
+                        : (pt ? 'Escolha outro formato acima.' : 'Pick another format above.')}
                 />
             ) : tab === 'teams' ? (
                 <section>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useReturnTo } from '../../../hooks/useNavTrail';
 import { ArrowLeft, MessageSquare, Swords } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -91,6 +92,7 @@ export function BattleDetailView() {
     const { t } = useTranslation();
     const { battleId } = useParams();
     const navigate = useNavigate();
+    const returnTo = useReturnTo();
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     const layout = useConsoleLayout();
     const [viewRef, railMode] = useRailMode(layout === 'single');
@@ -355,7 +357,7 @@ export function BattleDetailView() {
     const showChatChip = !(railsOn && layout === 'single');
     const bar = (
         <>
-            <button type="button" className="ds-chip is-button" onClick={() => navigate('/battles')} aria-label={t('battle.backToList')} title={t('battle.backToList')}>
+            <button type="button" className="ds-chip is-button" onClick={() => returnTo('/battles')} aria-label={t('battle.backToList')} title={t('battle.backToList')}>
                 <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span className="ds-chip__long">{t('battle.stage.battles')}</span>
             </button>
@@ -414,7 +416,7 @@ export function BattleDetailView() {
                         compact
                         title={t('battle.notFoundTitle')}
                         message={t('battle.notFoundMessage')}
-                        action={{ label: t('battle.backToList'), onClick: () => navigate('/battles') }}
+                        action={{ label: t('battle.backToList'), onClick: () => returnTo('/battles') }}
                     />
                 ) : (
                     <div className="challenge-loading"><Loader size="lg" scene="battle" block label={t('battle.stage.loading')} /></div>
@@ -496,7 +498,7 @@ export function BattleDetailView() {
                     setStage('battle');
                 } : null}
                 onShare={shareToForum}
-                onBack={() => navigate('/battles')}
+                onBack={() => returnTo('/battles')}
                 inputRef={screenInput}
             />
         );
@@ -519,7 +521,7 @@ export function BattleDetailView() {
                 onSubmitTeam={onSubmitTeam}
                 onRoll={() => rollRandomTeams(battleId)}
                 onRematch={onRematch}
-                onBack={() => navigate('/battles')}
+                onBack={() => returnTo('/battles')}
             />
         );
     } else {

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useUrlTab } from '../../hooks/useUrlTab';
 
@@ -27,6 +27,7 @@ import { getPokemonArtworkSpriteUrl, getPokemonDisplaySprite } from '../../utils
 import { SmogonCompetitivePanel } from './SmogonCompetitivePanel';
 import { useShinyBurst } from '../../hooks/useShinyBurst';
 import { Loader } from '../Loader';
+import { LoadError } from '../LoadError';
 import { ProfessorEntry } from '../pokedex/ProfessorEntry';
 import { TournamentPresence } from '../TournamentPresence';
 import { useTournamentPresence } from '../../hooks/useTournamentPresence';
@@ -177,6 +178,8 @@ export function MobilePokemonDetailView({
         growthRateText,
         eggCyclesText,
         catchRateText,
+        loadFailed,
+        retryLoad,
     } = usePokemonDetailData({ pokemonId, db, pokemonDetailsCache, setPokemonDetailsCache, language });
 
     // The hero paints from the light index entry on the first frame and upgrades
@@ -215,13 +218,6 @@ export function MobilePokemonDetailView({
         onNext: () => goToNeighbor(next, 'next'),
     });
 
-    // The app has one scroll container and it does not reset itself between
-    // routes (2026-08-26 wound) — a new Pokémon opened from halfway down the
-    // last one would start halfway down.
-    useEffect(() => {
-        document.querySelector('.app-shell__content')?.scrollTo({ top: 0 });
-    }, [pokemonId]);
-
     const enterDirection = location.state?.pdmDirection;
 
     // Five tabs do not fit a 320px screen, so the strip scrolls. Centre the one
@@ -253,7 +249,7 @@ export function MobilePokemonDetailView({
         .filter((group) => group.types.length > 0);
 
     const renderData = () => {
-        if (!selectedPokemonDetails) return <Loading />;
+        if (!selectedPokemonDetails) return loadFailed ? <LoadError compact onRetry={retryLoad} /> : <Loading />;
         return (
             <>
                 {pokedexDescription && (
@@ -338,7 +334,7 @@ export function MobilePokemonDetailView({
                 <Section title={t('pokedex.pokedexData')}>
                     <dl className="pdm-table">
                         <Row label={t('pokedex.nationalId')} value={<span className="pdm-mono">#{formattedId || '----'}</span>} />
-                        <Row label={t('pokedex.species')} value={pokemonGenus || t('common.loading')} />
+                        <Row label={t('pokedex.species')} value={pokemonGenus || (loadFailed ? '—' : t('common.loading'))} />
                         <Row label={t('pokedex.height')} value={<span className="pdm-mono">{heightInM ? `${heightInM} m` : '—'}{heightInFt ? ` (${heightInFt})` : ''}</span>} />
                         <Row label={t('pokedex.weight')} value={<span className="pdm-mono">{weightInKg ? `${weightInKg} kg` : '—'}{weightInLbs ? ` (${weightInLbs} lbs)` : ''}</span>} />
                         <Row
@@ -392,6 +388,7 @@ export function MobilePokemonDetailView({
 
     const renderLocations = () => {
         if (isEncountersLoading) return <Loading />;
+        if (loadFailed) return <LoadError compact onRetry={retryLoad} />;
         if (filteredGroupedEncounters.length === 0) {
             return <Empty title={t('pokedex.locationsEmptyTitle')} message={t('pokedex.locationsEmpty')} />;
         }
@@ -456,6 +453,7 @@ export function MobilePokemonDetailView({
 
     const renderMoves = () => {
         if (isMovesLoading) return <Loading />;
+        if (loadFailed && !fullApiData) return <LoadError compact onRetry={retryLoad} />;
         const blocks = [
             { key: 'levelUp', title: t('pokedex.movesLevelUp'), rows: resolvedMoves.levelUp },
             { key: 'machine', title: t('pokedex.movesMachine'), rows: resolvedMoves.machine },

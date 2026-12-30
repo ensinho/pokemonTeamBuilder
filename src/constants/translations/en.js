@@ -651,6 +651,7 @@ export default {
     /* The guides (/guides, GuideView). Their text is src/content/guides.js;
        these are the page's own labels. */
     guidesPage: {
+        back: 'All guides',
         kicker: 'Guides',
         title: 'Pokémon team building guides',
         lede: 'Short, practical guides that use the tools on this site, from your first VGC team to reading tournament data.',
@@ -663,6 +664,7 @@ export default {
     /* About, How it works, Privacy, Terms (InfoPageView). Their text is
        src/content/sitePages.js; these are the shared labels. */
     sitePages: {
+        back: 'Go to home',
         kicker: 'PokemonBuilder',
         updated: 'Last updated {{date}}',
         footerLabel: 'About the site',
@@ -989,7 +991,6 @@ export default {
 
         // Data
         filterDataError: 'Could not load filter data',
-        pokedexLoadError: 'Could not load the Pokédex',
     },
     search: {
         label: 'Search',
@@ -1024,6 +1025,21 @@ export default {
         neverMisses: 'This move never misses.',
         notFound: 'No data for this one here. The full page may have it.',
         englishNote: 'Original text, in English.',
+    },
+    loadError: {
+        title: 'This didn’t load.',
+        offlineTitle: 'You’re offline.',
+        body: 'The connection dropped along the way. Try again.',
+        offlineBody: 'This part wasn’t saved on your device yet. It opens by itself when you’re back online.',
+        retry: 'Try again',
+        layerTitle: 'This didn’t open.',
+        pokedex: 'The Pokédex didn’t load.',
+        gyms: 'The gyms didn’t load.',
+        tournaments: 'The tournament teams didn’t load.',
+        usage: 'The usage data didn’t load.',
+        appTitle: 'The app stopped responding.',
+        appBody: 'The teams you saved are still there. Reload to carry on.',
+        reload: 'Reload',
     },
     common: {
         showMore: 'Show more ({{count}} left)',
@@ -1208,6 +1224,25 @@ export default {
         hiddenAbilityHolders: 'As a hidden ability',
         priority: 'Priority',
         target: 'Target',
+        // PokéAPI's move targets (/moves/:name).
+        targets: {
+            'specific-move': 'Depends on the move',
+            'selected-pokemon-me-first': 'One target',
+            'selected-pokemon': 'One target',
+            'ally': 'An ally',
+            'users-field': 'Your side of the field',
+            'user-or-ally': 'You or an ally',
+            'opponents-field': 'Opponent’s side of the field',
+            'user': 'The user',
+            'random-opponent': 'A random opponent',
+            'all-other-pokemon': 'Every other Pokémon',
+            'all-opponents': 'All opponents',
+            'entire-field': 'The entire field',
+            'user-and-allies': 'You and your allies',
+            'all-pokemon': 'Every Pokémon',
+            'all-allies': 'All allies',
+            'fainting-pokemon': 'A fainted Pokémon',
+        },
         holdersRegular: 'Regular',
         holdersHidden: 'Hidden',
         openFullPage: 'Full page',
@@ -4099,6 +4134,9 @@ export default {
         editorModalEvStatShort: 'EV {{ev}} · stat {{total}}'
     },
     layout: {
+        likeApp: 'Like the app',
+        removeLike: 'Remove your like',
+        skipToContent: 'Skip to content',
         loadingSharedTeam: 'Loading shared team...',
         loadedSharedTeam: 'Loaded team: {{name}}',
         sharedTeamNotFound: 'Shared team not found.',

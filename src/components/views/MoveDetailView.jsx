@@ -12,6 +12,7 @@ import { generationNumeral } from '../../utils/gameVersions';
 import { useSmartBack } from '../../hooks/useEntityNavigate';
 import { titleCaseSlug } from '../../utils/smogonSets';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { EntityHolders } from '../entity/EntityHolders';
 import { GameDescriptions } from '../entity/GameDescriptions';
 import { TypeChip } from '../TypeChip';
@@ -32,7 +33,7 @@ export function MoveDetailView() {
     const { t, language } = useTranslation();
 
     const slug = String(name || '').toLowerCase();
-    const { status, data } = useEntityPageData(slug, getMovePageData);
+    const { status, data, retry } = useEntityPageData(slug, getMovePageData);
 
     const displayName = titleCaseSlug(slug);
     useDocumentMeta({
@@ -60,6 +61,8 @@ export function MoveDetailView() {
         );
     }
 
+    if (status === 'failed') return <LoadError onRetry={retry} />;
+
     if (status === 'missing') {
         return (
             <EmptyState mascot="lost"
@@ -75,7 +78,7 @@ export function MoveDetailView() {
         { label: t('db.colAccuracy'), value: typeof data.accuracy === 'number' ? `${data.accuracy}%` : '—', figure: true },
         { label: t('db.colPP'), value: data.pp ?? '—', figure: true },
         { label: t('db.priority'), value: data.priority > 0 ? `+${data.priority}` : data.priority, figure: true },
-        { label: t('db.target'), value: data.target ? data.target.replace(/-/g, ' ') : '—' },
+        { label: t('db.target'), value: data.target ? t(`db.targets.${data.target}`, { defaultValue: data.target.replace(/-/g, ' ') }) : '—' },
     ];
 
     const hasHolders = data.learnedBy.length > 0;
@@ -84,7 +87,7 @@ export function MoveDetailView() {
 
     return (
         <div className="edv edv--entity">
-            <button type="button" className="edv-back" onClick={handleBack}>
+            <button type="button" className="edv-back touch-target" onClick={handleBack}>
                 <ChevronLeft className="h-4 w-4" /> {backLabel}
             </button>
 

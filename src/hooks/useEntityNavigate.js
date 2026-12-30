@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toApiSlug } from '../utils/smogonSets';
 import { backLabelFor } from '../utils/backNavigation';
+import { currentBackStep } from './useNavTrail';
 
 // Deepest breadcrumb we keep. Long chains (mon → item → mon → …) forget the
 // oldest hops instead of growing location.state forever.
@@ -53,25 +54,25 @@ export function useEntityNavigate() {
 }
 
 /**
- * The app-wide "back" handler for detail pages. Pops the previous URL off the
- * breadcrumb trail and restores it WITH the remaining trail, so that page's own
- * back button keeps working through the whole chain. Falls back to plain
- * history, then to `fallback` on a cold deep link (router `location.key` is the
- * sentinel 'default') so the button never dead-ends or leaves the app.
- * Returns `{ goBack, backLabel }` — `backLabel` names the origin when known.
+ * The app-wide back button: the browser's own Back, with the name of the place
+ * it lands on (hooks/useNavTrail.js). It used to *push* the previous page, so
+ * the browser's Back then reopened the page just left. With nothing of this
+ * visit behind it (a shared link, a search result) it opens `fallback` in
+ * place, so the button never dead-ends or leaves the app; `fallbackLabel`
+ * names that list. `within` is a run of pages that count as one place
+ * (utils/navTrail.js, `backStep`).
  */
-export function useSmartBack(fallback, pt = false, fallbackLabel = '') {
+export function useSmartBack(fallback, pt = false, fallbackLabel = '', { within = '' } = {}) {
     const navigate = useNavigate();
-    const location = useLocation();
-    const trail = readTrail(location);
-    const target = trail[trail.length - 1] || '';
+    // Subscribes to the location: the step is read again when it changes.
+    useLocation();
+    const step = currentBackStep(within);
 
     const goBack = useCallback(() => {
-        if (target) navigate(target, { state: { trail: trail.slice(0, -1) } });
-        else if (location.key && location.key !== 'default') navigate(-1);
-        else navigate(fallback);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [navigate, target, location.state, location.key, fallback]);
+        const target = currentBackStep(within);
+        if (target) navigate(target.steps);
+        else navigate(fallback, { replace: true });
+    }, [navigate, fallback, within]);
 
-    return { goBack, backLabel: backLabelFor(target, pt, fallbackLabel) };
+    return { goBack, backLabel: backLabelFor(step?.path, pt, step ? '' : fallbackLabel) };
 }

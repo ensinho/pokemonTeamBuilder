@@ -23,6 +23,9 @@ import {
     topicLastActivity,
 } from '../../utils/forumRanking';
 import { currentTopicUrl, shareLink } from '../../utils/forumShare';
+import { backLabelFor, isForumTopicPath } from '../../utils/backNavigation';
+import { pathnameOf } from '../../utils/navTrail';
+import { currentBackStep } from '../../hooks/useNavTrail';
 import { isDiaryTopic } from '../../utils/forumDiary';
 import { isWeeklyTopic } from '../../utils/forumWeekly';
 import { groupByDay, latestActivity, topicsBy } from '../../utils/forumTimeline';
@@ -152,7 +155,6 @@ export function FeedView({ showToast, navigate }) {
     const selectedCategory = FORUM_CATEGORY_IDS.includes(catParam) ? catParam : 'all';
     const searchQuery = searchParams.get('q') || '';
     const deferredQuery = useDeferredValue(searchQuery);
-    const openedHereRef = useRef(false);
     const feedScrollRef = useRef(null);
 
     const setTopicInUrl = useCallback((id, { replace = false } = {}) => {
@@ -332,7 +334,6 @@ export function FeedView({ showToast, navigate }) {
     // ── Feed actions ───────────────────────────────────────────────────────
     const prepareOpen = () => {
         if (feedScrollRef.current) savedFeedScroll = feedScrollRef.current.scrollTop;
-        openedHereRef.current = true;
         // .app-shell__content is the page scroller on some layouts.
         document.querySelector('.app-shell__content')?.scrollTo({ top: 0 });
     };
@@ -354,15 +355,18 @@ export function FeedView({ showToast, navigate }) {
         openProfile: (data) => openProfile(data),
     });
 
-    const handleBackToFeed = () => {
-        // Opened from the list in this visit: the in-app back is history back,
-        // so the browser's Back does not reopen the thread afterwards.
-        if (openedHereRef.current) {
-            openedHereRef.current = false;
-            routerNavigate(-1);
-        } else {
-            setTopicInUrl(null, { replace: true });
-        }
+    // Back leaves the post for wherever it was opened from — the list, Jogos,
+    // the Home — and says so. The "Fórum" crumb always means the list.
+    const threadBack = currentBackStep();
+    const handleThreadBack = () => {
+        const step = currentBackStep();
+        if (step) routerNavigate(step.steps);
+        else setTopicInUrl(null, { replace: true });
+    };
+    const handleOpenFeed = () => {
+        const step = currentBackStep();
+        if (step && pathnameOf(step.path) === '/feed' && !isForumTopicPath(step.path)) routerNavigate(step.steps);
+        else setTopicInUrl(null, { replace: !step });
     };
 
     // A sort or category picked in the explorer. From inside a post it means
@@ -373,7 +377,6 @@ export function FeedView({ showToast, navigate }) {
             setFeedParam(key, value);
             return;
         }
-        openedHereRef.current = false;
         setSearchParams((prev) => {
             const next = new URLSearchParams(prev);
             if (!value || value === PARAM_DEFAULTS[key]) next.delete(key); else next.set(key, value);
@@ -393,7 +396,6 @@ export function FeedView({ showToast, navigate }) {
     const handleCreateTopicSubmit = async ({ title, category, text, attachedTeam: team }) => {
         const id = await createTopic(title, category, text, team);
         if (!id) throw new Error('topic-create-failed');
-        openedHereRef.current = true;
         setTopicInUrl(id);
     };
 
@@ -666,7 +668,9 @@ export function FeedView({ showToast, navigate }) {
                             topic={activeTopic}
                             messages={messages}
                             isLoading={isInitialLoadingMessages}
-                            onBack={handleBackToFeed}
+                            onBack={handleThreadBack}
+                            backLabel={backLabelFor(threadBack?.path, language === 'pt', threadBack ? '' : t('forum.back'))}
+                            onOpenFeed={handleOpenFeed}
                             onOpenProfile={(data) => openProfile(data)}
                             onDeleteTopic={handleDeleteTopic}
                             onOpenMenu={() => setIsMenuOpen(true)}

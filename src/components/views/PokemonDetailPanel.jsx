@@ -21,6 +21,7 @@ import { POKEBALL_PLACEHOLDER_URL } from '../../constants/theme';
 import { SmogonCompetitivePanel } from './SmogonCompetitivePanel';
 import { useShinyBurst } from '../../hooks/useShinyBurst';
 import { Loader } from '../Loader';
+import { LoadError } from '../LoadError';
 import { ProfessorEntry } from '../pokedex/ProfessorEntry';
 import { StatBenchLv50 } from '../pokedex/StatBenchLv50';
 import { TournamentPresence } from '../TournamentPresence';
@@ -175,6 +176,8 @@ export function PokemonDetailPanel({
         growthRateText,
         eggCyclesText,
         catchRateText,
+        loadFailed,
+        retryLoad,
     } = usePokemonDetailData({ pokemonId, db, pokemonDetailsCache, setPokemonDetailsCache, language });
 
     // The hero paints from the light index entry on the first frame and upgrades
@@ -215,12 +218,6 @@ export function PokemonDetailPanel({
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [prev, next, goToNeighbor]);
 
-    // The app has one scroller and it does not reset between routes (2026-08-26
-    // wound): stepping from halfway down one Pokémon must start the next at the top.
-    useEffect(() => {
-        document.querySelector('.app-shell__content')?.scrollTo({ top: 0 });
-    }, [pokemonId]);
-
     const handleSelectPokemon = (pokemon) => { if (pokemon?.id != null) onNavigate?.(pokemon.id); };
 
     // A stage resolved without its full document has no types; the index has them.
@@ -259,6 +256,7 @@ export function PokemonDetailPanel({
     ];
 
     const renderData = () => {
+        if (!selectedPokemonDetails && loadFailed) return <LoadError compact onRetry={retryLoad} />;
         if (!selectedPokemonDetails) return <div className="pdd-loading"><Loader size="md" scene="pokedex" /></div>;
         const hasEvolution = evolutionDetails.length > 1;
         // Two short rows read better as one: a three-stage line beside a couple
@@ -436,6 +434,7 @@ export function PokemonDetailPanel({
 
     const renderLocations = () => {
         if (isEncountersLoading) return <div className="pdd-loading"><Loader size="md" scene="search" /></div>;
+        if (loadFailed) return <LoadError compact onRetry={retryLoad} />;
         if (filteredGroupedEncounters.length === 0 && locationsVersionFilter === 'all') {
             return <Empty title={t('pokedex.locationsEmptyTitle')} message={t('pokedex.locationsEmpty')} />;
         }
@@ -507,6 +506,7 @@ export function PokemonDetailPanel({
 
     const renderMoves = () => {
         if (isMovesLoading) return <div className="pdd-loading"><Loader size="md" scene="pokedex" /></div>;
+        if (loadFailed && !fullApiData) return <LoadError compact onRetry={retryLoad} />;
         const counts = {
             levelUp: resolvedMoves.levelUp.length,
             machine: resolvedMoves.machine.length,

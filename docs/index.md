@@ -30,6 +30,7 @@
 | [Living moments](./modules/living_moments.md) | Scenes that answer the trainer's own act (2026-11-22): level up (the evolution screen), full day (the fourth capture → the gold stamp), sign-out (the intro in reverse), the Champion's power on / Hall of Fame / blackout; `useMomentStore` + `<MomentLayer>` |
 | [Mascot](./modules/mascot.md) | The live mascot (2026-11-06): the traced rig, moods and poses by name, motion as `pose(t)`, the lazy engine chunk, the interactive controller, where it appears, its rules (one per screen, celebrate only the trainer's own act, gold only when earned) and `npm run mascot:export` |
 | [Journeys](./modules/journeys.md) | Onboarding missions, journey badges, the mission guide, the Home's journey card |
+| [Navigation](./modules/navigation.md) | Adding a page, a back button, a menu entry, a lazy chunk or a loading/error state |
 | [Trainer profile & onboarding](./modules/trainer_profile.md) | The first-visit questions (competitive / games / minigames, level, format), the personas, and what they arrange: rail order, dock tab, Home "Para você", journey tags, the builder's first regulation; the trainer card other trainers see |
 | [Sign in with Google](./modules/google_sign_in.md) | "Continuar com o Google": the popup with the resolver at the call, the guest upgraded in place, the name saved to the preferences doc, the button hidden until the Firebase provider is on, and the console checklist |
 | [Rewards](./modules/rewards.md) | Trainer Level (computed XP), the daily check-in + streak shields, cosmetics (frames, titles, reward themes) and where they show |
@@ -41,6 +42,7 @@
 | [Wounds Log](./wounds.md) | Before any non-trivial work — anti-pattern registry |
 | [UX audit 2026-10-20](./audits/2026-10-20-battles-forum.md) | Battles (Mega Evolution, the HUD, the anime flare) and the forum on a phone: findings by category, what changed, what is still open |
 | [UI audit 2026-10-22](./audits/2026-10-22-profile-journeys-landing.md) | Profile, Journeys/Rewards and the landing at 1440 and 390: findings by category, before → after figures, and a site-wide sweep (nested boxes, small touch targets, overflow) with what is still open |
+| [UX audit 2026-12-30](./audits/2026-12-30-continuous-flows.md) | Continuous flows: Back, menu memory, failures and offline, keyboard and screen reader; before → after figures, three proposals, what was not verified |
 | [Agent Directives](./agent_directives.md) | Failure recovery protocol and learned constraints |
 | [Handoff: Friends & battles](./plans/HANDOFF-friends-and-battles.md) | History of the feature's build (2026-07) — status, traps. **The current flow and server state are in [Friend battles](./modules/friend_battles.md)** |
 | [How friends & battles work](./plans/ARCHITECTURE-friends-and-battles.md) | The running system — data flow, turn loop, security model, invariants |

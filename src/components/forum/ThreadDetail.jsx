@@ -52,6 +52,8 @@ export function ThreadDetail({
     messages = [],
     isLoading = false,
     onBack,
+    backLabel,
+    onOpenFeed,
     onOpenProfile,
     onDeleteTopic,
     onOpenMenu,
@@ -196,6 +198,8 @@ export function ThreadDetail({
                     topic={topic}
                     showTitle={titleOutOfView}
                     onBack={onBack}
+                    backLabel={backLabel}
+                    onOpenFeed={onOpenFeed}
                     onShare={() => onShareTopic(topic)}
                     onDelete={() => onDeleteTopic(topic.id)}
                     onOpenMenu={onOpenMenu}

@@ -41,6 +41,10 @@ const revealMemory = new Map();
 export function useReferenceList({ loadIndex, loadDetail = null, matchEntry = null, pageSize = 40, getRelatedNames, filterEntry = null, filterKey = '', listKey = '', enabled = true }) {
     const [index, setIndex] = useState([]);
     const [isLoadingIndex, setIsLoadingIndex] = useState(true);
+    // The index did not arrive: not the same as a search with no matches.
+    const [indexFailed, setIndexFailed] = useState(false);
+    const [indexAttempt, setIndexAttempt] = useState(0);
+    const retryIndex = useCallback(() => setIndexAttempt((n) => n + 1), []);
     // The search lives in the URL (?q=), so Back, refresh and a shared link keep it.
     const [search, setSearch] = useUrlParam('q');
     const [details, setDetails] = useState({});
@@ -72,14 +76,16 @@ export function useReferenceList({ loadIndex, loadDetail = null, matchEntry = nu
                         timer = setTimeout(() => attempt(retriesLeft - 1), 1500);
                     } else {
                         setIndex([]);
+                        setIndexFailed(true);
                         setIsLoadingIndex(false);
                     }
                 });
         };
         setIsLoadingIndex(true);
+        setIndexFailed(false);
         attempt(2);
         return () => { cancelled = true; clearTimeout(timer); };
-    }, [loadIndex, enabled]);
+    }, [loadIndex, enabled, indexAttempt]);
 
     const rawTerm = search.trim().toLowerCase();
     const normalized = rawTerm.replace(/\s+/g, '-');
@@ -207,6 +213,8 @@ export function useReferenceList({ loadIndex, loadDetail = null, matchEntry = nu
     return {
         search, setSearch,
         isLoadingIndex,
+        indexFailed,
+        retryIndex,
         total: filtered.length,
         visible,
         details,

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import AppLayout from './components/AppLayout';
+import { AppCrash, LoadBoundary } from './components/LoadBoundary';
 import { useAuthStore } from './store/useAuthStore';
 import { useReferenceStore } from './store/useReferenceStore';
 
@@ -21,5 +22,11 @@ export default function App() {
         };
     }, [initAuth, cleanupAuth, fetchReferenceData]);
 
-    return <AppLayout />;
+    // Each route and dialog has its own boundary inside; this is the last one,
+    // for a fault in the shell itself.
+    return (
+        <LoadBoundary fallback={<AppCrash />}>
+            <AppLayout />
+        </LoadBoundary>
+    );
 }

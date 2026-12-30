@@ -58,7 +58,7 @@
     background: var(--color-surface-active);
 }
 
-.pokemon-card:focus-visible {
+.pokemon-card:has(> .card-hit:focus-visible) {
     outline: none;
     box-shadow: var(--ring-focus);
 }
@@ -419,7 +419,7 @@
 }
 
 .pokemon-card--picker:hover .pokemon-card__add,
-.pokemon-card--picker:focus-visible .pokemon-card__add {
+.pokemon-card--picker:has(> .card-hit:focus-visible) .pokemon-card__add {
     opacity: 1;
     scale: 1;
 }

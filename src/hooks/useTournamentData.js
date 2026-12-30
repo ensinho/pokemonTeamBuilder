@@ -32,7 +32,7 @@ const preparedTeams = (data) => {
 export function useTournamentData({ enabled = true } = {}) {
     // `enabled: false` (Team Builder playthrough mode) skips the download
     // entirely — nothing on screen consumes it there.
-    const { data, status } = useStaticData('tournaments.json', { enabled });
+    const { data, status, failed, retry } = useStaticData('tournaments.json', { enabled });
     const teams = preparedTeams(data);
 
     const popular = useMemo(() => {
@@ -62,5 +62,5 @@ export function useTournamentData({ enabled = true } = {}) {
     // When the dataset was baked — the data notes on Best teams say it.
     const generatedAt = data?.generatedAt || null;
 
-    return { teams, popular, recent, status, partnersFor, synergy, generatedAt };
+    return { teams, popular, recent, status, failed, retry, partnersFor, synergy, generatedAt };
 }

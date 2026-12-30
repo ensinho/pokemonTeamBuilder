@@ -2039,7 +2039,7 @@ h2:is(.modal-title, .landing-section-title, .cozy-hero__title, .pdm__name,
 
 .badge svg { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
 
-.badge--primary { --badge-tone: var(--color-primary); }
+.badge--primary { --badge-tone: var(--color-primary-text); }
 .badge--success { --badge-tone: var(--color-success); }
 .badge--warning { --badge-tone: var(--color-warning); }
 .badge--danger  { --badge-tone: var(--color-danger); }
@@ -3269,6 +3269,42 @@ a.data-list__row:hover,
 
    It sets `position: relative`, so do not put it on an absolutely positioned
    element — give that one its own ::after instead. */
+/* A clickable card's real control (PokemonCard, the phone's picker card): it
+   covers the card for the keyboard and for a screen reader, whose click
+   bubbles to the card, and lets the pointer through to what is under it. */
+.card-hit {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    pointer-events: none;
+}
+
+.card-hit:focus-visible {
+    outline: none;
+    box-shadow: none; /* the card wears the ring */
+}
+
+/* The way past the menu: off the screen until the keyboard reaches it. */
+.skip-link {
+    position: fixed;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: var(--z-tooltip);
+}
+
+.skip-link:not(:focus) {
+    translate: 0 calc(-100% - var(--space-8));
+}
+
+/* Focused by code when a page opens (hooks/useNavTrail.js); it is not a control. */
+#conteudo:focus {
+    outline: none;
+    box-shadow: none;
+}
+
 @media (pointer: coarse) {
     .touch-target {
         position: relative;

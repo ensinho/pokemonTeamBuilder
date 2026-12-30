@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, ChevronRight } from 'lucide-react';
 import '../styles/live-island.css';
@@ -9,8 +9,10 @@ import { useBattlesStore } from '../store/useBattlesStore';
 import { useQuizRunsStore } from '../store/useQuizRunsStore';
 import { useJourneyCoachStore } from '../store/useJourneyCoachStore';
 import { useRoundStore, selectReceiptReady } from '../store/useRoundStore';
+import { useIslandStore } from '../store/useIslandStore';
+import { useCoversPrimary } from '../hooks/useCoversPrimary';
 import { describeBattle } from '../utils/battle';
-import { GAME_DOORS, GAME_NAV, ISLAND_MOODS, dayMood, dayTitle, gameOfPath, pickLive } from '../utils/liveIsland';
+import { GAME_DOORS, GAME_NAV, ISLAND_MOODS, dayMood, dayTitle, gameOfPath, pickLive, tucksIntoDock } from '../utils/liveIsland';
 import { dailyQuizFor } from '../utils/dailyQuiz';
 import { DAILY_GAMES, dayTally, gameDayKey, localDayNumber, nextGameFor } from '../utils/gamesToday';
 import { useGamesToday } from '../hooks/useGamesToday';
@@ -35,7 +37,8 @@ import { DayPips } from './DayPips';
  *
  * Inside the games (2026-11-17, Enzo) it is always there and holds the day:
  * the four pips, what is left, each game a tap away, the next one (or the
- * day's receipt at four of four) as the action.
+ * day's receipt at four of four) as the action. On a phone it steps into the
+ * dock's Jogos tab (`DockTab`) while it would cover a primary button.
  */
 
 const PUZZLE_MAX = 8;
@@ -155,6 +158,17 @@ export function LiveIsland() {
         document.documentElement.dataset.island = '1';
         return () => { delete document.documentElement.dataset.island; };
     }, [visible]);
+
+    const islandRef = useRef(null);
+    const hasTab = useIslandStore((s) => s.hasTab);
+    const kind = live?.kind || null;
+    const covers = useCoversPrimary(islandRef, kind === 'day' && hasTab && !open, location.pathname);
+    const docked = tucksIntoDock({ kind, open, hasTab, covers });
+    const mood = kind === 'day' ? dayMood(tally) : ISLAND_MOODS[kind];
+    useEffect(() => {
+        useIslandStore.getState().setDocked(docked ? { played: tally.played, total: tally.total, mood } : null);
+    }, [docked, tally.played, tally.total, mood]);
+    useEffect(() => () => useIslandStore.getState().setDocked(null), []);
     if (!live) return null;
 
     const go = () => {
@@ -227,7 +241,8 @@ export function LiveIsland() {
 
     return (
         <div
-            className={`live-island is-${live.kind} ${open ? 'is-open' : ''}`}
+            ref={islandRef}
+            className={`live-island is-${live.kind} ${open ? 'is-open' : ''} ${docked ? 'is-docked' : ''}`}
             role="region"
             aria-label={t('island.region')}
             // the game's own tone (navHue); Live Pink only for a battle waiting on the trainer
@@ -239,7 +254,7 @@ export function LiveIsland() {
                 aria-expanded={open}
                 onClick={() => { if (!open) track('island_open', { kind: live.kind }); setOpen((v) => !v); }}
             >
-                <MascotFace mood={live.kind === 'day' ? dayMood(tally) : ISLAND_MOODS[live.kind]} size="sm" className="live-island__face" />
+                <MascotFace mood={mood} size="sm" className="live-island__face" />
                 {live.kind === 'battle' && <span className="live-dot live-island__dot" aria-hidden="true" />}
                 <span className="live-island__label">{copy.label}</span>
                 {copy.value && <span className="live-island__value">{copy.value}</span>}

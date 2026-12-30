@@ -175,6 +175,7 @@ export function SpecialRoleBadge({
             onMouseLeave={() => setIsHovered(false)}
             onFocus={() => setIsHovered(true)}
             onBlur={() => setIsHovered(false)}
+            role="img"
             aria-label={badgeName}
             style={{ display: 'inline-flex', verticalAlign: 'middle' }}
         >

@@ -11,6 +11,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { useEntityNavigate } from '../../hooks/useEntityNavigate';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { TypeChip } from '../TypeChip';
 import { ClearIcon } from '../icons';
 import { Loader } from '../Loader';
@@ -124,7 +125,7 @@ export function MovesListView() {
         };
     }, [dex, typeFilter, categoryFilter]);
 
-    const { search, setSearch, isLoadingIndex, total, visible, details, hasMore, sentinelRef } =
+    const { search, setSearch, isLoadingIndex, indexFailed, retryIndex, total, visible, details, hasMore, sentinelRef } =
         useReferenceList({
             loadIndex: getMovesList, loadDetail, getRelatedNames,
             // The dex landing is not a new list: the remembered depth and
@@ -152,6 +153,12 @@ export function MovesListView() {
                         </span>
                         <input
                             type="text"
+                            inputMode="search"
+                            enterKeyHint="search"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            aria-label={t('db.searchMoves')}
                             placeholder={t('db.searchMoves')}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -192,12 +199,15 @@ export function MovesListView() {
                         </select>
                     </div>
 
-                    <span className="ref-toolbar__count">{t('db.results', { count: total })}</span>
+                    {/* A count is an answer: none is given while the list is on its way. */}
+                    {!isLoadingIndex && !indexFailed && <span className="ref-toolbar__count">{t('db.results', { count: total })}</span>}
                 </div>
             </HubSlot>
 
             {isLoadingIndex ? (
                 <Loader size="lg" scene="pokedex" block />
+            ) : indexFailed ? (
+                <LoadError onRetry={retryIndex} />
             ) : total === 0 ? (
                 <EmptyState mascot="search"
                     compact

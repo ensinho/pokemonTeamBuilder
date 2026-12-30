@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronLeft } from 'lucide-react';
 import '../../styles/entity-detail-view.css';
 import '../../styles/guide-view.css';
 
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
+import { useSmartBack } from '../../hooks/useEntityNavigate';
 import { sitePageContent } from '../../content/sitePages';
 import { SITE_PAGE_PATHS } from '../../utils/seoPages';
 import { dayLabel } from '../../utils/dataNotes';
@@ -23,12 +24,16 @@ export function InfoPageView({ pageKey }) {
     const { t, language } = useTranslation();
     const path = PATH_OF[pageKey];
     const page = sitePageContent(pageKey, language);
+    const { goBack, backLabel } = useSmartBack('/', language === 'pt', t('sitePages.back'));
     useDocumentMeta({ path });
 
     const others = Object.entries(SITE_PAGE_PATHS).filter(([, key]) => key !== pageKey);
 
     return (
         <div className="edv guide-view guide-view--article">
+            <button type="button" className="edv-back touch-target" onClick={goBack}>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" /> {backLabel}
+            </button>
             <header className="edv-header">
                 <span className="edv-kicker">
                     <span>{t('sitePages.kicker')}</span>

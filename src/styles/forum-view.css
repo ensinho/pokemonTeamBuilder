@@ -1895,7 +1895,6 @@ summary.forum-explorer__heading:focus-visible {
     font-family: var(--font-mono);
     font-size: var(--text-2xs);
     font-variant-numeric: tabular-nums;
-    opacity: 0.72;
 }
 
 .forum-feed-head .forum-recent-btn {
@@ -4316,7 +4315,7 @@ summary.forum-explorer__heading:focus-visible {
 }
 
 .cmt__mention {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font-weight: 600;
 }
 

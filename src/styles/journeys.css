@@ -344,7 +344,7 @@ button.mission:active { background: var(--color-surface-active); }
 }
 
 .mission__reward.is-pending {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font-weight: var(--weight-semibold);
 }
 

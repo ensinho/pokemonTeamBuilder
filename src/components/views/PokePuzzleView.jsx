@@ -1204,16 +1204,13 @@ export default function PokePuzzleView() {
                                             onClick={requestHint}
                                             disabled={nextHint < 0}
                                             className="pokepuzzle-hint-btn"
-                                            aria-label={nextHint < 0
-                                                ? t('pokepuzzle.hint.none')
-                                                : t('pokepuzzle.hint.ask', { left: hintCap - hints.length })}
                                             title={nextHint < 0
                                                 ? t('pokepuzzle.hint.none')
                                                 : t('pokepuzzle.hint.ask', { left: hintCap - hints.length })}
                                         >
                                             <Lightbulb aria-hidden="true" />
                                             <span>{t('pokepuzzle.hint.button')}</span>
-                                            <span className="pokepuzzle-hint-btn__count" aria-hidden="true">{hints.length}/{hintCap}</span>
+                                            <span className="pokepuzzle-hint-btn__count">{hints.length}/{hintCap}</span>
                                         </button>
                                     )}
                                 </div>
@@ -1228,9 +1225,6 @@ export default function PokePuzzleView() {
                                                 else emitBeat('hint', {});
                                             }}
                                             title={nextHint >= 0
-                                                ? t('pokepuzzle.hint.ask', { left: hintCap - hints.length })
-                                                : t('pokepuzzle.buddy.cheer')}
-                                            aria-label={nextHint >= 0
                                                 ? t('pokepuzzle.hint.ask', { left: hintCap - hints.length })
                                                 : t('pokepuzzle.buddy.cheer')}
                                         >
