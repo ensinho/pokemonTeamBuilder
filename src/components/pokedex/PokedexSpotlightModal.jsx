@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus, Sparkles, X } from 'lucide-react';
@@ -58,10 +58,14 @@ function computeWeaknesses(types = []) {
     return weaknesses;
 }
 
+const HELD_STEP_MS = 80;
+
 /**
  * Split Quick-Peek Spotlight modal for the desktop Pokédex.
  * Plain click on a desktop Pokédex card opens this modal; stepping with ←/→ walks
- * the currently filtered list without leaving the Pokédex.
+ * the currently filtered list without leaving the Pokédex. The card has its own
+ * address (hooks/usePokedexPeek.js), so the link to the full page does not close
+ * it: Back from that page returns to the card.
  */
 export function PokedexSpotlightModal({
     pokemon,
@@ -114,10 +118,15 @@ export function PokedexSpotlightModal({
         return () => { cancelled = true; };
     }, [pokemon?.id]);
 
-    // ArrowLeft / ArrowRight steps through the filtered list.
+    // ArrowLeft / ArrowRight steps through the filtered list. A held key repeats
+    // faster than a slow machine draws a card: the extra repeats are dropped.
+    const lastStep = useRef(0);
     useEffect(() => {
         const onKeyDown = (event) => {
             if (event.metaKey || event.ctrlKey || event.altKey) return;
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            if (event.repeat && event.timeStamp - lastStep.current < HELD_STEP_MS) { event.preventDefault(); return; }
+            lastStep.current = event.timeStamp;
             if (event.key === 'ArrowLeft' && prevPokemon) {
                 event.preventDefault();
                 onSelectPokemon(prevPokemon);
@@ -383,7 +392,6 @@ export function PokedexSpotlightModal({
                         <Link
                             to={`/pokemon/${pokemon.id}`}
                             state={{ from: fromPath }}
-                            onClick={onClose}
                             aria-label={t('markedUi.pokedex.spotlightOpenFull')}
                             title={t('markedUi.pokedex.spotlightOpenFull')}
                             className="btn btn-secondary btn-icon pokedex-spotlight__open"

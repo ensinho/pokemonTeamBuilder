@@ -9,6 +9,7 @@ import '../../styles/pokemon-card.css';
 import '../../styles/pokedex-view.css';
 import { typeColors, typeIcons } from '../../constants/types';
 import { EmptyState } from '../EmptyState';
+import { LoadError } from '../LoadError';
 import { BottomSheet } from '../BottomSheet';
 import { Sprite } from '../Sprite';
 import { PokeballIcon, StarIcon } from '../icons';
@@ -26,6 +27,7 @@ import { countDexProgress, dexKeyForGame, getDexStatus, matchesDexFilter } from 
 import { Loader } from '../Loader';
 import { navigateWithHero } from '../../utils/heroTransition';
 import { useReplaceSearchParams } from '../../hooks/useUrlParam';
+import { usePokedexPeek } from '../../hooks/usePokedexPeek';
 import { useShinyBurst } from '../../hooks/useShinyBurst';
 import {
     DEFAULT_POKEDEX_FILTERS,
@@ -129,7 +131,6 @@ const MobilePokedexPokemonCard = React.memo(function MobilePokedexPokemonCard({
                 to={`/pokemon/${pokemon.id}`}
                 state={DETAIL_STATE}
                 onClick={(event) => onOpen(event, pokemon)}
-                aria-label={t('pokedex.viewDetailsAria', { name: pokemon.name })}
                 className="team-builder-mobile-card"
             >
                 {/* Types only. Id, types and the favourite star on one row needed
@@ -142,7 +143,7 @@ const MobilePokedexPokemonCard = React.memo(function MobilePokedexPokemonCard({
                         <img
                             key={type}
                             src={typeIcons[type]}
-                            alt={type}
+                            alt={t(`types.${type}`)}
                             className="h-4 w-4 rounded-full"
                         />
                     ))}
@@ -150,7 +151,7 @@ const MobilePokedexPokemonCard = React.memo(function MobilePokedexPokemonCard({
 
                 <div className="team-builder-mobile-card__media" data-hero-source={pokemon.id}>
                     <div className="mx-auto aspect-square w-full max-w-[84px]">
-                        <Sprite src={getPokemonDisplaySprite(pokemon)} artworkSrc={getPokemonArtworkSpriteUrl(pokemon.id)} alt={pokemon.name} className="h-full w-full" />
+                        <Sprite src={getPokemonDisplaySprite(pokemon)} artworkSrc={getPokemonArtworkSpriteUrl(pokemon.id)} alt="" className="h-full w-full" />
                     </div>
                 </div>
 
@@ -205,7 +206,6 @@ const PokedexDesktopCard = React.memo(function PokedexDesktopCard({
                 to={`/pokemon/${pokemon.id}`}
                 state={DETAIL_STATE}
                 onClick={(event) => onOpen(event, pokemon)}
-                aria-label={t('pokedex.viewDetailsAria', { name: pokemon.name })}
                 className="pokemon-card group"
                 // --card-type: the first type's colour, for the sprite's platform
                 // and the hover edge (pokemon-card.css) — this card has its own
@@ -221,7 +221,7 @@ const PokedexDesktopCard = React.memo(function PokedexDesktopCard({
                             <img
                                 key={type}
                                 src={typeIcons[type]}
-                                alt={type}
+                                alt={t(`types.${type}`)}
                                 className="pokemon-card__type-icon"
                             />
                         ))}
@@ -231,7 +231,7 @@ const PokedexDesktopCard = React.memo(function PokedexDesktopCard({
                     <span className="pokemon-card__favorite pokedex-card-cell__slot" aria-hidden="true" />
                 </div>
                 <div className="pokemon-card__media" data-hero-source={pokemon.id}>
-                    <Sprite src={getPokemonDisplaySprite(pokemon)} artworkSrc={getPokemonArtworkSpriteUrl(pokemon.id)} alt={pokemon.name} className="w-full h-full" />
+                    <Sprite src={getPokemonDisplaySprite(pokemon)} artworkSrc={getPokemonArtworkSpriteUrl(pokemon.id)} alt="" className="w-full h-full" />
                 </div>
                 <p className="pokemon-card__name">{pokemon.name}</p>
             </Link>
@@ -362,6 +362,9 @@ export function PokedexView({
     const setBrowseSequence = usePokedexStore((s) => s.setBrowseSequence);
     const allFilteredPokemons = usePokedexStore((s) => s.filteredPokemons);
     const filteredTotal = allFilteredPokemons.length;
+    const loadFailed = usePokedexStore((s) => s.loadFailed);
+    const fetchInitial = usePokedexStore((s) => s.fetchInitial);
+    const retryIndex = useCallback(() => fetchInitial(true), [fetchInitial]);
     const userId = useAuthStore((s) => s.userId);
     const dexData = useDexTrackerStore((s) => s.data);
     const hydrateDexTracker = useDexTrackerStore((s) => s.hydrateForUser);
@@ -376,7 +379,7 @@ export function PokedexView({
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
     const [dexFilter, setDexFilter] = useState('all'); // 'all' | 'caught' | 'seen' | 'missing'
     const [desktopCols, setDesktopCols] = useState(readStoredCols);
-    const [spotlightPokemon, setSpotlightPokemon] = useState(null);
+    const { pokemon: spotlightPokemon, open: openSpotlight, step: stepSpotlight, close: closeSpotlight } = usePokedexPeek({ isMobile });
 
     const cycleDesktopCols = useCallback(() => {
         setDesktopCols((prev) => {
@@ -404,14 +407,21 @@ export function PokedexView({
         cycleDexPokemon(dexGameKey, pokemonId, userId);
     }, [cycleDexPokemon, dexGameKey, userId]);
 
-    const displayedPokemons = useMemo(() => {
-        const base = dexFilter === 'all' ? pokemons : allFilteredPokemons;
-        return base.filter((pokemon) => {
-            if (showOnlyFavorites && !favoritePokemons.has(Number(pokemon.id))) return false;
-            if (dexFilter !== 'all' && !matchesDexFilter(getDexStatus(dexData, dexGameKey, pokemon.id), dexFilter)) return false;
-            return true;
-        });
-    }, [pokemons, allFilteredPokemons, showOnlyFavorites, favoritePokemons, dexFilter, dexData, dexGameKey]);
+    const isListed = useCallback((pokemon) => {
+        if (showOnlyFavorites && !favoritePokemons.has(Number(pokemon.id))) return false;
+        return dexFilter === 'all' || matchesDexFilter(getDexStatus(dexData, dexGameKey, pokemon.id), dexFilter);
+    }, [showOnlyFavorites, favoritePokemons, dexFilter, dexData, dexGameKey]);
+    const displayedPokemons = useMemo(
+        () => (dexFilter === 'all' ? pokemons : allFilteredPokemons).filter(isListed),
+        [pokemons, allFilteredPokemons, dexFilter, isListed],
+    );
+    // The open card walks the whole filtered list, not only the pages the grid
+    // has revealed: a link can open a Pokémon far below the first of them.
+    const isSpotlightOpen = Boolean(spotlightPokemon);
+    const spotlightList = useMemo(
+        () => (isSpotlightOpen ? allFilteredPokemons.filter(isListed) : []),
+        [isSpotlightOpen, allFilteredPokemons, isListed],
+    );
     // What the grid draws: one render behind while the user types (see PokedexGrid).
     const gridPokemons = useDeferredValue(displayedPokemons);
 
@@ -440,11 +450,6 @@ export function PokedexView({
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    // Close desktop spotlight if the viewport transitions to mobile.
-    useEffect(() => {
-        if (isMobile) setSpotlightPokemon(null);
-    }, [isMobile]);
-
     // Backward-compat: old deep links used /pokedex?pokemon=<id|name> to open an
     // inline panel. Details now live on their own page — redirect those links there.
     useEffect(() => {
@@ -466,7 +471,7 @@ export function PokedexView({
         event.preventDefault();
         setBrowseSequence(usePokedexStore.getState().filteredPokemons);
         if (!isMobile) {
-            setSpotlightPokemon(pokemon);
+            openSpotlight(pokemon);
             return;
         }
         // The card's sprite travels into the detail hero (utils/heroTransition.js).
@@ -475,7 +480,7 @@ export function PokedexView({
         // returns to this exact list.
         const from = `/pokedex${window.location.search}`;
         navigateWithHero(navigate, `/pokemon/${pokemon.id}`, { state: { from } }, source);
-    }, [isMobile, navigate, setBrowseSequence]);
+    }, [isMobile, navigate, openSpotlight, setBrowseSequence]);
 
     // AppLayout's toggle is not guaranteed stable; the memoised cards need one
     // that is, or every card re-renders whenever the shell does.
@@ -547,7 +552,9 @@ export function PokedexView({
         </div>
     );
     // Says why the list is empty, and offers the one way out.
-    const emptyState = (
+    const emptyState = loadFailed ? (
+        <LoadError compact title={t('loadError.pokedex')} onRetry={retryIndex} />
+    ) : (
         <EmptyState mascot="search"
             compact
             title={showOnlyFavorites ? t('favorites.noMatchesTitle') : t('pokedex.noPokemonFound')}
@@ -914,9 +921,9 @@ export function PokedexView({
             {spotlightPokemon && (
                 <PokedexSpotlightModal
                     pokemon={spotlightPokemon}
-                    list={gridPokemons}
-                    onSelectPokemon={setSpotlightPokemon}
-                    onClose={() => setSpotlightPokemon(null)}
+                    list={spotlightList}
+                    onSelectPokemon={stepSpotlight}
+                    onClose={closeSpotlight}
                     isFavorite={favoritePokemons.has(spotlightPokemon.id)}
                     onToggleFavorite={handleToggleFavorite}
                     fromPath={currentFromPath}
