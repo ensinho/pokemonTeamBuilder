@@ -1,0 +1,1 @@
+import{r as s}from"./react-vendor-D1jwkorh.js";import{a2 as r}from"./index-DeYffbW5.js";const n={},a=(o="")=>String(o).toLowerCase().replace(/[^a-z0-9]/g,"");function u(){const{data:o}=r("move-types.json"),e=(o==null?void 0:o.byId)||n;return{typeForMove:s.useMemo(()=>t=>e[a(t)]||null,[e])}}export{u};

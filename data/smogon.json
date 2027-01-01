@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T18:10:30.837Z",
+  "generatedAt": "2027-01-01T15:56:16.754Z",
   "source": "https://pkmn.github.io/smogon/data/",
   "formats": [
     "Champions VGC",
@@ -1140,10 +1140,104 @@
       ]
     },
     "28": {
-      "name": "Sandslash",
-      "gen": "PU",
+      "name": "Sandslash-Alola",
+      "gen": "RU",
       "overview": "Sandslash is one of the few good entry hazard removers in ZU, and it's distinguished as a role compressor due to its additional access to Stealth Rock and Spikes. Spinblockers like Froslass and Trevenant fear and despise Sandslash's Knock Off, and Sandslash matches up nicely against common hazard setters like Regirock…",
       "sets": [
+        {
+          "name": "Support",
+          "item": "eject-button",
+          "itemAlts": [
+            "weakness-policy"
+          ],
+          "ability": "slush-rush",
+          "nature": "jolly",
+          "tera": [
+            "ghost"
+          ],
+          "moves": [
+            [
+              "triple-axel",
+              "ice-spinner"
+            ],
+            [
+              "rapid-spin"
+            ],
+            [
+              "knock-off",
+              "spikes"
+            ],
+            [
+              "stealth-rock",
+              "spikes"
+            ]
+          ],
+          "evs": {
+            "hp": 0,
+            "attack": 252,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 4,
+            "speed": 252
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "",
+          "source": "RU"
+        },
+        {
+          "name": "Sweeper",
+          "item": "life-orb",
+          "itemAlts": [],
+          "ability": "slush-rush",
+          "nature": "jolly",
+          "tera": [
+            "ground",
+            "dark"
+          ],
+          "moves": [
+            [
+              "swords-dance"
+            ],
+            [
+              "triple-axel",
+              "ice-spinner"
+            ],
+            [
+              "knock-off",
+              "rapid-spin"
+            ],
+            [
+              "earthquake"
+            ]
+          ],
+          "evs": {
+            "hp": 0,
+            "attack": 252,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 4,
+            "speed": 252
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "",
+          "source": "RU"
+        },
         {
           "name": "Defensive Spinner",
           "item": "leftovers",
@@ -1239,105 +1333,6 @@
           "level": null,
           "description": "Alolan Sandslash is a great role compressor, as it can remove entry hazards and set up its own, and on top of this, it can also check threats like Meloetta, Florges, and Rotom-Mow. While Triple Axel is more powerful than Ice Spinner, it must land all three times to do so, making the latter a more accurate alternative.…",
           "source": "PU"
-        },
-        {
-          "name": "Rapid Spin",
-          "item": "heavy-duty-boots",
-          "itemAlts": [
-            "rocky-helmet",
-            "leftovers"
-          ],
-          "ability": "sand-rush",
-          "nature": "impish",
-          "tera": [
-            "ghost",
-            "poison"
-          ],
-          "moves": [
-            [
-              "rapid-spin"
-            ],
-            [
-              "earthquake"
-            ],
-            [
-              "knock-off"
-            ],
-            [
-              "stealth-rock",
-              "spikes",
-              "gunk-shot"
-            ]
-          ],
-          "evs": {
-            "hp": 252,
-            "attack": 0,
-            "defense": 252,
-            "special-attack": 0,
-            "special-defense": 4,
-            "speed": 0
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Good physical bulk, solid Attack, and plenty of utility make Sandslash an excellent hazard remover and role compressor. Knock Off deters spinblockers like Trevenant, nails Mesprit, and punishes Ground-immune Pokemon like Vikavolt, Charizard, and Orthworm. Knock Off's item removal helps soften up Hattrem and renders…",
-          "source": "ZU"
-        },
-        {
-          "name": "Swords Dance",
-          "item": "life-orb",
-          "itemAlts": [
-            "heavy-duty-boots"
-          ],
-          "ability": "sand-rush",
-          "nature": "adamant",
-          "tera": [
-            "dark",
-            "poison",
-            "bug"
-          ],
-          "moves": [
-            [
-              "swords-dance"
-            ],
-            [
-              "earthquake"
-            ],
-            [
-              "knock-off"
-            ],
-            [
-              "gunk-shot",
-              "leech-life",
-              "rapid-spin",
-              "stone-edge"
-            ]
-          ],
-          "evs": {
-            "hp": 128,
-            "attack": 252,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 0,
-            "speed": 128
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Sandslash is potent wallbreaker thanks to its decent bulk and good defensive typing that create opportunities for it to set up with Swords Dance and open holes in teams with its great offensive coverage and blistering Speed under sand. Knock Off is Sandslash's best blanket coverage move for complementing Earthquake,…",
-          "source": "ZU"
         }
       ]
     },
@@ -6905,8 +6900,8 @@
           "ability": "",
           "nature": "bold",
           "tera": [
-            "poison",
-            "dark"
+            "dark",
+            "dragon"
           ],
           "moves": [
             [
@@ -6924,11 +6919,11 @@
             ]
           ],
           "evs": {
-            "hp": 252,
+            "hp": 196,
             "attack": 0,
             "defense": 252,
             "special-attack": 0,
-            "special-defense": 4,
+            "special-defense": 60,
             "speed": 0
           },
           "ivs": {
@@ -9538,7 +9533,8 @@
               "ice-beam"
             ],
             [
-              "tera-blast"
+              "rain-dance",
+              "weather-ball"
             ],
             [
               "encore"
@@ -9561,7 +9557,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Politoed is UU's rain setter, bringing out the full potential of Pokemon such as Barraskewda and Basculegion-F. Ice Beam is used to deal with Pokemon such as Latios, Hydrapple, and Water Absorb Clodsire. Rain Dance can be used to reset rain against incoming Tyranitar, Ninetales, or Torkoal. Alternatively, Weather Ball…",
           "source": "UU"
         }
       ]
@@ -12279,7 +12275,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Mega Houndoom is a high-maintenance but very dangerous wallbreaker for full sun teams. It separates itself from other Mega Evolutions that often fit on these teams, most notably Mega Charizard X and Mega Diancie, via its high Speed and powerful Solar Power-boosted Dark Pulse to complement its further sun-boosted…",
           "source": "Nat Dex"
         }
       ]
@@ -16523,26 +16519,26 @@
       "overview": "",
       "sets": [
         {
-          "name": "Physical Attacker (Water)",
+          "name": "Speed Boost Sweeper (Water)",
           "item": "sharpedonite",
           "itemAlts": [],
           "ability": "speed-boost",
-          "nature": "jolly",
+          "nature": "adamant",
           "tera": [],
           "moves": [
-            [
-              "protect"
-            ],
             [
               "crunch"
             ],
             [
-              "psychic-fangs",
-              "ice-fang"
+              "psychic-fangs"
             ],
             [
-              "destiny-bond",
-              "ice-fang"
+              "close-combat",
+              "earthquake",
+              "substitute"
+            ],
+            [
+              "protect"
             ]
           ],
           "evs": {
@@ -16562,7 +16558,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "This is a sample set before we work on new analyses. This will be updated as the metagame continues to develop. Stay tuned!",
+          "description": "Thanks to Mega Sharpedo's exemplary Attack and Speed stats, access to Speed Boost before Mega Evolving, and Strong Jaw, it is a great late-game cleaner on Water teams, notably dominating Psychic and Ghost teams. Psychic Fangs targets Fighting-types like Iron Valiant, Keldeo, and Mega Lopunny while 2HKOing bulky…",
           "source": "Nat Dex Mono"
         }
       ]
@@ -19828,7 +19824,8 @@
               "focus-blast"
             ],
             [
-              "shadow-ball"
+              "shadow-ball",
+              "pain-split"
             ]
           ],
           "evs": {
@@ -19933,7 +19930,7 @@
             ],
             [
               "bullet-seed",
-              "wood-hammer"
+              "seed-bomb"
             ],
             [
               "zen-headbutt",
@@ -22064,7 +22061,7 @@
     "437": {
       "name": "Bronzong",
       "gen": "RU",
-      "overview": "Bronzong is an elite Steel-type in NU thanks to both its great mixed bulk and an excellent ability in Levitate, which, unlike other Steel-types, allows it to check many Ground-types like Flygon and Gligar, along with other Pokémon that rely on Ground-type coverage to hit Steel-types like Avalugg. Bronzong is…",
+      "overview": "Bronzong stands out as a solid option in the RarelyUsed metagame, utilizing its Levitate ability and Steel typing to check powerful Pokemon such as Gardevoir and Mew with ease, setting up Stealth Rock while ignoring opposing entry hazards thanks to Levitate. Bronzong is also able to use its surprisingly deep movepool…",
       "sets": [
         {
           "name": "Stealth Rock",
@@ -22086,7 +22083,9 @@
               "psychic-noise"
             ],
             [
-              "night-shade"
+              "night-shade",
+              "heavy-slam",
+              "iron-defense"
             ]
           ],
           "evs": {
@@ -22106,7 +22105,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Set Details\nBody Press allows Bronzong to pressure Steel-types such as Bisharp and Empoleon and special walls such as Blissey and Cyclizar. Night Shade gives Bronzong consistent damage into switch-ins such as Slowbro and Alolan Muk. Heavy Slam can allow Bronzong to slam both Gardevoir and Comfey for super effective…",
           "source": "RU"
         },
         {
@@ -29875,9 +29874,7 @@
         {
           "name": "Nasty Plot",
           "item": "heavy-duty-boots",
-          "itemAlts": [
-            "focus-sash"
-          ],
+          "itemAlts": [],
           "ability": "",
           "nature": "timid",
           "tera": [
@@ -29885,17 +29882,17 @@
           ],
           "moves": [
             [
+              "nasty-plot"
+            ],
+            [
               "shadow-ball"
             ],
             [
               "focus-blast"
             ],
             [
-              "hyper-voice",
-              "u-turn"
-            ],
-            [
-              "nasty-plot"
+              "u-turn",
+              "hyper-voice"
             ]
           ],
           "evs": {
@@ -30107,9 +30104,57 @@
     },
     "573": {
       "name": "Cinccino",
-      "gen": "NU",
+      "gen": "RU",
       "overview": "Cinccino's blistering Speed and access to Technician, which it can fully take advantage of with Loaded Dice, make it a dangerous setup sweeper that can end games as easily as it can wallbreak for its partners. Passive Pokemon that might try to take advantage of Cinccino like Orthworm and Bronzong aren't safe from it…",
       "sets": [
+        {
+          "name": "Tidy Up",
+          "item": "focus-sash",
+          "itemAlts": [
+            "loaded-dice"
+          ],
+          "ability": "skill-link",
+          "nature": "jolly",
+          "tera": [
+            "ghost"
+          ],
+          "moves": [
+            [
+              "tidy-up"
+            ],
+            [
+              "tail-slap",
+              "triple-axel"
+            ],
+            [
+              "knock-off"
+            ],
+            [
+              "endeavor",
+              "bullet-seed",
+              "rock-blast"
+            ]
+          ],
+          "evs": {
+            "hp": 0,
+            "attack": 252,
+            "defense": 0,
+            "special-attack": 0,
+            "special-defense": 4,
+            "speed": 252
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "",
+          "source": "RU"
+        },
         {
           "name": "Tidy Up",
           "item": "loaded-dice",
@@ -39886,6 +39931,59 @@
       "overview": "The combination of Knock Off, good typing, and Intimidate makes Incineroar a great wallbreaker while being a solid defensive Pokemon. Swords Dance sets can make Incineroar into a great wallbreaker, since many defensive staples like Amoonguss, Galarian Slowbro, and Copperajah just drop to its Swords Dance-boosted STAB…",
       "sets": [
         {
+          "name": "Intimidate Pivot",
+          "item": "sitrus-berry",
+          "itemAlts": [
+            "chople-berry"
+          ],
+          "ability": "intimidate",
+          "nature": "careful",
+          "tera": [],
+          "moves": [
+            [
+              "fake-out"
+            ],
+            [
+              "flare-blitz"
+            ],
+            [
+              "throat-chop",
+              "darkest-lariat",
+              "helping-hand"
+            ],
+            [
+              "parting-shot"
+            ]
+          ],
+          "evs": {
+            "hp": 236,
+            "attack": 0,
+            "defense": 92,
+            "special-attack": 0,
+            "special-defense": 180,
+            "speed": 2
+          },
+          "sp": {
+            "hp": 30,
+            "attack": 0,
+            "defense": 12,
+            "special-attack": 0,
+            "special-defense": 23,
+            "speed": 1
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Incineroar is able to utilize its access to Intimidate, Parting Shot, and Fake Out, to disrupt the field while pivoting in and out, tanking attacks like Make It Rain from Gholdengo and Wood Hammer from Rillaboom and cycling Intimidate to weaken some of the format's strongest Pokemon like Mega Tyranitar and Sneasler.…",
+          "source": "Champions VGC"
+        },
+        {
           "name": "Pivot Support",
           "item": "sitrus-berry",
           "itemAlts": [],
@@ -39932,58 +40030,6 @@
           },
           "level": null,
           "description": "Incineroar is able to use its stellar supportive moves and ability, strong defensive typing, and solid stats to be one of the best Pokemon in Regulation M-B, tanking attacks from the likes of Kingambit and Mega Charizard Y while shutting down and even offensively threatening Sinistcha and Mega Delphox.\nThroat Chop:…",
-          "source": "Champions VGC"
-        },
-        {
-          "name": "Fake Out Pivot",
-          "item": "sitrus-berry",
-          "itemAlts": [
-            "chople-berry"
-          ],
-          "ability": "intimidate",
-          "nature": "careful",
-          "tera": [],
-          "moves": [
-            [
-              "fake-out"
-            ],
-            [
-              "flare-blitz"
-            ],
-            [
-              "throat-chop",
-              "darkest-lariat"
-            ],
-            [
-              "parting-shot"
-            ]
-          ],
-          "evs": {
-            "hp": 252,
-            "attack": 0,
-            "defense": 156,
-            "special-attack": 0,
-            "special-defense": 92,
-            "speed": 10
-          },
-          "sp": {
-            "hp": 32,
-            "attack": 0,
-            "defense": 20,
-            "special-attack": 0,
-            "special-defense": 12,
-            "speed": 2
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Incineroar is the premier support Pokemon in all of VGC, using Fake Out to deny attacks and constantly cycling said Fake Out while also applying offense stat drops with Parting Shot and Intimidate to gain control of the damage on the board. Thanks to its good natural bulk and exceptional typing, it can switch in with…",
           "source": "Champions VGC"
         },
         {
@@ -40681,53 +40727,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "72 Speed EVs ensure that Oricorio will outpace Kilowattrel after a Quiver Dance and Choice Scarf Gengar after two boosts.",
-          "source": "RU"
-        },
-        {
-          "name": "Maximum HP Quiver Dance",
-          "item": "heavy-duty-boots",
-          "itemAlts": [],
-          "ability": "",
-          "nature": "timid",
-          "tera": [
-            "fighting",
-            "fairy"
-          ],
-          "moves": [
-            [
-              "revelation-dance",
-              "air-slash"
-            ],
-            [
-              "quiver-dance"
-            ],
-            [
-              "taunt",
-              "air-slash"
-            ],
-            [
-              "roost"
-            ]
-          ],
-          "evs": {
-            "hp": 252,
-            "attack": 0,
-            "defense": 0,
-            "special-attack": 0,
-            "special-defense": 4,
-            "speed": 252
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 0,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "",
+          "description": "72 Speed EVs ensure that Oricorio will outpace Choice Scarf Gengar after using Quiver Dance twice.",
           "source": "RU"
         },
         {
@@ -40760,6 +40760,49 @@
             "defense": 0,
             "special-attack": 252,
             "special-defense": 4,
+            "speed": 252
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "",
+          "source": "PU"
+        },
+        {
+          "name": "Bulky Quiver Dance",
+          "item": "heavy-duty-boots",
+          "itemAlts": [],
+          "ability": "",
+          "nature": "timid",
+          "tera": [
+            "fairy"
+          ],
+          "moves": [
+            [
+              "quiver-dance"
+            ],
+            [
+              "revelation-dance"
+            ],
+            [
+              "taunt"
+            ],
+            [
+              "roost"
+            ]
+          ],
+          "evs": {
+            "hp": 248,
+            "attack": 0,
+            "defense": 0,
+            "special-attack": 8,
+            "special-defense": 0,
             "speed": 252
           },
           "ivs": {
@@ -41769,7 +41812,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "Araquanid carves a niche as one of the tier's reliable Sticky Web user due to its good typing, serviceable bulk, and amazing offensive and defensive matchups against notable threats to Sticky Web teams such as Iron Moth, Iron Treads, and Cinderace while still matching up well against Great Tusk, similar to Ribombee.…",
+          "description": "Araquanid carves a niche as one of the tier's reliable Sticky Web users due to its good typing, serviceable bulk, and amazing offensive and defensive matchups against notable threats to Sticky Web teams such as Iron Moth, Iron Treads, and Cinderace while still matching up well against Great Tusk, similar to Ribombee.…",
           "source": "OU"
         },
         {
@@ -43258,7 +43301,7 @@
     "784": {
       "name": "Kommo-o",
       "gen": "Champions VGC",
-      "overview": "Kommo-o is a strong setup sweeper thanks to its excellent defensive stats and access to STAB Body Press. Its defensive typing gives it critical resistances to the signature moves of both Urshifu formes, which ignore the Defense boosts from Iron Defense. With proper support, Kommo-o is capable of becoming extremely…",
+      "overview": "Kommo-o uses Clangorous Soul to set up and sweep or Clanging Scales to deal consistent spread damage. Both sets aim to deal consistent Dragon-type spread damage while checking Archaludon, Excadrill, Incineroar, Kingambit, and Mega Tyranitar offensively as well as Hisuian Arcanine and Mega Charizard Y defensively.…",
       "sets": [
         {
           "name": "Setup Sweeper",
@@ -43282,20 +43325,20 @@
             ]
           ],
           "evs": {
-            "hp": 0,
+            "hp": 124,
             "attack": 0,
-            "defense": 54,
-            "special-attack": 228,
-            "special-defense": 0,
-            "speed": 228
+            "defense": 4,
+            "special-attack": 156,
+            "special-defense": 20,
+            "speed": 204
           },
           "sp": {
-            "hp": 0,
+            "hp": 16,
             "attack": 0,
-            "defense": 8,
-            "special-attack": 29,
-            "special-defense": 0,
-            "speed": 29
+            "defense": 1,
+            "special-attack": 20,
+            "special-defense": 3,
+            "speed": 26
           },
           "ivs": {
             "hp": 31,
@@ -43306,7 +43349,56 @@
             "speed": 31
           },
           "level": null,
-          "description": "Kommo-o has the potential to sweep through teams after using Clangorous Soul. It boasts good matchups against metagame staples like Kingambit and Incineroar while its defensive typing gives it an edge versus Mega Charizard Y and Mega Blastoise.\nClangorous Soul: It is necessary for Kommo-o to use Clangorous Soul to…",
+          "description": "Clangorous Soul lets Kommo-o set up and sweep by increasing its bulk, offense, and Speed. This added bulk improves Kommo-o's matchup into foes such as Mega Charizard Y and Sneasler.\nSoundproof is Kommo-o's best ability, as it allows Kommo-o to be immune to Hyper Voice from Mega Gardevoir, Sylveon, and Mega Salamence,…",
+          "source": "Champions VGC"
+        },
+        {
+          "name": "All-Out Attacker",
+          "item": "life-orb",
+          "itemAlts": [],
+          "ability": "soundproof",
+          "nature": "modest",
+          "tera": [],
+          "moves": [
+            [
+              "clanging-scales"
+            ],
+            [
+              "aura-sphere"
+            ],
+            [
+              "flamethrower"
+            ],
+            [
+              "protect"
+            ]
+          ],
+          "evs": {
+            "hp": 6,
+            "attack": 0,
+            "defense": 0,
+            "special-attack": 252,
+            "special-defense": 0,
+            "speed": 252
+          },
+          "sp": {
+            "hp": 2,
+            "attack": 0,
+            "defense": 0,
+            "special-attack": 32,
+            "special-defense": 0,
+            "speed": 32
+          },
+          "ivs": {
+            "hp": 31,
+            "attack": 31,
+            "defense": 31,
+            "special-attack": 31,
+            "special-defense": 31,
+            "speed": 31
+          },
+          "level": null,
+          "description": "Kommo-o aims to spread consistent, immediate special damage with Clanging Scales. Aura Sphere and Flamethrower are used as moves to damage foes that resist Clanging Scales.\nFlamethrower is the best coverage option for Kommo-o, as it threatens foes such as Gholdengo, a Pokemon Kommo-o would have a tough time breaking…",
           "source": "Champions VGC"
         },
         {
@@ -43399,49 +43491,6 @@
           "level": null,
           "description": "With Iron Defense, Kommo-o is able to set up and stay on the field for a long time, taking attacks from Pokemon like Sneasler and Rillaboom.\nIron Defense and Body Press are Iron Defense Kommo-o's main source of damage, hitting a lot of the metagame really well, like Porygon2 and Ursaluna-B.\nLeftovers increases…",
           "source": "VGC 2025"
-        },
-        {
-          "name": "Iron Defense Sweeper",
-          "item": "leftovers",
-          "itemAlts": [],
-          "ability": "overcoat",
-          "nature": "impish",
-          "tera": [
-            "steel"
-          ],
-          "moves": [
-            [
-              "body-press"
-            ],
-            [
-              "iron-head"
-            ],
-            [
-              "iron-defense"
-            ],
-            [
-              "protect"
-            ]
-          ],
-          "evs": {
-            "hp": 252,
-            "attack": 116,
-            "defense": 36,
-            "special-attack": 0,
-            "special-defense": 100,
-            "speed": 4
-          },
-          "ivs": {
-            "hp": 31,
-            "attack": 31,
-            "defense": 31,
-            "special-attack": 31,
-            "special-defense": 31,
-            "speed": 31
-          },
-          "level": null,
-          "description": "Iron Head is used to hit Flutter Mane, which is immune to Body Press.\nLeftovers is used for extra recovery, since Kommo-o will be on the field for long periods of time.\nOvercoat is picked for an immunity to powder moves, allowing it to ignore Amoonguss, which can otherwise redirect a resisted Body Press and slow it…",
-          "source": "VGC 2024"
         }
       ]
     },
@@ -46029,7 +46078,7 @@
       "overview": "",
       "sets": [
         {
-          "name": "Terrain Setter",
+          "name": "Grassy Terrain",
           "item": "terrain-extender",
           "itemAlts": [],
           "ability": "grassy-surge",
@@ -54686,7 +54735,7 @@
               "muddy-water"
             ],
             [
-              "recover"
+              "slack-off"
             ],
             [
               "toxic"
@@ -57828,7 +57877,7 @@
     "975": {
       "name": "Cetitan",
       "gen": "RU",
-      "overview": "",
+      "overview": "Cetitan is the premier snow sweeper in RU and one of the most threatening setup sweepers in the tier. With Slush Rush active in snow, it outspeeds every Pokemon in the tier except Regieleki. After a Belly Drum, its powerful Ice-type STAB moves and Earthquake can tear through most teams. Setting up is rarely the hard…",
       "sets": [
         {
           "name": "Belly Drum",
@@ -57848,10 +57897,10 @@
               "icicle-spear"
             ],
             [
-              "earthquake"
+              "ice-shard"
             ],
             [
-              "ice-shard"
+              "earthquake"
             ]
           ],
           "evs": {
@@ -57871,7 +57920,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Set Details\nBelly Drum provides Cetitan the power to destroy most Pokemon in the tier. Ice- and Ground-type moves form unresisted coverage in the tier. The most common Cetitan set also makes use of Ice Shard, which lets Cetitan pick off weakened foes outside of snow. Sitrus Berry is the item of choice to help with…",
           "source": "RU"
         },
         {
@@ -63701,7 +63750,7 @@
           "ability": "",
           "nature": "jolly",
           "tera": [
-            "psychic",
+            "fighting",
             "electric"
           ],
           "moves": [
@@ -63736,7 +63785,7 @@
             "speed": 31
           },
           "level": null,
-          "description": "",
+          "description": "Iron Leaves boasts a decent offensive profile as well as a defensive one, which notably allows it to use popular Pokemon like Donphan and Keldeo as opportunities to set up Swords Dance. Wild Charge is an option that nails Skarmory and Mandibuzz while still hitting Slowking super effectively should you forgo Leaf…",
           "source": "UU"
         },
         {

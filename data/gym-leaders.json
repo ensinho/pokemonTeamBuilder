@@ -21569,6 +21569,4012 @@
           "notePt": "Leva 4 sorteados entre os marcados como “sorteio”. O Cyclizar é uma Mega da Lazarus."
         }
       ]
+    },
+    {
+      "key": "boundless-black-2",
+      "label": "Boundless Black 2",
+      "kind": "hackrom",
+      "region": "Unova + Johto",
+      "base": "Black 2",
+      "generation": "generation-v",
+      "source": "boundlessblack2wiki.com (game v1.1.0, Normal difficulty; level caps by badge)",
+      "leaders": [
+        {
+          "order": 1,
+          "name": "Cheren",
+          "gym": "Aspertia Gym",
+          "city": "Aspertia City",
+          "badge": "Basic Badge",
+          "type": "normal",
+          "levelCap": 15,
+          "sprite": "cheren",
+          "team": [
+            {
+              "name": "Patrat",
+              "level": 12,
+              "ability": "Keen Eye",
+              "moves": [
+                {
+                  "name": "Work Up",
+                  "type": "normal"
+                },
+                {
+                  "name": "Bite",
+                  "type": "dark"
+                },
+                {
+                  "name": "Tackle",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Aipom",
+              "level": 12,
+              "ability": "Run Away",
+              "moves": [
+                {
+                  "name": "Scratch",
+                  "type": "normal"
+                },
+                {
+                  "name": "Tail Whip",
+                  "type": "normal"
+                },
+                {
+                  "name": "Sand-Attack",
+                  "type": "ground"
+                },
+                {
+                  "name": "Astonish",
+                  "type": "ghost"
+                }
+              ]
+            },
+            {
+              "name": "Stufful",
+              "level": 13,
+              "ability": "Fluffy",
+              "moves": [
+                {
+                  "name": "Tackle",
+                  "type": "normal"
+                },
+                {
+                  "name": "Baby-Doll Eyes",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Payback",
+                  "type": "dark"
+                },
+                {
+                  "name": "Brutal Swing",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Lillipup",
+              "level": 14,
+              "ability": "Vital Spirit",
+              "moves": [
+                {
+                  "name": "Work Up",
+                  "type": "normal"
+                },
+                {
+                  "name": "Bite",
+                  "type": "dark"
+                },
+                {
+                  "name": "Tackle",
+                  "type": "normal"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 1 level lower; Challenge 1 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 1 nível a menos; no Desafio, 1 a mais."
+        },
+        {
+          "order": 2,
+          "name": "Roxie",
+          "gym": "Virbank Gym",
+          "city": "Virbank City",
+          "badge": "Toxic Badge",
+          "type": "poison",
+          "levelCap": 21,
+          "sprite": "roxie",
+          "team": [
+            {
+              "name": "Glimmet",
+              "level": 18,
+              "ability": "Toxic Debris",
+              "moves": [
+                {
+                  "name": "Acid Spray",
+                  "type": "poison"
+                },
+                {
+                  "name": "AncientPower",
+                  "type": "rock"
+                },
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                },
+                {
+                  "name": "Venoshock",
+                  "type": "poison"
+                }
+              ]
+            },
+            {
+              "name": "Toxel",
+              "level": 18,
+              "ability": "Static",
+              "moves": [
+                {
+                  "name": "Nuzzle",
+                  "type": "electric"
+                },
+                {
+                  "name": "Acid",
+                  "type": "poison"
+                },
+                {
+                  "name": "Growl",
+                  "type": "normal"
+                },
+                {
+                  "name": "Flail",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Hisuian Sneasel",
+              "level": 19,
+              "ability": "Inner Focus",
+              "moves": [
+                {
+                  "name": "Rock Smash",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Quick Attack",
+                  "type": "normal"
+                },
+                {
+                  "name": "Taunt",
+                  "type": "dark"
+                },
+                {
+                  "name": "Venoshock",
+                  "type": "poison"
+                }
+              ]
+            },
+            {
+              "name": "Salandit",
+              "level": 19,
+              "ability": "Corrosion",
+              "moves": [
+                {
+                  "name": "Poison Gas",
+                  "type": "poison"
+                },
+                {
+                  "name": "Smog",
+                  "type": "poison"
+                },
+                {
+                  "name": "Ember",
+                  "type": "fire"
+                },
+                {
+                  "name": "Poison Fang",
+                  "type": "poison"
+                }
+              ]
+            },
+            {
+              "name": "Whirlipede",
+              "level": 20,
+              "item": "Oran Berry",
+              "ability": "Poison Point",
+              "moves": [
+                {
+                  "name": "Venoshock",
+                  "type": "poison"
+                },
+                {
+                  "name": "Poison Sting",
+                  "type": "poison"
+                },
+                {
+                  "name": "Protect",
+                  "type": "normal"
+                },
+                {
+                  "name": "Pursuit",
+                  "type": "dark"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 1 level lower; Challenge 1 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 1 nível a menos; no Desafio, 1 a mais."
+        },
+        {
+          "order": 3,
+          "name": "Burgh",
+          "gym": "Castelia Gym",
+          "city": "Castelia City",
+          "badge": "Insect Badge",
+          "type": "bug",
+          "levelCap": 28,
+          "sprite": "burgh",
+          "team": [
+            {
+              "name": "Dwebble",
+              "level": 25,
+              "ability": "Sturdy",
+              "moves": [
+                {
+                  "name": "Smack Down",
+                  "type": "rock"
+                },
+                {
+                  "name": "Bug Bite",
+                  "type": "bug"
+                },
+                {
+                  "name": "Rock Polish",
+                  "type": "rock"
+                },
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                }
+              ]
+            },
+            {
+              "name": "Vivillon",
+              "level": 25,
+              "ability": "Compound Eyes",
+              "moves": [
+                {
+                  "name": "Sleep Powder",
+                  "type": "grass"
+                },
+                {
+                  "name": "Gust",
+                  "type": "flying"
+                },
+                {
+                  "name": "Psybeam",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Draining Kiss",
+                  "type": "fairy"
+                }
+              ]
+            },
+            {
+              "name": "Sizzlipede",
+              "level": 26,
+              "ability": "Flash Fire",
+              "moves": [
+                {
+                  "name": "Flame Wheel",
+                  "type": "fire"
+                },
+                {
+                  "name": "Bug Bite",
+                  "type": "bug"
+                },
+                {
+                  "name": "Bite",
+                  "type": "dark"
+                },
+                {
+                  "name": "Coil",
+                  "type": "poison"
+                }
+              ]
+            },
+            {
+              "name": "Ribombee",
+              "level": 26,
+              "ability": "Shield Dust",
+              "moves": [
+                {
+                  "name": "Fairy Wind",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Struggle Bug",
+                  "type": "bug"
+                },
+                {
+                  "name": "Draining Kiss",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Stun Spore",
+                  "type": "grass"
+                }
+              ]
+            },
+            {
+              "name": "Leavanny",
+              "level": 27,
+              "item": "Sitrus Berry",
+              "ability": "Swarm",
+              "moves": [
+                {
+                  "name": "Struggle Bug",
+                  "type": "bug"
+                },
+                {
+                  "name": "Razor Leaf",
+                  "type": "grass"
+                },
+                {
+                  "name": "Bug Bite",
+                  "type": "bug"
+                },
+                {
+                  "name": "Aerial Ace",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Scizor",
+              "level": 27,
+              "item": "Scizorite",
+              "ability": "Technician",
+              "moves": [
+                {
+                  "name": "Bullet Punch",
+                  "type": "steel"
+                },
+                {
+                  "name": "Metal Claw",
+                  "type": "steel"
+                },
+                {
+                  "name": "Fury Cutter",
+                  "type": "bug"
+                },
+                {
+                  "name": "Agility",
+                  "type": "psychic"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 2 levels lower; Challenge 2 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 2 níveis a menos; no Desafio, 2 a mais."
+        },
+        {
+          "order": 4,
+          "name": "Elesa",
+          "gym": "Nimbasa Gym",
+          "city": "Nimbasa City",
+          "badge": "Bolt Badge",
+          "type": "electric",
+          "levelCap": 34,
+          "sprite": "elesa",
+          "team": [
+            {
+              "name": "Pincurchin",
+              "level": 31,
+              "item": "Terrain Extender",
+              "ability": "Electric Surge",
+              "moves": [
+                {
+                  "name": "Spark",
+                  "type": "electric"
+                },
+                {
+                  "name": "BubbleBeam",
+                  "type": "water"
+                },
+                {
+                  "name": "Recover",
+                  "type": "normal"
+                },
+                {
+                  "name": "Poison Jab",
+                  "type": "poison"
+                }
+              ]
+            },
+            {
+              "name": "Emolga",
+              "level": 31,
+              "ability": "Static",
+              "moves": [
+                {
+                  "name": "Acrobatics",
+                  "type": "flying"
+                },
+                {
+                  "name": "Volt Switch",
+                  "type": "electric"
+                },
+                {
+                  "name": "Encore",
+                  "type": "normal"
+                },
+                {
+                  "name": "Nuzzle",
+                  "type": "electric"
+                }
+              ]
+            },
+            {
+              "name": "Zebstrika",
+              "level": 31,
+              "item": "Sitrus Berry",
+              "ability": "Motor Drive",
+              "moves": [
+                {
+                  "name": "Wild Charge",
+                  "type": "electric"
+                },
+                {
+                  "name": "Flame Charge",
+                  "type": "fire"
+                },
+                {
+                  "name": "Quick Attack",
+                  "type": "normal"
+                },
+                {
+                  "name": "Thunder Wave",
+                  "type": "electric"
+                }
+              ]
+            },
+            {
+              "name": "Alolan Raichu",
+              "level": 32,
+              "ability": "Surge Surfer",
+              "moves": [
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                },
+                {
+                  "name": "Psyshock",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Nasty Plot",
+                  "type": "dark"
+                },
+                {
+                  "name": "Quick Attack",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Toxtricity",
+              "level": 32,
+              "ability": "Punk Rock",
+              "moves": [
+                {
+                  "name": "Shock Wave",
+                  "type": "electric"
+                },
+                {
+                  "name": "Venoshock",
+                  "type": "poison"
+                },
+                {
+                  "name": "Toxic",
+                  "type": "poison"
+                },
+                {
+                  "name": "Snarl",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Eelektross",
+              "level": 33,
+              "item": "Eelektrossite",
+              "ability": "Levitate",
+              "moves": [
+                {
+                  "name": "Discharge",
+                  "type": "electric"
+                },
+                {
+                  "name": "Crunch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Dragon Claw",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Acid Spray",
+                  "type": "poison"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 2 levels lower; Challenge 2 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 2 níveis a menos; no Desafio, 2 a mais."
+        },
+        {
+          "order": 5,
+          "name": "Clay",
+          "gym": "Driftveil Gym",
+          "city": "Driftveil City",
+          "badge": "Quake Badge",
+          "type": "ground",
+          "levelCap": 38,
+          "sprite": "clay",
+          "team": [
+            {
+              "name": "Hippowdon",
+              "level": 35,
+              "item": "Smooth Rock",
+              "ability": "Sand Stream",
+              "moves": [
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Crunch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Slack Off",
+                  "type": "normal"
+                },
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                }
+              ]
+            },
+            {
+              "name": "Krokorok",
+              "level": 35,
+              "item": "Eviolite",
+              "ability": "Intimidate",
+              "moves": [
+                {
+                  "name": "Crunch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Rock Slide",
+                  "type": "rock"
+                },
+                {
+                  "name": "Taunt",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Mudsdale",
+              "level": 35,
+              "item": "Leftovers",
+              "ability": "Stamina",
+              "moves": [
+                {
+                  "name": "High Horsepower",
+                  "type": "ground"
+                },
+                {
+                  "name": "Heavy Slam",
+                  "type": "steel"
+                },
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Iron Defense",
+                  "type": "steel"
+                }
+              ]
+            },
+            {
+              "name": "Gliscor",
+              "level": 36,
+              "item": "Toxic Orb",
+              "ability": "Poison Heal",
+              "moves": [
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                },
+                {
+                  "name": "Protect",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Seismitoad",
+              "level": 36,
+              "item": "Leftovers",
+              "ability": "Water Absorb",
+              "moves": [
+                {
+                  "name": "Scald",
+                  "type": "water"
+                },
+                {
+                  "name": "Earth Power",
+                  "type": "ground"
+                },
+                {
+                  "name": "Sludge Wave",
+                  "type": "poison"
+                },
+                {
+                  "name": "Drain Punch",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Excadrill",
+              "level": 37,
+              "item": "Excadrite",
+              "ability": "Sand Rush",
+              "moves": [
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Iron Head",
+                  "type": "steel"
+                },
+                {
+                  "name": "Rock Slide",
+                  "type": "rock"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 3 levels lower; Challenge 3 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 3 níveis a menos; no Desafio, 3 a mais."
+        },
+        {
+          "order": 6,
+          "name": "Skyla",
+          "gym": "Mistralton Gym",
+          "city": "Mistralton City",
+          "badge": "Jet Badge",
+          "type": "flying",
+          "levelCap": 45,
+          "sprite": "skyla",
+          "team": [
+            {
+              "name": "Skarmory",
+              "level": 42,
+              "item": "Rocky Helmet",
+              "ability": "Sturdy",
+              "moves": [
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                },
+                {
+                  "name": "Spikes",
+                  "type": "ground"
+                },
+                {
+                  "name": "Brave Bird",
+                  "type": "flying"
+                },
+                {
+                  "name": "Whirlwind",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Talonflame",
+              "level": 42,
+              "item": "Sharp Beak",
+              "ability": "Gale Wings",
+              "moves": [
+                {
+                  "name": "Brave Bird",
+                  "type": "flying"
+                },
+                {
+                  "name": "Flare Blitz",
+                  "type": "fire"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Braviary",
+              "level": 42,
+              "item": "Sitrus Berry",
+              "ability": "Defiant",
+              "moves": [
+                {
+                  "name": "Brave Bird",
+                  "type": "flying"
+                },
+                {
+                  "name": "Superpower",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Rock Slide",
+                  "type": "rock"
+                },
+                {
+                  "name": "Bulk Up",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Kilowattrel",
+              "level": 43,
+              "item": "Magnet",
+              "ability": "Volt Absorb",
+              "moves": [
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                },
+                {
+                  "name": "Air Slash",
+                  "type": "flying"
+                },
+                {
+                  "name": "Volt Switch",
+                  "type": "electric"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Swanna",
+              "level": 43,
+              "item": "Damp Rock",
+              "ability": "Hydration",
+              "moves": [
+                {
+                  "name": "Rain Dance",
+                  "type": "water"
+                },
+                {
+                  "name": "Hurricane",
+                  "type": "flying"
+                },
+                {
+                  "name": "Scald",
+                  "type": "water"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Altaria",
+              "level": 44,
+              "item": "Altarianite",
+              "ability": "Natural Cure",
+              "moves": [
+                {
+                  "name": "Dragon Dance",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Return",
+                  "type": "normal"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 3 levels lower; Challenge 3 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 3 níveis a menos; no Desafio, 3 a mais."
+        },
+        {
+          "order": 7,
+          "name": "Drayden",
+          "gym": "Opelucid Gym",
+          "city": "Opelucid City",
+          "badge": "Legend Badge",
+          "type": "dragon",
+          "levelCap": 53,
+          "sprite": "drayden",
+          "team": [
+            {
+              "name": "Druddigon",
+              "level": 51,
+              "item": "Rocky Helmet",
+              "ability": "Rough Skin",
+              "moves": [
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                },
+                {
+                  "name": "Dragon Tail",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Glare",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Flygon",
+              "level": 51,
+              "item": "Choice Scarf",
+              "ability": "Levitate",
+              "moves": [
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Outrage",
+                  "type": "dragon"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                }
+              ]
+            },
+            {
+              "name": "Goodra",
+              "level": 51,
+              "item": "Leftovers",
+              "ability": "Sap Sipper",
+              "moves": [
+                {
+                  "name": "Draco Meteor",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Fire Blast",
+                  "type": "fire"
+                },
+                {
+                  "name": "Sludge Bomb",
+                  "type": "poison"
+                },
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                }
+              ]
+            },
+            {
+              "name": "Kommo-o",
+              "level": 52,
+              "item": "Lum Berry",
+              "ability": "Bulletproof",
+              "moves": [
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Dragon Claw",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Poison Jab",
+                  "type": "poison"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Drampa",
+              "level": 52,
+              "item": "Drampanite",
+              "ability": "Berserk",
+              "moves": [
+                {
+                  "name": "Dragon Pulse",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Hyper Voice",
+                  "type": "normal"
+                },
+                {
+                  "name": "Flamethrower",
+                  "type": "fire"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                }
+              ]
+            },
+            {
+              "name": "Haxorus",
+              "level": 53,
+              "item": "Yache Berry",
+              "ability": "Mold Breaker",
+              "moves": [
+                {
+                  "name": "Dragon Dance",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Outrage",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Poison Jab",
+                  "type": "poison"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 8,
+          "name": "Marlon",
+          "gym": "Humilau Gym",
+          "city": "Humilau City",
+          "badge": "Wave Badge",
+          "type": "water",
+          "levelCap": 58,
+          "sprite": "marlon",
+          "team": [
+            {
+              "name": "Pelipper",
+              "level": 55,
+              "item": "Damp Rock",
+              "ability": "Drizzle",
+              "moves": [
+                {
+                  "name": "Scald",
+                  "type": "water"
+                },
+                {
+                  "name": "Hurricane",
+                  "type": "flying"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Carracosta",
+              "level": 55,
+              "item": "White Herb",
+              "ability": "Swift Swim",
+              "moves": [
+                {
+                  "name": "Shell Smash",
+                  "type": "normal"
+                },
+                {
+                  "name": "Waterfall",
+                  "type": "water"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                },
+                {
+                  "name": "Aqua Jet",
+                  "type": "water"
+                }
+              ]
+            },
+            {
+              "name": "Barraskewda",
+              "level": 55,
+              "item": "Life Orb",
+              "ability": "Swift Swim",
+              "moves": [
+                {
+                  "name": "Liquidation",
+                  "type": "water"
+                },
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Psychic Fangs",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Aqua Jet",
+                  "type": "water"
+                }
+              ]
+            },
+            {
+              "name": "Wailord",
+              "level": 56,
+              "item": "Choice Specs",
+              "ability": "Water Veil",
+              "moves": [
+                {
+                  "name": "Water Spout",
+                  "type": "water"
+                },
+                {
+                  "name": "Hydro Pump",
+                  "type": "water"
+                },
+                {
+                  "name": "Ice Beam",
+                  "type": "ice"
+                },
+                {
+                  "name": "Hyper Voice",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Starmie",
+              "level": 56,
+              "item": "Starminite",
+              "ability": "Natural Cure",
+              "moves": [
+                {
+                  "name": "Liquidation",
+                  "type": "water"
+                },
+                {
+                  "name": "Triple Axel",
+                  "type": "ice"
+                },
+                {
+                  "name": "Zen Headbutt",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Recover",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Jellicent",
+              "level": 57,
+              "item": "Leftovers",
+              "ability": "Cursed Body",
+              "moves": [
+                {
+                  "name": "Scald",
+                  "type": "water"
+                },
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Will-O-Wisp",
+                  "type": "fire"
+                },
+                {
+                  "name": "Recover",
+                  "type": "normal"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 9,
+          "name": "Shauntal",
+          "gym": "Elite Four",
+          "city": "Pokémon League",
+          "type": "ghost",
+          "levelCap": 74,
+          "sprite": "shauntal",
+          "team": [
+            {
+              "name": "Cofagrigus",
+              "level": 70,
+              "item": "Leftovers",
+              "ability": "Mummy",
+              "moves": [
+                {
+                  "name": "Will-O-Wisp",
+                  "type": "fire"
+                },
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Nasty Plot",
+                  "type": "dark"
+                },
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                }
+              ]
+            },
+            {
+              "name": "Golurk",
+              "level": 70,
+              "item": "Expert Belt",
+              "ability": "Iron Fist",
+              "moves": [
+                {
+                  "name": "Shadow Punch",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Drain Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                }
+              ]
+            },
+            {
+              "name": "Drifblim",
+              "level": 70,
+              "item": "Sitrus Berry",
+              "ability": "Unburden",
+              "moves": [
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Acrobatics",
+                  "type": "flying"
+                },
+                {
+                  "name": "Will-O-Wisp",
+                  "type": "fire"
+                },
+                {
+                  "name": "Destiny Bond",
+                  "type": "ghost"
+                }
+              ]
+            },
+            {
+              "name": "Dragapult",
+              "level": 71,
+              "item": "Choice Specs",
+              "ability": "Infiltrator",
+              "moves": [
+                {
+                  "name": "Draco Meteor",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Flamethrower",
+                  "type": "fire"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                }
+              ]
+            },
+            {
+              "name": "Gengar",
+              "level": 71,
+              "item": "Life Orb",
+              "ability": "Cursed Body",
+              "moves": [
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Sludge Bomb",
+                  "type": "poison"
+                },
+                {
+                  "name": "Focus Blast",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Nasty Plot",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Chandelure",
+              "level": 72,
+              "item": "Chandelurite",
+              "ability": "Flash Fire",
+              "moves": [
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Flamethrower",
+                  "type": "fire"
+                },
+                {
+                  "name": "Energy Ball",
+                  "type": "grass"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 10,
+          "name": "Grimsley",
+          "gym": "Elite Four",
+          "city": "Pokémon League",
+          "type": "dark",
+          "levelCap": 74,
+          "sprite": "grimsley",
+          "team": [
+            {
+              "name": "Liepard",
+              "level": 70,
+              "item": "Focus Sash",
+              "ability": "Prankster",
+              "moves": [
+                {
+                  "name": "Foul Play",
+                  "type": "dark"
+                },
+                {
+                  "name": "Encore",
+                  "type": "normal"
+                },
+                {
+                  "name": "Thunder Wave",
+                  "type": "electric"
+                },
+                {
+                  "name": "Fake Out",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Krookodile",
+              "level": 70,
+              "item": "Choice Scarf",
+              "ability": "Intimidate",
+              "moves": [
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Crunch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                },
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Scrafty",
+              "level": 70,
+              "item": "Leftovers",
+              "ability": "Intimidate",
+              "moves": [
+                {
+                  "name": "Drain Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Bulk Up",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Fake Out",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Weavile",
+              "level": 71,
+              "item": "Choice Band",
+              "ability": "Pressure",
+              "moves": [
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Ice Shard",
+                  "type": "ice"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                },
+                {
+                  "name": "Low Kick",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Kingambit",
+              "level": 71,
+              "item": "Life Orb",
+              "ability": "Defiant",
+              "moves": [
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Iron Head",
+                  "type": "steel"
+                },
+                {
+                  "name": "Kowtow Cleave",
+                  "type": "dark"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Absol",
+              "level": 72,
+              "item": "Absolite",
+              "ability": "Super Luck",
+              "moves": [
+                {
+                  "name": "Night Slash",
+                  "type": "dark"
+                },
+                {
+                  "name": "Play Rough",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 11,
+          "name": "Caitlin",
+          "gym": "Elite Four",
+          "city": "Pokémon League",
+          "type": "psychic",
+          "levelCap": 74,
+          "sprite": "caitlin",
+          "team": [
+            {
+              "name": "Gothitelle",
+              "level": 70,
+              "item": "Leftovers",
+              "ability": "Shadow Tag",
+              "moves": [
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                }
+              ]
+            },
+            {
+              "name": "Sigilyph",
+              "level": 70,
+              "item": "Life Orb",
+              "ability": "Magic Guard",
+              "moves": [
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Air Slash",
+                  "type": "flying"
+                },
+                {
+                  "name": "Heat Wave",
+                  "type": "fire"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Reuniclus",
+              "level": 70,
+              "item": "Rocky Helmet",
+              "ability": "Magic Guard",
+              "moves": [
+                {
+                  "name": "Trick Room",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Focus Blast",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Recover",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Musharna",
+              "level": 71,
+              "item": "Sitrus Berry",
+              "ability": "Synchronize",
+              "moves": [
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Moonblast",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Moonlight",
+                  "type": "fairy"
+                }
+              ]
+            },
+            {
+              "name": "Metagross",
+              "level": 71,
+              "item": "Expert Belt",
+              "ability": "Clear Body",
+              "moves": [
+                {
+                  "name": "Meteor Mash",
+                  "type": "steel"
+                },
+                {
+                  "name": "Zen Headbutt",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Bullet Punch",
+                  "type": "steel"
+                }
+              ]
+            },
+            {
+              "name": "Gardevoir",
+              "level": 72,
+              "item": "Gardevoirite",
+              "ability": "Trace",
+              "moves": [
+                {
+                  "name": "Hyper Voice",
+                  "type": "normal"
+                },
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Focus Blast",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 12,
+          "name": "Marshal",
+          "gym": "Elite Four",
+          "city": "Pokémon League",
+          "type": "fighting",
+          "levelCap": 74,
+          "sprite": "marshal",
+          "team": [
+            {
+              "name": "Throh",
+              "level": 70,
+              "item": "Flame Orb",
+              "ability": "Guts",
+              "moves": [
+                {
+                  "name": "Facade",
+                  "type": "normal"
+                },
+                {
+                  "name": "Storm Throw",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Bulk Up",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Sawk",
+              "level": 70,
+              "item": "Expert Belt",
+              "ability": "Sturdy",
+              "moves": [
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                }
+              ]
+            },
+            {
+              "name": "Mienshao",
+              "level": 70,
+              "item": "Life Orb",
+              "ability": "Regenerator",
+              "moves": [
+                {
+                  "name": "High Jump Kick",
+                  "type": "fighting"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                },
+                {
+                  "name": "Fake Out",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Hawlucha",
+              "level": 71,
+              "item": "Flying Gem",
+              "ability": "Unburden",
+              "moves": [
+                {
+                  "name": "High Jump Kick",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Acrobatics",
+                  "type": "flying"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Conkeldurr",
+              "level": 71,
+              "item": "Flame Orb",
+              "ability": "Guts",
+              "moves": [
+                {
+                  "name": "Drain Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Mach Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                },
+                {
+                  "name": "Bulk Up",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Lucario",
+              "level": 72,
+              "item": "Lucarionite",
+              "ability": "Inner Focus",
+              "moves": [
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Meteor Mash",
+                  "type": "steel"
+                },
+                {
+                  "name": "ExtremeSpeed",
+                  "type": "normal"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 13,
+          "name": "Iris",
+          "gym": "Champion",
+          "city": "Pokémon League",
+          "type": "dragon",
+          "levelCap": 74,
+          "sprite": "iris",
+          "team": [
+            {
+              "name": "Druddigon",
+              "level": 71,
+              "item": "Rocky Helmet",
+              "ability": "Rough Skin",
+              "moves": [
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                },
+                {
+                  "name": "Dragon Tail",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Glare",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Hydreigon",
+              "level": 71,
+              "item": "Choice Specs",
+              "ability": "Levitate",
+              "moves": [
+                {
+                  "name": "Draco Meteor",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Dark Pulse",
+                  "type": "dark"
+                },
+                {
+                  "name": "Flamethrower",
+                  "type": "fire"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                }
+              ]
+            },
+            {
+              "name": "Goodra",
+              "level": 72,
+              "item": "Leftovers",
+              "ability": "Sap Sipper",
+              "moves": [
+                {
+                  "name": "Draco Meteor",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Fire Blast",
+                  "type": "fire"
+                },
+                {
+                  "name": "Sludge Bomb",
+                  "type": "poison"
+                },
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                }
+              ]
+            },
+            {
+              "name": "Kommo-o",
+              "level": 72,
+              "item": "Lum Berry",
+              "ability": "Bulletproof",
+              "moves": [
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Dragon Claw",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Poison Jab",
+                  "type": "poison"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Dragonite",
+              "level": 73,
+              "item": "Dragoninite",
+              "ability": "Multiscale",
+              "moves": [
+                {
+                  "name": "Dragon Pulse",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Hurricane",
+                  "type": "flying"
+                },
+                {
+                  "name": "Fire Blast",
+                  "type": "fire"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Haxorus",
+              "level": 74,
+              "item": "Focus Sash",
+              "ability": "Mold Breaker",
+              "moves": [
+                {
+                  "name": "Dragon Dance",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Outrage",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Poison Jab",
+                  "type": "poison"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 14,
+          "name": "Falkner",
+          "gym": "Violet Gym",
+          "city": "Violet City",
+          "type": "flying",
+          "chapter": "Johto",
+          "sprite": "falkner",
+          "team": [
+            {
+              "name": "Corviknight",
+              "level": 82,
+              "item": "Leftovers",
+              "ability": "Mirror Armor",
+              "moves": [
+                {
+                  "name": "Brave Bird",
+                  "type": "flying"
+                },
+                {
+                  "name": "Body Press",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Iron Defense",
+                  "type": "steel"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Gliscor",
+              "level": 82,
+              "item": "Toxic Orb",
+              "ability": "Poison Heal",
+              "moves": [
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Facade",
+                  "type": "normal"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Togekiss",
+              "level": 82,
+              "item": "Leftovers",
+              "ability": "Serene Grace",
+              "moves": [
+                {
+                  "name": "Air Slash",
+                  "type": "flying"
+                },
+                {
+                  "name": "Dazzling Gleam",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Nasty Plot",
+                  "type": "dark"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Honchkrow",
+              "level": 83,
+              "item": "Life Orb",
+              "ability": "Moxie",
+              "moves": [
+                {
+                  "name": "Brave Bird",
+                  "type": "flying"
+                },
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Night Slash",
+                  "type": "dark"
+                },
+                {
+                  "name": "Superpower",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Staraptor",
+              "level": 83,
+              "item": "Choice Band",
+              "ability": "Reckless",
+              "moves": [
+                {
+                  "name": "Brave Bird",
+                  "type": "flying"
+                },
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Double-Edge",
+                  "type": "normal"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                }
+              ]
+            },
+            {
+              "name": "Pidgeot",
+              "level": 84,
+              "item": "Pidgeotite",
+              "ability": "Keen Eye",
+              "moves": [
+                {
+                  "name": "Hurricane",
+                  "type": "flying"
+                },
+                {
+                  "name": "Heat Wave",
+                  "type": "fire"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 15,
+          "name": "Bugsy",
+          "gym": "Azalea Gym",
+          "city": "Azalea Town",
+          "type": "bug",
+          "chapter": "Johto",
+          "sprite": "bugsy",
+          "team": [
+            {
+              "name": "Araquanid",
+              "level": 88,
+              "item": "Focus Sash",
+              "ability": "Water Bubble",
+              "moves": [
+                {
+                  "name": "Sticky Web",
+                  "type": "bug"
+                },
+                {
+                  "name": "Liquidation",
+                  "type": "water"
+                },
+                {
+                  "name": "Leech Life",
+                  "type": "bug"
+                },
+                {
+                  "name": "Mirror Coat",
+                  "type": "psychic"
+                }
+              ]
+            },
+            {
+              "name": "Yanmega",
+              "level": 88,
+              "item": "Choice Specs",
+              "ability": "Speed Boost",
+              "moves": [
+                {
+                  "name": "Bug Buzz",
+                  "type": "bug"
+                },
+                {
+                  "name": "Air Slash",
+                  "type": "flying"
+                },
+                {
+                  "name": "Giga Drain",
+                  "type": "grass"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                }
+              ]
+            },
+            {
+              "name": "Kleavor",
+              "level": 88,
+              "item": "Choice Band",
+              "ability": "Sharpness",
+              "moves": [
+                {
+                  "name": "X-Scissor",
+                  "type": "bug"
+                },
+                {
+                  "name": "Night Slash",
+                  "type": "dark"
+                },
+                {
+                  "name": "Stone Axe",
+                  "type": "rock"
+                },
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Golisopod",
+              "level": 88,
+              "item": "Leftovers",
+              "ability": "Emergency Exit",
+              "moves": [
+                {
+                  "name": "First Impression",
+                  "type": "bug"
+                },
+                {
+                  "name": "Liquidation",
+                  "type": "water"
+                },
+                {
+                  "name": "Leech Life",
+                  "type": "bug"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Heracross",
+              "level": 88,
+              "item": "Choice Scarf",
+              "ability": "Moxie",
+              "moves": [
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Megahorn",
+                  "type": "bug"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Scizor",
+              "level": 89,
+              "item": "Scizorite",
+              "ability": "Technician",
+              "moves": [
+                {
+                  "name": "Bullet Punch",
+                  "type": "steel"
+                },
+                {
+                  "name": "X-Scissor",
+                  "type": "bug"
+                },
+                {
+                  "name": "Superpower",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 16,
+          "name": "Whitney",
+          "gym": "Goldenrod Gym",
+          "city": "Goldenrod City",
+          "type": "normal",
+          "chapter": "Johto",
+          "sprite": "whitney",
+          "team": [
+            {
+              "name": "Farigiraf",
+              "level": 89,
+              "item": "Sitrus Berry",
+              "ability": "Armor Tail",
+              "moves": [
+                {
+                  "name": "Hyper Voice",
+                  "type": "normal"
+                },
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                }
+              ]
+            },
+            {
+              "name": "Lickilicky",
+              "level": 89,
+              "item": "Leftovers",
+              "ability": "Own Tempo",
+              "moves": [
+                {
+                  "name": "Wring Out",
+                  "type": "normal"
+                },
+                {
+                  "name": "Flamethrower",
+                  "type": "fire"
+                },
+                {
+                  "name": "Ice Beam",
+                  "type": "ice"
+                },
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                }
+              ]
+            },
+            {
+              "name": "Clefable",
+              "level": 89,
+              "item": "Life Orb",
+              "ability": "Magic Guard",
+              "moves": [
+                {
+                  "name": "Moonblast",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Flamethrower",
+                  "type": "fire"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Moonlight",
+                  "type": "fairy"
+                }
+              ]
+            },
+            {
+              "name": "Bewear",
+              "level": 89,
+              "item": "Choice Band",
+              "ability": "Fluffy",
+              "moves": [
+                {
+                  "name": "Double-Edge",
+                  "type": "normal"
+                },
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                },
+                {
+                  "name": "Stomping Tantrum",
+                  "type": "ground"
+                }
+              ]
+            },
+            {
+              "name": "Miltank",
+              "level": 92,
+              "item": "Leftovers",
+              "ability": "Thick Fat",
+              "moves": [
+                {
+                  "name": "Rollout",
+                  "type": "rock"
+                },
+                {
+                  "name": "Body Slam",
+                  "type": "normal"
+                },
+                {
+                  "name": "Milk Drink",
+                  "type": "normal"
+                },
+                {
+                  "name": "Attract",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Lopunny",
+              "level": 90,
+              "item": "Lopunnite",
+              "ability": "Cute Charm",
+              "moves": [
+                {
+                  "name": "Fake Out",
+                  "type": "normal"
+                },
+                {
+                  "name": "Return",
+                  "type": "normal"
+                },
+                {
+                  "name": "High Jump Kick",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 17,
+          "name": "Morty",
+          "gym": "Ecruteak Gym",
+          "city": "Ecruteak City",
+          "type": "ghost",
+          "chapter": "Johto",
+          "sprite": "morty",
+          "team": [
+            {
+              "name": "Drifblim",
+              "level": 82,
+              "item": "Sitrus Berry",
+              "ability": "Unburden",
+              "moves": [
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                },
+                {
+                  "name": "Air Slash",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Dusknoir",
+              "level": 82,
+              "item": "Leftovers",
+              "ability": "Pressure",
+              "moves": [
+                {
+                  "name": "Trick Room",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Shadow Punch",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                }
+              ]
+            },
+            {
+              "name": "Spiritomb",
+              "level": 82,
+              "item": "Black Glasses",
+              "ability": "Pressure",
+              "moves": [
+                {
+                  "name": "Will-O-Wisp",
+                  "type": "fire"
+                },
+                {
+                  "name": "Foul Play",
+                  "type": "dark"
+                },
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Pain Split",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Golurk",
+              "level": 83,
+              "item": "Expert Belt",
+              "ability": "No Guard",
+              "moves": [
+                {
+                  "name": "DynamicPunch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Shadow Punch",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                }
+              ]
+            },
+            {
+              "name": "Mismagius",
+              "level": 83,
+              "item": "Life Orb",
+              "ability": "Levitate",
+              "moves": [
+                {
+                  "name": "Nasty Plot",
+                  "type": "dark"
+                },
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Dazzling Gleam",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Mystical Fire",
+                  "type": "fire"
+                }
+              ]
+            },
+            {
+              "name": "Gengar",
+              "level": 84,
+              "item": "Gengarite",
+              "ability": "Cursed Body",
+              "moves": [
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Sludge Bomb",
+                  "type": "poison"
+                },
+                {
+                  "name": "Focus Blast",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Hypnosis",
+                  "type": "psychic"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 18,
+          "name": "Chuck",
+          "gym": "Cianwood Gym",
+          "city": "Cianwood City",
+          "type": "fighting",
+          "chapter": "Johto",
+          "sprite": "chuck",
+          "team": [
+            {
+              "name": "Hitmontop",
+              "level": 80,
+              "item": "Leftovers",
+              "ability": "Technician",
+              "moves": [
+                {
+                  "name": "Fake Out",
+                  "type": "normal"
+                },
+                {
+                  "name": "Triple Kick",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Mach Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Bullet Punch",
+                  "type": "steel"
+                }
+              ]
+            },
+            {
+              "name": "Annihilape",
+              "level": 80,
+              "item": "Sitrus Berry",
+              "ability": "Defiant",
+              "moves": [
+                {
+                  "name": "Drain Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Rage Fist",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Bulk Up",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                }
+              ]
+            },
+            {
+              "name": "Quaquaval",
+              "level": 81,
+              "item": "Life Orb",
+              "ability": "Moxie",
+              "moves": [
+                {
+                  "name": "Aqua Step",
+                  "type": "water"
+                },
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Aerial Ace",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Machamp",
+              "level": 81,
+              "item": "Expert Belt",
+              "ability": "No Guard",
+              "moves": [
+                {
+                  "name": "DynamicPunch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                },
+                {
+                  "name": "ThunderPunch",
+                  "type": "electric"
+                },
+                {
+                  "name": "Bullet Punch",
+                  "type": "steel"
+                }
+              ]
+            },
+            {
+              "name": "Medicham",
+              "level": 82,
+              "item": "Medichamite",
+              "ability": "Pure Power",
+              "moves": [
+                {
+                  "name": "High Jump Kick",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Zen Headbutt",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                },
+                {
+                  "name": "Bullet Punch",
+                  "type": "steel"
+                }
+              ]
+            },
+            {
+              "name": "Poliwrath",
+              "level": 82,
+              "item": "Leftovers",
+              "ability": "Water Absorb",
+              "moves": [
+                {
+                  "name": "Substitute",
+                  "type": "normal"
+                },
+                {
+                  "name": "Focus Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Waterfall",
+                  "type": "water"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 19,
+          "name": "Jasmine",
+          "gym": "Olivine Gym",
+          "city": "Olivine City",
+          "type": "steel",
+          "chapter": "Johto",
+          "sprite": "jasmine",
+          "team": [
+            {
+              "name": "Magnezone",
+              "level": 81,
+              "item": "Leftovers",
+              "ability": "Sturdy",
+              "moves": [
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                },
+                {
+                  "name": "Flash Cannon",
+                  "type": "steel"
+                },
+                {
+                  "name": "Volt Switch",
+                  "type": "electric"
+                },
+                {
+                  "name": "Thunder Wave",
+                  "type": "electric"
+                }
+              ]
+            },
+            {
+              "name": "Skarmory",
+              "level": 81,
+              "item": "Leftovers",
+              "ability": "Sturdy",
+              "moves": [
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                },
+                {
+                  "name": "Brave Bird",
+                  "type": "flying"
+                },
+                {
+                  "name": "Body Press",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Iron Defense",
+                  "type": "steel"
+                }
+              ]
+            },
+            {
+              "name": "Tinkaton",
+              "level": 82,
+              "item": "Sitrus Berry",
+              "ability": "Mold Breaker",
+              "moves": [
+                {
+                  "name": "Play Rough",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Gigaton Hammer",
+                  "type": "steel"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Encore",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Kingambit",
+              "level": 82,
+              "item": "Black Glasses",
+              "ability": "Supreme Overlord",
+              "moves": [
+                {
+                  "name": "Iron Head",
+                  "type": "steel"
+                },
+                {
+                  "name": "Kowtow Cleave",
+                  "type": "dark"
+                },
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Gholdengo",
+              "level": 82,
+              "item": "Air Balloon",
+              "ability": "Good as Gold",
+              "moves": [
+                {
+                  "name": "Nasty Plot",
+                  "type": "dark"
+                },
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Make It Rain",
+                  "type": "steel"
+                },
+                {
+                  "name": "Recover",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Steelix",
+              "level": 83,
+              "item": "Steelixite",
+              "ability": "Sturdy",
+              "moves": [
+                {
+                  "name": "Heavy Slam",
+                  "type": "steel"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                },
+                {
+                  "name": "Curse",
+                  "type": "ghost"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 20,
+          "name": "Pryce",
+          "gym": "Mahogany Gym",
+          "city": "Mahogany Town",
+          "type": "ice",
+          "chapter": "Johto",
+          "sprite": "pryce",
+          "team": [
+            {
+              "name": "Dewgong",
+              "level": 92,
+              "item": "Leftovers",
+              "ability": "Thick Fat",
+              "moves": [
+                {
+                  "name": "Ice Beam",
+                  "type": "ice"
+                },
+                {
+                  "name": "Surf",
+                  "type": "water"
+                },
+                {
+                  "name": "Toxic",
+                  "type": "poison"
+                },
+                {
+                  "name": "Protect",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Avalugg",
+              "level": 92,
+              "item": "Rocky Helmet",
+              "ability": "Sturdy",
+              "moves": [
+                {
+                  "name": "Avalanche",
+                  "type": "ice"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Rock Slide",
+                  "type": "rock"
+                },
+                {
+                  "name": "Recover",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Lapras",
+              "level": 92,
+              "item": "Sitrus Berry",
+              "ability": "Water Absorb",
+              "moves": [
+                {
+                  "name": "Freeze-Dry",
+                  "type": "ice"
+                },
+                {
+                  "name": "Surf",
+                  "type": "water"
+                },
+                {
+                  "name": "Thunderbolt",
+                  "type": "electric"
+                },
+                {
+                  "name": "Confuse Ray",
+                  "type": "ghost"
+                }
+              ]
+            },
+            {
+              "name": "Weavile",
+              "level": 92,
+              "item": "Focus Sash",
+              "ability": "Pressure",
+              "moves": [
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Icicle Crash",
+                  "type": "ice"
+                },
+                {
+                  "name": "Ice Shard",
+                  "type": "ice"
+                },
+                {
+                  "name": "Low Kick",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Mamoswine",
+              "level": 93,
+              "item": "Life Orb",
+              "ability": "Thick Fat",
+              "moves": [
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Icicle Crash",
+                  "type": "ice"
+                },
+                {
+                  "name": "Ice Shard",
+                  "type": "ice"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                }
+              ]
+            },
+            {
+              "name": "Abomasnow",
+              "level": 93,
+              "item": "Abomasite",
+              "ability": "Snow Warning",
+              "moves": [
+                {
+                  "name": "Blizzard",
+                  "type": "ice"
+                },
+                {
+                  "name": "Giga Drain",
+                  "type": "grass"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Ice Shard",
+                  "type": "ice"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 21,
+          "name": "Clair",
+          "gym": "Blackthorn Gym",
+          "city": "Blackthorn City",
+          "type": "dragon",
+          "chapter": "Johto",
+          "sprite": "clair",
+          "team": [
+            {
+              "name": "Druddigon",
+              "level": 92,
+              "item": "Rocky Helmet",
+              "ability": "Rough Skin",
+              "moves": [
+                {
+                  "name": "Dragon Tail",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                },
+                {
+                  "name": "Glare",
+                  "type": "normal"
+                },
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Gyarados",
+              "level": 92,
+              "item": "Leftovers",
+              "ability": "Intimidate",
+              "moves": [
+                {
+                  "name": "Waterfall",
+                  "type": "water"
+                },
+                {
+                  "name": "Crunch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Dragon Dance",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Ice Fang",
+                  "type": "ice"
+                }
+              ]
+            },
+            {
+              "name": "Garchomp",
+              "level": 92,
+              "item": "Sitrus Berry",
+              "ability": "Rough Skin",
+              "moves": [
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Dragon Claw",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Kommo-o",
+              "level": 92,
+              "item": "Lum Berry",
+              "ability": "Bulletproof",
+              "moves": [
+                {
+                  "name": "Dragon Claw",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Poison Jab",
+                  "type": "poison"
+                },
+                {
+                  "name": "Bulk Up",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Kingdra",
+              "level": 93,
+              "item": "Scope Lens",
+              "ability": "Sniper",
+              "moves": [
+                {
+                  "name": "Surf",
+                  "type": "water"
+                },
+                {
+                  "name": "Dragon Pulse",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Ice Beam",
+                  "type": "ice"
+                },
+                {
+                  "name": "Focus Energy",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Dragalge",
+              "level": 93,
+              "item": "Dragalgite",
+              "ability": "Poison Point",
+              "moves": [
+                {
+                  "name": "Sludge Bomb",
+                  "type": "poison"
+                },
+                {
+                  "name": "Dragon Pulse",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Scald",
+                  "type": "water"
+                },
+                {
+                  "name": "Focus Blast",
+                  "type": "fighting"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 22,
+          "name": "Will",
+          "gym": "Elite Four",
+          "city": "Indigo Plateau",
+          "type": "psychic",
+          "chapter": "Johto",
+          "sprite": "will",
+          "team": [
+            {
+              "name": "Bronzong",
+              "level": 94,
+              "item": "Mental Herb",
+              "ability": "Levitate",
+              "moves": [
+                {
+                  "name": "Trick Room",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Gyro Ball",
+                  "type": "steel"
+                },
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                },
+                {
+                  "name": "Explosion",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Xatu",
+              "level": 94,
+              "item": "Light Clay",
+              "ability": "Magic Bounce",
+              "moves": [
+                {
+                  "name": "Reflect",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Light Screen",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                }
+              ]
+            },
+            {
+              "name": "Farigiraf",
+              "level": 94,
+              "item": "Sitrus Berry",
+              "ability": "Armor Tail",
+              "moves": [
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Hyper Voice",
+                  "type": "normal"
+                },
+                {
+                  "name": "Nasty Plot",
+                  "type": "dark"
+                },
+                {
+                  "name": "Trick Room",
+                  "type": "psychic"
+                }
+              ]
+            },
+            {
+              "name": "Espathra",
+              "level": 94,
+              "item": "Life Orb",
+              "ability": "Speed Boost",
+              "moves": [
+                {
+                  "name": "Psychic",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Dazzling Gleam",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Protect",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Latios",
+              "level": 95,
+              "item": "Soul Dew",
+              "ability": "Levitate",
+              "moves": [
+                {
+                  "name": "Draco Meteor",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Psyshock",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Surf",
+                  "type": "water"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                }
+              ]
+            },
+            {
+              "name": "Slowbro",
+              "level": 95,
+              "item": "Slowbronite",
+              "ability": "Oblivious",
+              "moves": [
+                {
+                  "name": "Scald",
+                  "type": "water"
+                },
+                {
+                  "name": "Psyshock",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Slack Off",
+                  "type": "normal"
+                },
+                {
+                  "name": "Calm Mind",
+                  "type": "psychic"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 23,
+          "name": "Koga",
+          "gym": "Elite Four",
+          "city": "Indigo Plateau",
+          "type": "poison",
+          "chapter": "Johto",
+          "sprite": "koga",
+          "team": [
+            {
+              "name": "Glimmora",
+              "level": 95,
+              "item": "Focus Sash",
+              "ability": "Toxic Debris",
+              "moves": [
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                },
+                {
+                  "name": "Power Gem",
+                  "type": "rock"
+                },
+                {
+                  "name": "Earth Power",
+                  "type": "ground"
+                },
+                {
+                  "name": "Sludge Wave",
+                  "type": "poison"
+                }
+              ]
+            },
+            {
+              "name": "Scolipede",
+              "level": 95,
+              "item": "Life Orb",
+              "ability": "Speed Boost",
+              "moves": [
+                {
+                  "name": "Megahorn",
+                  "type": "bug"
+                },
+                {
+                  "name": "Poison Jab",
+                  "type": "poison"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Venomoth",
+              "level": 95,
+              "item": "Black Sludge",
+              "ability": "Tinted Lens",
+              "moves": [
+                {
+                  "name": "Quiver Dance",
+                  "type": "bug"
+                },
+                {
+                  "name": "Bug Buzz",
+                  "type": "bug"
+                },
+                {
+                  "name": "Sludge Bomb",
+                  "type": "poison"
+                },
+                {
+                  "name": "Sleep Powder",
+                  "type": "grass"
+                }
+              ]
+            },
+            {
+              "name": "Crobat",
+              "level": 95,
+              "item": "Black Sludge",
+              "ability": "Infiltrator",
+              "moves": [
+                {
+                  "name": "Brave Bird",
+                  "type": "flying"
+                },
+                {
+                  "name": "Cross Poison",
+                  "type": "poison"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                },
+                {
+                  "name": "Roost",
+                  "type": "flying"
+                }
+              ]
+            },
+            {
+              "name": "Pecharunt",
+              "level": 96,
+              "item": "Leftovers",
+              "ability": "Poison Puppeteer",
+              "moves": [
+                {
+                  "name": "Malignant Chain",
+                  "type": "poison"
+                },
+                {
+                  "name": "Shadow Ball",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Parting Shot",
+                  "type": "dark"
+                },
+                {
+                  "name": "Recover",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Beedrill",
+              "level": 96,
+              "item": "Beedrillite",
+              "ability": "Swarm",
+              "moves": [
+                {
+                  "name": "Poison Jab",
+                  "type": "poison"
+                },
+                {
+                  "name": "U-turn",
+                  "type": "bug"
+                },
+                {
+                  "name": "Drill Run",
+                  "type": "ground"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 24,
+          "name": "Bruno",
+          "gym": "Elite Four",
+          "city": "Indigo Plateau",
+          "type": "fighting",
+          "chapter": "Johto",
+          "sprite": "bruno",
+          "team": [
+            {
+              "name": "Hitmontop",
+              "level": 96,
+              "item": "Rocky Helmet",
+              "ability": "Intimidate",
+              "moves": [
+                {
+                  "name": "Fake Out",
+                  "type": "normal"
+                },
+                {
+                  "name": "Rapid Spin",
+                  "type": "normal"
+                },
+                {
+                  "name": "Close Combat",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Hitmonlee",
+              "level": 96,
+              "item": "Life Orb",
+              "ability": "Reckless",
+              "moves": [
+                {
+                  "name": "High Jump Kick",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Blaze Kick",
+                  "type": "fire"
+                },
+                {
+                  "name": "Mach Punch",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Annihilape",
+              "level": 96,
+              "item": "Leftovers",
+              "ability": "Defiant",
+              "moves": [
+                {
+                  "name": "Bulk Up",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Drain Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Rage Fist",
+                  "type": "ghost"
+                },
+                {
+                  "name": "Taunt",
+                  "type": "dark"
+                }
+              ]
+            },
+            {
+              "name": "Iron Hands",
+              "level": 96,
+              "item": "Life Orb",
+              "ability": "Quark Drive",
+              "moves": [
+                {
+                  "name": "Supercell Slam",
+                  "type": "electric"
+                },
+                {
+                  "name": "Drain Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Buzzwole",
+              "level": 97,
+              "item": "Leftovers",
+              "ability": "Beast Boost",
+              "moves": [
+                {
+                  "name": "Lunge",
+                  "type": "bug"
+                },
+                {
+                  "name": "Drain Punch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Ice Punch",
+                  "type": "ice"
+                },
+                {
+                  "name": "Bulk Up",
+                  "type": "fighting"
+                }
+              ]
+            },
+            {
+              "name": "Machamp",
+              "level": 97,
+              "item": "Machampite G",
+              "ability": "No Guard",
+              "moves": [
+                {
+                  "name": "DynamicPunch",
+                  "type": "fighting"
+                },
+                {
+                  "name": "Stone Edge",
+                  "type": "rock"
+                },
+                {
+                  "name": "Bullet Punch",
+                  "type": "steel"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 25,
+          "name": "Karen",
+          "gym": "Elite Four",
+          "city": "Indigo Plateau",
+          "type": "dark",
+          "chapter": "Johto",
+          "sprite": "karen",
+          "team": [
+            {
+              "name": "Grimmsnarl",
+              "level": 97,
+              "item": "Light Clay",
+              "ability": "Prankster",
+              "moves": [
+                {
+                  "name": "Reflect",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Light Screen",
+                  "type": "psychic"
+                },
+                {
+                  "name": "Spirit Break",
+                  "type": "fairy"
+                },
+                {
+                  "name": "Thunder Wave",
+                  "type": "electric"
+                }
+              ]
+            },
+            {
+              "name": "Weavile",
+              "level": 97,
+              "item": "Life Orb",
+              "ability": "Pressure",
+              "moves": [
+                {
+                  "name": "Triple Axel",
+                  "type": "ice"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Ice Shard",
+                  "type": "ice"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Honchkrow",
+              "level": 97,
+              "item": "Scope Lens",
+              "ability": "Super Luck",
+              "moves": [
+                {
+                  "name": "Brave Bird",
+                  "type": "flying"
+                },
+                {
+                  "name": "Night Slash",
+                  "type": "dark"
+                },
+                {
+                  "name": "Sucker Punch",
+                  "type": "dark"
+                },
+                {
+                  "name": "Heat Wave",
+                  "type": "fire"
+                }
+              ]
+            },
+            {
+              "name": "Darkrai",
+              "level": 98,
+              "item": "Life Orb",
+              "ability": "Bad Dreams",
+              "moves": [
+                {
+                  "name": "Dark Pulse",
+                  "type": "dark"
+                },
+                {
+                  "name": "Sludge Bomb",
+                  "type": "poison"
+                },
+                {
+                  "name": "Nasty Plot",
+                  "type": "dark"
+                },
+                {
+                  "name": "Hypnosis",
+                  "type": "psychic"
+                }
+              ]
+            },
+            {
+              "name": "Houndoom",
+              "level": 98,
+              "item": "Houndoominite",
+              "ability": "Flash Fire",
+              "moves": [
+                {
+                  "name": "Nasty Plot",
+                  "type": "dark"
+                },
+                {
+                  "name": "Dark Pulse",
+                  "type": "dark"
+                },
+                {
+                  "name": "Fire Blast",
+                  "type": "fire"
+                },
+                {
+                  "name": "Sludge Bomb",
+                  "type": "poison"
+                }
+              ]
+            },
+            {
+              "name": "Umbreon",
+              "level": 98,
+              "item": "Leftovers",
+              "ability": "Synchronize",
+              "moves": [
+                {
+                  "name": "Foul Play",
+                  "type": "dark"
+                },
+                {
+                  "name": "Wish",
+                  "type": "normal"
+                },
+                {
+                  "name": "Protect",
+                  "type": "normal"
+                },
+                {
+                  "name": "Toxic",
+                  "type": "poison"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        },
+        {
+          "order": 26,
+          "name": "Lance",
+          "gym": "Champion",
+          "city": "Indigo Plateau",
+          "type": "dragon",
+          "chapter": "Johto",
+          "sprite": "lance",
+          "team": [
+            {
+              "name": "Garchomp",
+              "level": 98,
+              "item": "Focus Sash",
+              "ability": "Rough Skin",
+              "moves": [
+                {
+                  "name": "Stealth Rock",
+                  "type": "rock"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "Dragon Claw",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Gyarados",
+              "level": 98,
+              "item": "Leftovers",
+              "ability": "Intimidate",
+              "moves": [
+                {
+                  "name": "Dragon Dance",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Waterfall",
+                  "type": "water"
+                },
+                {
+                  "name": "Ice Fang",
+                  "type": "ice"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                }
+              ]
+            },
+            {
+              "name": "Baxcalibur",
+              "level": 98,
+              "item": "Life Orb",
+              "ability": "Thermal Exchange",
+              "moves": [
+                {
+                  "name": "Swords Dance",
+                  "type": "normal"
+                },
+                {
+                  "name": "Scale Shot",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Icicle Crash",
+                  "type": "ice"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                }
+              ]
+            },
+            {
+              "name": "Roaring Moon",
+              "level": 98,
+              "item": "Life Orb",
+              "ability": "Protosynthesis",
+              "moves": [
+                {
+                  "name": "Dragon Dance",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Outrage",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Knock Off",
+                  "type": "dark"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                }
+              ]
+            },
+            {
+              "name": "Zygarde",
+              "level": 99,
+              "item": "Leftovers",
+              "ability": "Aura Break",
+              "moves": [
+                {
+                  "name": "Dragon Dance",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Outrage",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Earthquake",
+                  "type": "ground"
+                },
+                {
+                  "name": "ExtremeSpeed",
+                  "type": "normal"
+                }
+              ]
+            },
+            {
+              "name": "Dragonite",
+              "level": 99,
+              "item": "Dragoninite",
+              "ability": "Multiscale",
+              "moves": [
+                {
+                  "name": "Draco Meteor",
+                  "type": "dragon"
+                },
+                {
+                  "name": "Fire Blast",
+                  "type": "fire"
+                },
+                {
+                  "name": "Thunder",
+                  "type": "electric"
+                },
+                {
+                  "name": "ExtremeSpeed",
+                  "type": "normal"
+                }
+              ]
+            }
+          ],
+          "note": "Normal difficulty. Easy is 4 levels lower; Challenge 4 higher.",
+          "notePt": "Dificuldade Normal. No Fácil, 4 níveis a menos; no Desafio, 4 a mais."
+        }
+      ]
     }
   ]
 }

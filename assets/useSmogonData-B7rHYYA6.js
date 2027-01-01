@@ -1,0 +1,1 @@
+import{r as u}from"./react-vendor-D1jwkorh.js";import{a2 as e}from"./index-DeYffbW5.js";const m={};function p({enabled:s=!0}={}){const{data:o,status:n}=e("smogon.json",{enabled:s}),t=(o==null?void 0:o.byId)||m,r=u.useMemo(()=>a=>t[a]||null,[t]);return{byId:t,smogonFor:r,status:n}}export{p as u};

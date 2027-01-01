@@ -1,0 +1,1 @@
+import{a2 as m}from"./index-DeYffbW5.js";const o=[];function n({enabled:e=!0}={}){const{data:s,status:r,failed:a,retry:t}=m("gym-leaders.json",{enabled:e});return{games:Array.isArray(s==null?void 0:s.games)?s.games:o,status:r,failed:a,retry:t}}export{n as u};

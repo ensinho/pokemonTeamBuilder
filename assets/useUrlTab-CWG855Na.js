@@ -1,0 +1,1 @@
+import{r as p}from"./react-vendor-D1jwkorh.js";import{ar as b}from"./vendor-BJOR0AiR.js";function P(o,e){const[c,t]=b(),s=c.get("tab"),n=o.includes(s)?s:e,u=p.useCallback(a=>{t(m=>{const r=new URLSearchParams(m);return a===e?r.delete("tab"):r.set("tab",a),r},{replace:!0,preventScrollReset:!0})},[t,e]);return[n,u]}export{P as u};
